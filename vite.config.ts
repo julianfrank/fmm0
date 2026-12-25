@@ -9,6 +9,7 @@ export default defineConfig({
     outputFileName: "index.html",
   })],
   build: {
-    outDir: '.', // write to repo root
+    outDir: '.', // build outputs go to repo root so index.html is directly openable
+    force: true,
   },
 })

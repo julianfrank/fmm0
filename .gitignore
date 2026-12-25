@@ -4,3 +4,5 @@ dist/
 .vite/
 .opencode/
 .impeccable/
+assets/
+favicon-*.svg
