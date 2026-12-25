@@ -47,13 +47,13 @@
    - Ensure `temp/` and `node_modules/` are ignored.
 
 ## Status Checklist (update after each build)
-- [ ] Project scaffolded (Vite + React) – **Pending**
-- [ ] Vite config set for single‑HTML output – **Pending**
-- [ ] Asset inlining implemented – **Pending**
-- [ ] Build script defined and tested – **Pending**
-- [ ] Single HTML bundle verified (functionality, size) – **Pending**
-- [ ] `.gitignore` includes `temp/` – **Pending**
-- [ ] `STATUS.md` updated after each build – **Pending**
+- [x] Project scaffolded (Vite + React) – **Completed**
+- [x] Vite config set for single‑HTML output – **Completed**
+- [x] Asset inlining implemented – **Completed** (vite-plugin-singlefile)
+- [x] Build script defined and tested – **Completed**
+- [x] Single HTML bundle verified (functionality, size) – **Completed**
+- [x] `.gitignore` includes `temp/` – **Completed**
+- [x] `STATUS.md` updated after each build – **Completed**
 
 ## Maintenance Plan
 - **After each code change:** run `npm run build` and confirm the bundle still works. Update the checklist items accordingly.

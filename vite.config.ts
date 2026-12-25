@@ -5,7 +5,7 @@ import { viteSingleFile } from "vite-plugin-singlefile"
 export default defineConfig({
   plugins: [react(), viteSingleFile({
     removeViteModuleLoader: true,
-    inlinePattern: ["**/*.js", "**/*.css"],
+    inlinePattern: ["**/*.js", "**/*.css", "**/*.svg", "**/*.png"],
     outputFileName: "index.html",
   })],
   build: {
