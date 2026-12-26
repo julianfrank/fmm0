@@ -413,6 +413,10 @@ textarea {
   border-radius: var(--radius);
 }
 
+/* ============ Layout helpers ============ */
+.quick-row { display: flex; gap: 0.5rem; align-items: center; }
+.settings { max-width: 720px; margin: 0 auto; }
+
 /* ============ Sheets ============ */
 .overlay {
   position: fixed;
