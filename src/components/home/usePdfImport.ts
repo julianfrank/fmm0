@@ -80,6 +80,7 @@ export function usePdfImport(params: {
         file,
         password,
         orKey: data.orKey,
+        orModel: data.orModel ?? null,
         existingData: data,
         onProgress: (p) => {
           console.debug("[PDFImport:HomeTab] progress", p);

@@ -1,22 +1,26 @@
 // src/components/SettingsTab.tsx
 import { useState } from "react";
 import type { Profile } from "../types";
-import { askAI } from "../utils/coach";
+import { askAI, DEFAULT_AI_MODEL, fetchAIModels } from "../utils/coach";
 import { Icon } from "./Icon";
 
 export function SettingsTab({
   profile,
   orKey,
+  orModel,
   onRename,
   onSetOrKey,
+  onSetOrModel,
   onChangePassword,
   onLock,
   onEraseAll,
 }: {
   profile: Profile;
   orKey: string | null;
+  orModel: string | null;
   onRename: (name: string) => void;
   onSetOrKey: (key: string | null) => void;
+  onSetOrModel: (model: string | null) => void;
   onChangePassword: (oldPw: string, newPw: string) => Promise<void>;
   onLock: () => void;
   onEraseAll: () => void;
@@ -33,6 +37,9 @@ export function SettingsTab({
   const [eraseArmed, setEraseArmed] = useState(false);
   const [keyTested, setKeyTested] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [modelChoice, setModelChoice] = useState(orModel ?? DEFAULT_AI_MODEL);
+  const [modelList, setModelList] = useState<string[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
   const [testMsg, setTestMsg] = useState<{ kind: "ok" | "err" | "info"; text: string } | null>(
     null,
   );
@@ -50,6 +57,7 @@ export function SettingsTab({
     const trimmed = key.trim();
     if (trimmed) {
       onSetOrKey(trimmed);
+      onSetOrModel(modelChoice.trim() || null);
       setKey("");
       setKeyTested(false);
       setTestMsg(null);
@@ -61,10 +69,13 @@ export function SettingsTab({
 
   const handleKeyClear = () => {
     onSetOrKey(null);
+    onSetOrModel(null);
     setKey("");
     setKeyMsg("OpenRouter key removed.");
     setKeyTested(false);
     setTestMsg(null);
+    setModelChoice(DEFAULT_AI_MODEL);
+    setModelList([]);
   };
 
   const keyTestError = (msg: string): string => {
@@ -78,19 +89,42 @@ export function SettingsTab({
     return msg || "Key test failed.";
   };
 
+  const loadModels = async () => {
+    const candidate = key.trim() || orKey;
+    if (!candidate) {
+      setTestMsg({ kind: "err", text: "Enter a key first." });
+      return;
+    }
+    setLoadingModels(true);
+    setTestMsg({ kind: "info", text: "Fetching available models…" });
+    try {
+      const models = await fetchAIModels(candidate);
+      setModelList(models);
+      setTestMsg({ kind: "ok", text: `${models.length} models loaded. Pick one above.` });
+    } catch (e) {
+      setTestMsg({
+        kind: "err",
+        text: e instanceof Error ? keyTestError(e.message) : "Could not load models.",
+      });
+    } finally {
+      setLoadingModels(false);
+    }
+  };
+
   const handleTestKey = async () => {
     const trimmed = key.trim();
     if (!trimmed) {
       setTestMsg({ kind: "err", text: "Enter a key first." });
       return;
     }
+    const model = modelChoice.trim() || DEFAULT_AI_MODEL;
     setTesting(true);
-    setTestMsg({ kind: "info", text: "Testing key…" });
+    setTestMsg({ kind: "info", text: `Testing key with ${model}…` });
     try {
       // askAI throws on non-OK responses, so reaching the return means the key works.
-      await askAI(trimmed, [], "Reply with the single word: ready");
+      await askAI(trimmed, [], "Reply with the single word: ready", model);
       setKeyTested(true);
-      setTestMsg({ kind: "ok", text: "Key works! You can save it now." });
+      setTestMsg({ kind: "ok", text: `Key works with ${model}. Save it.` });
     } catch (e) {
       setKeyTested(false);
       setTestMsg({
@@ -191,6 +225,44 @@ export function SettingsTab({
               <Icon name={showKey ? "eye-off" : "eye"} size={18} />
             </button>
           </div>
+        </div>
+        <div className="field">
+          <label htmlFor="or-model">Model</label>
+          <div className="input-row">
+            <select
+              id="or-model"
+              value={modelChoice}
+              onChange={(e) => {
+                setModelChoice(e.target.value);
+                setKeyTested(false);
+                setTestMsg(null);
+              }}
+            >
+              <option value={DEFAULT_AI_MODEL}>{DEFAULT_AI_MODEL} (free router, default)</option>
+              {modelList
+                .filter((m) => m !== DEFAULT_AI_MODEL)
+                .map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              {modelChoice !== DEFAULT_AI_MODEL && !modelList.includes(modelChoice) && (
+                <option value={modelChoice}>{modelChoice}</option>
+              )}
+            </select>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={loadModels}
+              disabled={loadingModels || (!key.trim() && !orKey)}
+            >
+              {loadingModels ? "Loading…" : "Load models"}
+            </button>
+          </div>
+          <p className="hint">
+            Free router picks a free model for you. Load models to see what else your key can use
+            before testing.
+          </p>
         </div>
         <div className="btn-row">
           <button

@@ -69,6 +69,7 @@ export interface FinancialData {
   networthHistory: MonthlyNetworth[];
   orKey: string | null;
   profile?: Profile;
+  orModel: string | null; // OpenRouter model selection (e.g., "openrouter/free", "openai/gpt-4o")
 }
 
 export const uid = (): string =>

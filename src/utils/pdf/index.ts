@@ -25,10 +25,11 @@ export async function analyzePDFStatement(params: {
   file: File;
   password: string;
   orKey: string | null | undefined;
+  orModel: string | null;
   existingData: FinancialData;
   onProgress?: ProgressCallback;
 }): Promise<ImportPreviewResult> {
-  const { file, password, orKey, existingData, onProgress } = params;
+  const { file, password, orKey, orModel, existingData, onProgress } = params;
   // console.info(LOG_PREFIX, 'analyzePDFStatement called', {
   //   fileName: file?.name,
   //   fileType: file?.type,
@@ -96,6 +97,7 @@ export async function analyzePDFStatement(params: {
       orKey.trim(),
       file.name,
       onProgress,
+      orModel ?? undefined,
     );
   } catch (err) {
     const msg = err instanceof Error ? err.message : "AI extraction failed.";

@@ -13328,6 +13328,7 @@ Error generating stack: ` +
           networthHistory: [],
           orKey: null,
           profile: { name: `` },
+          orModel: null,
         };
       }
       function O(e) {
@@ -13341,6 +13342,7 @@ Error generating stack: ` +
               networthHistory: Array.isArray(e.networthHistory) ? e.networthHistory : [],
               orKey: e.orKey ?? null,
               profile: e.profile ?? { name: `` },
+              orModel: e.orModel ?? null,
             }
           : t;
       }
@@ -91048,34 +91050,46 @@ App facts you can explain (tabs: Home, Assets, Expenses, Coach, Settings):
 - Data is encrypted in the browser with AES-GCM; the key is derived from the user's password with PBKDF2 and the password is never stored. Losing the password means the data cannot be recovered.
 - The OpenRouter API key is stored encrypted and only used to call OpenRouter when the user asks a question.
 
-Style: talk to a smart teenager. Plain words first, then the term. Keep answers under 120 words, use a short bulleted list when it helps, and give one concrete example with small numbers. Never shame the user about money. Do not give medical, legal or tax advice. If you do not know something, say so plainly.`;
-      async function fQ(e, t, n) {
-        let r = new AbortController(),
-          i = setTimeout(() => r.abort(), 25e3);
+Style: talk to a smart teenager. Plain words first, then the term. Keep answers under 120 words, use a short bulleted list when it helps, and give one concrete example with small numbers. Never shame the user about money. Do not give medical, legal or tax advice. If you do not know something, say so plainly.`,
+        fQ = `openrouter/free`;
+      async function pQ(e, t, n, r = fQ) {
+        let i = new AbortController(),
+          a = setTimeout(() => i.abort(), 25e3);
         try {
-          let i = await fetch(`https://openrouter.ai/api/v1/chat/completions`, {
+          let a = await fetch(`https://openrouter.ai/api/v1/chat/completions`, {
             method: `POST`,
             headers: { "Content-Type": `application/json`, Authorization: `Bearer ${e}` },
             body: JSON.stringify({
-              model: `openrouter/free`,
+              model: r,
               messages: [
                 { role: `system`, content: dQ },
                 ...t.slice(-8),
                 { role: `user`, content: n },
               ],
             }),
-            signal: r.signal,
+            signal: i.signal,
           });
-          if (!i.ok) throw Error(`AI request failed (${i.status})`);
-          let a = (await i.json()).choices?.[0]?.message?.content?.trim();
-          if (!a) throw Error(`AI returned no text`);
-          return a;
+          if (!a.ok) throw Error(`AI request failed (${a.status})`);
+          let o = (await a.json()).choices?.[0]?.message?.content?.trim();
+          if (!o) throw Error(`AI returned no text`);
+          return o;
         } finally {
-          clearTimeout(i);
+          clearTimeout(a);
         }
       }
-      var pQ = `[PDFImport:ai-extract]`,
-        mQ = [
+      async function mQ(e) {
+        let t = await fetch(
+          `https://openrouter.ai/api/v1/models?sort=pricing-low-to-high&min_price=0.000001&endpoints=/api/v1/chat/completions`,
+          { headers: { Authorization: `Bearer ${e}` } },
+        );
+        if (!t.ok) throw Error(`Failed to fetch models (${t.status})`);
+        return ((await t.json())?.data ?? [])
+          .map((e) => e.id)
+          .filter(Boolean)
+          .slice(0, 200);
+      }
+      var hQ = `[PDFImport:ai-extract]`,
+        gQ = [
           `food`,
           `transport`,
           `education`,
@@ -91087,7 +91101,7 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
           `utilities`,
           `other`,
         ],
-        hQ = {
+        _Q = {
           groceries: `food`,
           grocery: `food`,
           dining: `food`,
@@ -91122,16 +91136,16 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
           internet: `utilities`,
           phone: `utilities`,
         };
-      function gQ(e) {
+      function vQ(e) {
         if (typeof e != `string`) return `other`;
         let t = e.trim().toLowerCase();
-        if (mQ.includes(t)) return t;
-        if (hQ[t]) return hQ[t];
-        for (let e of mQ) if (t.includes(e)) return e;
-        for (let [e, n] of Object.entries(hQ)) if (t.includes(e)) return n;
-        return (console.debug(pQ, `category fallback to other`, { raw: t }), `other`);
+        if (gQ.includes(t)) return t;
+        if (_Q[t]) return _Q[t];
+        for (let e of gQ) if (t.includes(e)) return e;
+        for (let [e, n] of Object.entries(_Q)) if (t.includes(e)) return n;
+        return (console.debug(hQ, `category fallback to other`, { raw: t }), `other`);
       }
-      function _Q(e) {
+      function yQ(e) {
         if (e == null || typeof e != `string`) return null;
         let t = e.trim();
         if (!t) return null;
@@ -91149,10 +91163,10 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
         }
         let r = new Date(t);
         return Number.isNaN(r.getTime())
-          ? (console.debug(pQ, `date normalize failed`, { raw: e }), null)
+          ? (console.debug(hQ, `date normalize failed`, { raw: e }), null)
           : r.toISOString().slice(0, 10);
       }
-      function vQ(e) {
+      function bQ(e) {
         if (typeof e == `number` && Number.isFinite(e)) return e;
         if (typeof e == `string`) {
           let t = e.trim(),
@@ -91164,18 +91178,18 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
           let r = Number(t);
           if (Number.isFinite(r)) return n ? -Math.abs(r) : r;
         }
-        return (console.debug(pQ, `amount normalize failed`, { raw: e }), null);
+        return (console.debug(hQ, `amount normalize failed`, { raw: e }), null);
       }
-      function yQ(e) {
+      function xQ(e) {
         return typeof e == `string`
           ? e.replace(/\s+/g, ` `).trim()
           : e == null
             ? ``
             : JSON.stringify(e).replace(/\s+/g, ` `).trim();
       }
-      function bQ(e) {
+      function SQ(e) {
         let t = e.trim();
-        (console.debug(pQ, `raw AI response length`, {
+        (console.debug(hQ, `raw AI response length`, {
           length: t.length,
           preview: t.slice(0, 300),
         }),
@@ -91194,20 +91208,20 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
         if (!Array.isArray(i)) throw Error(`AI response was not a JSON array`);
         return i;
       }
-      async function xQ(e, t, n, r) {
-        let i = e.length > 12e3 ? e.slice(0, 12e3) : e;
-        (console.info(pQ, `start`, {
+      async function CQ(e, t, n, r, i = fQ) {
+        let a = e.length > 12e3 ? e.slice(0, 12e3) : e;
+        (console.info(hQ, `start`, {
           fileName: n,
           inputTextLength: e.length,
-          clippedLength: i.length,
+          clippedLength: a.length,
         }),
           r?.({
             stage: `ai_extracting`,
             message: `Sending statement text to AI for extraction…`,
             percent: 60,
-            metrics: { textChars: i.length },
+            metrics: { textChars: a.length },
           }));
-        let a = `You extract financial transactions from a statement PDF text.
+        let o = `You extract financial transactions from a statement PDF text.
 Return ONLY a JSON array. No prose, no markdown, no code fences.
 
 Each item must have these fields:
@@ -91234,36 +91248,36 @@ Statement file name: ${n}
 
 Statement text:
 """
-${i}
+${a}
 """`,
-          o;
+          s;
         try {
-          ((o = await fQ(t, [], a)),
-            console.info(pQ, `AI response received`, { length: o?.length ?? 0 }));
+          ((s = await pQ(t, [], o, i)),
+            console.info(hQ, `AI response received`, { length: s?.length ?? 0 }));
         } catch (e) {
-          throw (console.error(pQ, `askAI failed`, e), e);
+          throw (console.error(hQ, `askAI failed`, e), e);
         }
         r?.({
           stage: `ai_extracting`,
           message: `AI response received. Parsing transactions…`,
           percent: 75,
-          metrics: { textChars: i.length },
+          metrics: { textChars: a.length },
         });
-        let s = bQ(o);
-        console.info(pQ, `parsed JSON array`, { itemCount: s.length });
-        let c = [];
-        for (let e = 0; e < s.length; e++) {
-          let t = s[e];
+        let c = SQ(s);
+        console.info(hQ, `parsed JSON array`, { itemCount: c.length });
+        let l = [];
+        for (let e = 0; e < c.length; e++) {
+          let t = c[e];
           if (!t || typeof t != `object`) {
-            console.debug(pQ, `skip non-object item`, { index: e, item: t });
+            console.debug(hQ, `skip non-object item`, { index: e, item: t });
             continue;
           }
           let n = t,
-            r = _Q(n.date),
-            i = yQ(n.description),
-            a = vQ(n.amount);
+            r = yQ(n.date),
+            i = xQ(n.description),
+            a = bQ(n.amount);
           if (!r || !i || a === null || a === 0) {
-            console.debug(pQ, `skip invalid item`, {
+            console.debug(hQ, `skip invalid item`, {
               index: e,
               date: r,
               description: i,
@@ -91272,16 +91286,16 @@ ${i}
             });
             continue;
           }
-          let o = vQ(n.running_balance),
-            l = n.transaction_id == null ? null : yQ(n.transaction_id) || null,
-            u = n.check_number == null ? null : yQ(n.check_number) || null,
-            d = gQ(n.category);
-          c.push({
+          let o = bQ(n.running_balance),
+            s = n.transaction_id == null ? null : xQ(n.transaction_id) || null,
+            u = n.check_number == null ? null : xQ(n.check_number) || null,
+            d = vQ(n.category);
+          l.push({
             date: r,
             description: i,
             amount: a,
             running_balance: o,
-            transaction_id: l,
+            transaction_id: s,
             check_number: u,
             category: d,
           });
@@ -91289,40 +91303,40 @@ ${i}
         return (
           r?.({
             stage: `ai_extracting`,
-            message: `Found ${c.length} valid transaction${c.length === 1 ? `` : `s`} from AI output.`,
+            message: `Found ${l.length} valid transaction${l.length === 1 ? `` : `s`} from AI output.`,
             percent: 82,
-            metrics: { textChars: i.length, extracted: c.length },
+            metrics: { textChars: a.length, extracted: l.length },
           }),
-          console.info(pQ, `normalized transactions`, { in: s.length, out: c.length }),
-          c
+          console.info(hQ, `normalized transactions`, { in: c.length, out: l.length }),
+          l
         );
       }
-      var SQ = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
-        CQ = `[PDFImport:dedupe]`;
-      function wQ(e) {
+      var wQ = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
+        TQ = `[PDFImport:dedupe]`;
+      function EQ(e) {
         return e
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, ` `)
           .replace(/\s+/g, ` `)
           .trim();
       }
-      function TQ(e) {
+      function e$(e) {
         return (Math.round(Math.abs(e) * 100) / 100).toFixed(2);
       }
-      function EQ(e) {
+      function t$(e) {
         let t = (e.transactionId || e.checkNumber || ``).toString().trim().toLowerCase(),
-          n = `${e.date}|${wQ(e.description)}|${TQ(e.amount)}`;
+          n = `${e.date}|${EQ(e.description)}|${e$(e.amount)}`;
         return t ? `${n}|id:${t}` : n;
       }
-      function e$(e) {
-        return `${e.date}|${wQ(e.description)}|${TQ(e.amount)}`;
+      function n$(e) {
+        return `${e.date}|${EQ(e.description)}|${e$(e.amount)}`;
       }
-      function t$(e) {
+      function r$(e) {
         let t = new Set();
         for (let n of e.expenses) {
           let e = { date: n.date, description: n.description, amount: n.amount };
-          (t.add(e$(e)),
-            t.add(EQ({ ...e, transactionId: n.transactionId, checkNumber: n.checkNumber })));
+          (t.add(n$(e)),
+            t.add(t$({ ...e, transactionId: n.transactionId, checkNumber: n.checkNumber })));
         }
         for (let n of e.assets) {
           let e = {
@@ -91330,11 +91344,11 @@ ${i}
             description: n.name,
             amount: n.value,
           };
-          (t.add(e$(e)),
-            t.add(EQ({ ...e, transactionId: n.transactionId, checkNumber: n.checkNumber })));
+          (t.add(n$(e)),
+            t.add(t$({ ...e, transactionId: n.transactionId, checkNumber: n.checkNumber })));
         }
         return (
-          console.info(CQ, `built existing dedupe keys`, {
+          console.info(TQ, `built existing dedupe keys`, {
             expenseCount: e.expenses.length,
             assetCount: e.assets.length,
             keyCount: t.size,
@@ -91342,7 +91356,7 @@ ${i}
           t
         );
       }
-      function n$(e, t) {
+      function i$(e, t) {
         let n = Math.abs(e.amount),
           r = {
             transactionId: e.transaction_id ?? null,
@@ -91352,7 +91366,7 @@ ${i}
           };
         if (e.amount < 0) {
           let t = {
-            id: SQ(),
+            id: wQ(),
             category: e.category || `other`,
             amount: n,
             description: e.description,
@@ -91361,7 +91375,7 @@ ${i}
             ...r,
           };
           return (
-            console.debug(CQ, `classified as expense`, {
+            console.debug(TQ, `classified as expense`, {
               date: e.date,
               amount: e.amount,
               description: e.description,
@@ -91371,7 +91385,7 @@ ${i}
           );
         }
         let i = {
-          id: SQ(),
+          id: wQ(),
           name: e.description,
           type: `cash`,
           value: n,
@@ -91380,7 +91394,7 @@ ${i}
           ...r,
         };
         return (
-          console.debug(CQ, `classified as asset (cash inflow)`, {
+          console.debug(TQ, `classified as asset (cash inflow)`, {
             date: e.date,
             amount: e.amount,
             description: e.description,
@@ -91388,12 +91402,12 @@ ${i}
           { type: `asset`, data: i }
         );
       }
-      var r$ = `[PDFImport:index]`;
-      async function i$(e) {
-        let { file: t, password: n, orKey: r, existingData: i, onProgress: a } = e;
+      var a$ = `[PDFImport:index]`;
+      async function o$(e) {
+        let { file: t, password: n, orKey: r, orModel: i, existingData: a, onProgress: o } = e;
         if (!r || !r.trim())
           return (
-            console.warn(r$, `missing OpenRouter key`),
+            console.warn(a$, `missing OpenRouter key`),
             {
               success: !1,
               error: `Add an OpenRouter AI key in Settings to import PDF statements.`,
@@ -91404,7 +91418,7 @@ ${i}
           );
         if (!t)
           return (
-            console.warn(r$, `missing file`),
+            console.warn(a$, `missing file`),
             {
               success: !1,
               error: `Choose a PDF file first.`,
@@ -91413,10 +91427,10 @@ ${i}
               summary: { total: 0, newCount: 0, duplicateCount: 0 },
             }
           );
-        let o = t.name.toLowerCase();
-        if (t.type !== `application/pdf` && !o.endsWith(`.pdf`))
+        let s = t.name.toLowerCase();
+        if (t.type !== `application/pdf` && !s.endsWith(`.pdf`))
           return (
-            console.warn(r$, `invalid file type`, { fileType: t.type, name: t.name }),
+            console.warn(a$, `invalid file type`, { fileType: t.type, name: t.name }),
             {
               success: !1,
               error: `Please select a PDF file.`,
@@ -91425,33 +91439,33 @@ ${i}
               summary: { total: 0, newCount: 0, duplicateCount: 0 },
             }
           );
-        console.info(r$, `step 1: extract PDF text`);
-        let s = await nQ(t, n, a),
-          c;
-        if (!s.ok)
+        console.info(a$, `step 1: extract PDF text`);
+        let c = await nQ(t, n, o),
+          l;
+        if (!c.ok)
           return (
-            console.warn(r$, `PDF text extraction failed`, s),
-            a?.({ stage: `error`, message: s.error, percent: 100 }),
+            console.warn(a$, `PDF text extraction failed`, c),
+            o?.({ stage: `error`, message: c.error, percent: 100 }),
             {
               success: !1,
-              error: s.error,
-              errorCode: s.code,
+              error: c.error,
+              errorCode: c.code,
               items: [],
               summary: { total: 0, newCount: 0, duplicateCount: 0 },
             }
           );
-        console.info(r$, `step 2: AI transaction extraction`);
+        console.info(a$, `step 2: AI transaction extraction`);
         try {
-          c = await xQ(s.text, r.trim(), t.name, a);
+          l = await CQ(c.text, r.trim(), t.name, o, i ?? void 0);
         } catch (e) {
           let t = e instanceof Error ? e.message : `AI extraction failed.`,
             n = /401|403|unauthorized|invalid|key/i.test(t);
-          console.error(r$, `AI extraction failed`, { msg: t, isAuth: n, err: e });
+          console.error(a$, `AI extraction failed`, { msg: t, isAuth: n, err: e });
           let r = n
             ? `AI request failed. Check your OpenRouter key in Settings and try again.`
             : `Could not extract transactions: ${t}`;
           return (
-            a?.({ stage: `error`, message: r, percent: 100 }),
+            o?.({ stage: `error`, message: r, percent: 100 }),
             {
               success: !1,
               error: r,
@@ -91461,11 +91475,11 @@ ${i}
             }
           );
         }
-        if (!c || c.length === 0) {
-          console.warn(r$, `no transactions extracted`);
+        if (!l || l.length === 0) {
+          console.warn(a$, `no transactions extracted`);
           let e = `No transactions were found in this PDF. Try a different statement or check the file.`;
           return (
-            a?.({ stage: `error`, message: e, percent: 100 }),
+            o?.({ stage: `error`, message: e, percent: 100 }),
             {
               success: !1,
               error: e,
@@ -91475,20 +91489,20 @@ ${i}
             }
           );
         }
-        (console.info(r$, `step 2 done`, { transactionCount: c.length }),
-          a?.({
+        (console.info(a$, `step 2 done`, { transactionCount: l.length }),
+          o?.({
             stage: `deduping`,
-            message: `Checking ${c.length} extracted transaction${c.length === 1 ? `` : `s`} for duplicates…`,
+            message: `Checking ${l.length} extracted transaction${l.length === 1 ? `` : `s`} for duplicates…`,
             percent: 88,
-            metrics: { extracted: c.length },
+            metrics: { extracted: l.length },
           }),
-          console.info(r$, `step 3: dedupe + classify (preview)`));
-        let l = t$(i),
-          u = new Set(),
-          d = [];
-        for (let e of c) {
-          let n = e$({ date: e.date, description: e.description, amount: Math.abs(e.amount) }),
-            r = EQ({
+          console.info(a$, `step 3: dedupe + classify (preview)`));
+        let u = r$(a),
+          d = new Set(),
+          f = [];
+        for (let e of l) {
+          let n = n$({ date: e.date, description: e.description, amount: Math.abs(e.amount) }),
+            r = t$({
               date: e.date,
               description: e.description,
               amount: Math.abs(e.amount),
@@ -91496,12 +91510,12 @@ ${i}
               checkNumber: e.check_number,
             });
           if (!e.date || !e.description || !Number.isFinite(e.amount) || e.amount === 0) {
-            console.debug(r$, `skip invalid tx`, { tx: e });
+            console.debug(a$, `skip invalid tx`, { tx: e });
             continue;
           }
-          let i = l.has(n) || l.has(r) || u.has(n) || u.has(r),
-            a = n$(e, t.name);
-          (d.push({
+          let i = u.has(n) || u.has(r) || d.has(n) || d.has(r),
+            a = i$(e, t.name);
+          (f.push({
             id: a.data.id,
             kind: i ? `duplicate` : `new`,
             recordType: a.type,
@@ -91516,28 +91530,28 @@ ${i}
             sourceFile: t.name,
             data: a.data,
           }),
-            u.add(n),
-            u.add(r));
+            d.add(n),
+            d.add(r));
         }
-        let f = d.filter((e) => e.kind === `duplicate`).length,
-          p = d.filter((e) => e.kind === `new`).length,
-          m = {
+        let p = f.filter((e) => e.kind === `duplicate`).length,
+          m = f.filter((e) => e.kind === `new`).length,
+          h = {
             success: !0,
-            items: d,
-            summary: { total: d.length, newCount: p, duplicateCount: f },
+            items: f,
+            summary: { total: f.length, newCount: m, duplicateCount: p },
           };
         return (
-          console.info(r$, `analysis complete`, m.summary),
-          a?.({
+          console.info(a$, `analysis complete`, h.summary),
+          o?.({
             stage: `deduping`,
-            message: `Found ${p} new and ${f} already-saved transaction${d.length === 1 ? `` : `s`}. Review before saving.`,
+            message: `Found ${m} new and ${p} already-saved transaction${f.length === 1 ? `` : `s`}. Review before saving.`,
             percent: 100,
-            metrics: { extracted: d.length, duplicates: f, toImport: p },
+            metrics: { extracted: f.length, duplicates: p, toImport: m },
           }),
-          m
+          h
         );
       }
-      function a$(e) {
+      function s$(e) {
         let { data: t, onImportRecords: n, notify: r } = e,
           [i, a] = d.useState(null),
           [o, s] = d.useState(``),
@@ -91586,10 +91600,11 @@ ${i}
                 l(!0),
                 v({ stage: `reading`, message: `Starting import…`, percent: 2 }));
               try {
-                let e = await i$({
+                let e = await o$({
                   file: i,
                   password: o,
                   orKey: t.orKey,
+                  orModel: t.orModel ?? null,
                   existingData: t,
                   onProgress: (e) => {
                     (console.debug(`[PDFImport:HomeTab] progress`, e), v(e));
@@ -91706,7 +91721,7 @@ ${i}
           },
         };
       }
-      function o$({
+      function c$({
         open: e,
         items: t,
         selectedIds: n,
@@ -91943,7 +91958,7 @@ ${i}
           }),
         });
       }
-      function s$(e) {
+      function l$(e) {
         return !Number.isFinite(e) || e <= 0
           ? `0 B`
           : e < 1024
@@ -91952,7 +91967,7 @@ ${i}
               ? `${(e / 1024).toFixed(1)} KB`
               : `${(e / 1048576).toFixed(1)} MB`;
       }
-      function c$(e) {
+      function u$(e) {
         switch (e) {
           case `reading`:
             return `Reading file`;
@@ -91974,7 +91989,7 @@ ${i}
             return `Working`;
         }
       }
-      function l$({ progress: e, importing: t }) {
+      function d$({ progress: e, importing: t }) {
         if (!e && !t) return null;
         let n = e ?? { stage: `reading`, message: `Starting import…`, percent: 2 },
           r = Math.max(0, Math.min(100, n.percent ?? (t ? 10 : 100))),
@@ -91998,7 +92013,7 @@ ${i}
                   M.jsxs(`div`, {
                     style: { minWidth: 0 },
                     children: [
-                      M.jsx(`p`, { className: `import-status-title`, children: c$(n.stage) }),
+                      M.jsx(`p`, { className: `import-status-title`, children: u$(n.stage) }),
                       M.jsx(`p`, { className: `import-status-msg`, children: n.message }),
                     ],
                   }),
@@ -92036,9 +92051,9 @@ ${i}
           })
         );
       }
-      function u$({ data: e, onTab: t, onImportRecords: n, notify: r }) {
+      function f$({ data: e, onTab: t, onImportRecords: n, notify: r }) {
         let i = !!e.orKey?.trim(),
-          a = a$({ data: e, onImportRecords: n, notify: r });
+          a = s$({ data: e, onImportRecords: n, notify: r });
         return i
           ? M.jsxs(`section`, {
               className: `card`,
@@ -92077,7 +92092,7 @@ ${i}
                         a.file
                           ? M.jsxs(`span`, {
                               className: `import-file-name`,
-                              children: [a.file.name, ` (`, s$(a.file.size), `)`],
+                              children: [a.file.name, ` (`, l$(a.file.size), `)`],
                             })
                           : null,
                       ],
@@ -92139,8 +92154,8 @@ ${i}
                 a.ok
                   ? M.jsx(`p`, { className: `form-msg ok`, role: `status`, children: a.ok })
                   : null,
-                M.jsx(l$, { progress: a.progress, importing: a.importing }),
-                M.jsx(o$, {
+                M.jsx(d$, { progress: a.progress, importing: a.importing }),
+                M.jsx(c$, {
                   open: a.reviewOpen,
                   items: a.previewItems,
                   selectedIds: a.selectedIds,
@@ -92172,7 +92187,7 @@ ${i}
               ],
             });
       }
-      function d$({ data: e, onViewAll: t }) {
+      function p$({ data: e, onViewAll: t }) {
         let n = [
           ...e.assets.map((e) => ({
             when: e.createdAt,
@@ -92243,7 +92258,7 @@ ${i}
           ],
         });
       }
-      function f$({ history: e }) {
+      function m$({ history: e }) {
         let t = e
           .slice()
           .sort((e, t) => e.month.localeCompare(t.month))
@@ -92285,7 +92300,7 @@ ${i}
           ],
         });
       }
-      function p$({
+      function h$({
         data: e,
         statement: t,
         history: n,
@@ -92323,13 +92338,13 @@ ${i}
                 }),
               ],
             }),
-            M.jsx(u$, { data: e, onTab: a, onImportRecords: o, notify: s }),
-            M.jsx(d$, { data: e, onViewAll: () => a(`expenses`) }),
-            M.jsx(f$, { history: n }),
+            M.jsx(f$, { data: e, onTab: a, onImportRecords: o, notify: s }),
+            M.jsx(p$, { data: e, onViewAll: () => a(`expenses`) }),
+            M.jsx(m$, { history: n }),
           ],
         });
       }
-      function m$({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
+      function g$({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
         let [i, a] = d.useState(null);
         return M.jsxs(`div`, {
           className: `page`,
@@ -92432,7 +92447,7 @@ ${i}
           ],
         });
       }
-      function h$({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
+      function _$({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
         let [i, a] = d.useState(null),
           o = e.expenses.reduce((e, t) => e + t.amount, 0);
         return M.jsxs(`div`, {
@@ -92531,26 +92546,26 @@ ${i}
           ],
         });
       }
-      function g$({ orKey: e, notify: t }) {
-        let [n, r] = d.useState([]),
-          [i, a] = d.useState(``),
-          [o, s] = d.useState(!1),
-          [c, l] = d.useState(iQ.slice()),
-          u = d.useRef(null),
-          f = async (t) => {
-            if (t.trim()) {
-              if ((r((e) => [...e, { role: `user`, content: t }]), a(``), !e))
-                r((e) => [...e, { role: `assistant`, content: uQ(t) }]);
+      function v$({ orKey: e, orModel: t, notify: n }) {
+        let [r, i] = d.useState([]),
+          [a, o] = d.useState(``),
+          [s, c] = d.useState(!1),
+          [l, u] = d.useState(iQ.slice()),
+          f = d.useRef(null),
+          p = async (n) => {
+            if (n.trim()) {
+              if ((i((e) => [...e, { role: `user`, content: n }]), o(``), !e))
+                i((e) => [...e, { role: `assistant`, content: uQ(n) }]);
               else {
-                s(!0);
+                c(!0);
                 try {
-                  let i = await fQ(e, [...n], t);
-                  r((e) => [...e, { role: `assistant`, content: i }]);
+                  let a = await pQ(e, [...r], n, t ?? `openrouter/free`);
+                  i((e) => [...e, { role: `assistant`, content: a }]);
                 } catch {
-                  let e = uQ(t);
-                  r((t) => [...t, { role: `assistant`, content: e }]);
+                  let e = uQ(n);
+                  i((t) => [...t, { role: `assistant`, content: e }]);
                 } finally {
-                  s(!1);
+                  c(!1);
                 }
               }
             }
@@ -92570,22 +92585,22 @@ ${i}
             M.jsx(`div`, {
               className: `suggestion-chips`,
               children: iQ.map((e) =>
-                M.jsx(`button`, { className: `chip-chip`, onClick: () => f(e), children: e }, e),
+                M.jsx(`button`, { className: `chip-chip`, onClick: () => p(e), children: e }, e),
               ),
             }),
             M.jsxs(`div`, {
               className: `chat-log`,
-              ref: u,
+              ref: f,
               children: [
-                n.length === 0 &&
+                r.length === 0 &&
                   M.jsx(`div`, {
                     className: `bubble assistant`,
                     children: `I'm Penny, your money coach inside this app. Ask me how the app works or what any money word means — like net worth, budget or compound interest.`,
                   }),
-                n.map((e, t) =>
+                r.map((e, t) =>
                   M.jsx(`div`, { className: `bubble ${e.role}`, children: e.content }, t),
                 ),
-                o &&
+                s &&
                   M.jsx(`div`, {
                     className: `bubble assistant typing-indicator`,
                     children: M.jsxs(`div`, {
@@ -92602,19 +92617,19 @@ ${i}
                   children: [
                     M.jsx(`input`, {
                       type: `text`,
-                      value: i,
-                      onChange: (e) => a(e.target.value),
+                      value: a,
+                      onChange: (e) => o(e.target.value),
                       onKeyDown: (e) => {
-                        e.key === `Enter` && !e.shiftKey && (e.preventDefault(), f(i));
+                        e.key === `Enter` && !e.shiftKey && (e.preventDefault(), p(a));
                       },
                       placeholder: `Ask Penny…`,
                       "aria-label": `Ask Penny a question`,
-                      disabled: o || !i.trim(),
+                      disabled: s || !a.trim(),
                     }),
                     M.jsxs(`button`, {
                       className: `btn btn-primary`,
-                      onClick: () => f(i),
-                      disabled: o || !i.trim(),
+                      onClick: () => p(a),
+                      disabled: s || !a.trim(),
                       children: [M.jsx(ce, { name: `send`, size: 16 }), ` Send`],
                     }),
                   ],
@@ -92624,39 +92639,53 @@ ${i}
           ],
         });
       }
-      function _$({
+      function y$({
         profile: e,
         orKey: t,
-        onRename: n,
-        onSetOrKey: r,
-        onChangePassword: i,
-        onLock: a,
-        onEraseAll: o,
+        orModel: n,
+        onRename: r,
+        onSetOrKey: i,
+        onSetOrModel: a,
+        onChangePassword: o,
+        onLock: s,
+        onEraseAll: c,
       }) {
-        let [s, c] = d.useState(e.name),
-          [l, u] = d.useState(null),
-          [f, p] = d.useState(``),
-          [m, h] = d.useState(null),
-          [g, _] = d.useState(!1),
-          [v, y] = d.useState(``),
+        let [l, u] = d.useState(e.name),
+          [f, p] = d.useState(null),
+          [m, h] = d.useState(``),
+          [g, _] = d.useState(null),
+          [v, y] = d.useState(!1),
           [b, x] = d.useState(``),
           [S, C] = d.useState(``),
-          [w, T] = d.useState(null),
-          [E, D] = d.useState(!1),
+          [w, T] = d.useState(``),
+          [E, D] = d.useState(null),
           [O, k] = d.useState(!1),
           [A, ee] = d.useState(!1),
-          [j, te] = d.useState(null),
-          ne = () => {
-            s.trim() ? (n(s.trim()), u(`Name updated.`)) : u(`Name cannot be empty.`);
+          [j, te] = d.useState(!1),
+          [ne, re] = d.useState(n ?? `openrouter/free`),
+          [ie, ae] = d.useState([]),
+          [oe, se] = d.useState(!1),
+          [le, ue] = d.useState(null),
+          de = () => {
+            l.trim() ? (r(l.trim()), p(`Name updated.`)) : p(`Name cannot be empty.`);
           },
-          re = () => {
-            let e = f.trim();
-            e ? (r(e), p(``), k(!1), te(null), h(`OpenRouter key saved.`)) : h(null);
+          fe = () => {
+            let e = m.trim();
+            e
+              ? (i(e), a(ne.trim() || null), h(``), ee(!1), ue(null), _(`OpenRouter key saved.`))
+              : _(null);
           },
-          ie = () => {
-            (r(null), p(``), h(`OpenRouter key removed.`), k(!1), te(null));
+          pe = () => {
+            (i(null),
+              a(null),
+              h(``),
+              _(`OpenRouter key removed.`),
+              ee(!1),
+              ue(null),
+              re(fQ),
+              ae([]));
           },
-          ae = (e) =>
+          me = (e) =>
             e.includes(`(401)`)
               ? `Key rejected (401). Double-check the key and try again.`
               : e.includes(`(402)`)
@@ -92691,17 +92720,17 @@ ${i}
                     M.jsx(`input`, {
                       id: `profile-name`,
                       type: `text`,
-                      value: s,
-                      onChange: (e) => c(e.target.value),
+                      value: l,
+                      onChange: (e) => u(e.target.value),
                     }),
                   ],
                 }),
                 M.jsx(`button`, {
                   className: `btn btn-primary`,
-                  onClick: ne,
+                  onClick: de,
                   children: `Save name`,
                 }),
-                l && M.jsx(`p`, { className: `form-msg`, children: l }),
+                f && M.jsx(`p`, { className: `form-msg`, children: f }),
               ],
             }),
             M.jsxs(`section`, {
@@ -92729,10 +92758,10 @@ ${i}
                       children: [
                         M.jsx(`input`, {
                           id: `or-key`,
-                          type: g ? `text` : `password`,
-                          value: f,
+                          type: v ? `text` : `password`,
+                          value: m,
                           onChange: (e) => {
-                            (p(e.target.value), k(!1), te(null), h(null));
+                            (h(e.target.value), ee(!1), ue(null), _(null));
                           },
                           placeholder: t ? `Enter a new key to replace` : `sk-or-…`,
                           autoComplete: `off`,
@@ -92741,10 +92770,73 @@ ${i}
                           type: `button`,
                           className: `icon-btn`,
                           "aria-label": `Toggle key visibility`,
-                          onClick: () => _((e) => !e),
-                          children: M.jsx(ce, { name: g ? `eye-off` : `eye`, size: 18 }),
+                          onClick: () => y((e) => !e),
+                          children: M.jsx(ce, { name: v ? `eye-off` : `eye`, size: 18 }),
                         }),
                       ],
+                    }),
+                  ],
+                }),
+                M.jsxs(`div`, {
+                  className: `field`,
+                  children: [
+                    M.jsx(`label`, { htmlFor: `or-model`, children: `Model` }),
+                    M.jsxs(`div`, {
+                      className: `input-row`,
+                      children: [
+                        M.jsxs(`select`, {
+                          id: `or-model`,
+                          value: ne,
+                          onChange: (e) => {
+                            (re(e.target.value), ee(!1), ue(null));
+                          },
+                          children: [
+                            M.jsxs(`option`, {
+                              value: fQ,
+                              children: [fQ, ` (free router, default)`],
+                            }),
+                            ie
+                              .filter((e) => e !== fQ)
+                              .map((e) => M.jsx(`option`, { value: e, children: e }, e)),
+                            ne !== `openrouter/free` &&
+                              !ie.includes(ne) &&
+                              M.jsx(`option`, { value: ne, children: ne }),
+                          ],
+                        }),
+                        M.jsx(`button`, {
+                          type: `button`,
+                          className: `btn btn-secondary`,
+                          onClick: async () => {
+                            let e = m.trim() || t;
+                            if (!e) ue({ kind: `err`, text: `Enter a key first.` });
+                            else {
+                              (se(!0), ue({ kind: `info`, text: `Fetching available models…` }));
+                              try {
+                                let t = await mQ(e);
+                                (ae(t),
+                                  ue({
+                                    kind: `ok`,
+                                    text: `${t.length} models loaded. Pick one above.`,
+                                  }));
+                              } catch (e) {
+                                ue({
+                                  kind: `err`,
+                                  text:
+                                    e instanceof Error ? me(e.message) : `Could not load models.`,
+                                });
+                              } finally {
+                                se(!1);
+                              }
+                            }
+                          },
+                          disabled: oe || (!m.trim() && !t),
+                          children: oe ? `Loading…` : `Load models`,
+                        }),
+                      ],
+                    }),
+                    M.jsx(`p`, {
+                      className: `hint`,
+                      children: `Free router picks a free model for you. Load models to see what else your key can use before testing.`,
                     }),
                   ],
                 }),
@@ -92753,48 +92845,50 @@ ${i}
                   children: [
                     M.jsx(`button`, {
                       className: `btn btn-primary`,
-                      onClick: re,
-                      disabled: !f.trim() || !O,
+                      onClick: fe,
+                      disabled: !m.trim() || !A,
                       children: `Save key`,
                     }),
                     t &&
                       M.jsx(`button`, {
                         className: `btn btn-ghost`,
-                        onClick: ie,
+                        onClick: pe,
                         children: `Remove key`,
                       }),
                     M.jsx(`button`, {
                       className: `btn btn-secondary`,
                       onClick: async () => {
-                        let e = f.trim();
-                        if (!e) te({ kind: `err`, text: `Enter a key first.` });
-                        else {
-                          (ee(!0), te({ kind: `info`, text: `Testing key…` }));
-                          try {
-                            (await fQ(e, [], `Reply with the single word: ready`),
-                              k(!0),
-                              te({ kind: `ok`, text: `Key works! You can save it now.` }));
-                          } catch (e) {
-                            (k(!1),
-                              te({
-                                kind: `err`,
-                                text: e instanceof Error ? ae(e.message) : `Key test failed.`,
-                              }));
-                          } finally {
-                            ee(!1);
-                          }
+                        let e = m.trim();
+                        if (!e) {
+                          ue({ kind: `err`, text: `Enter a key first.` });
+                          return;
+                        }
+                        let t = ne.trim() || `openrouter/free`;
+                        (te(!0), ue({ kind: `info`, text: `Testing key with ${t}…` }));
+                        try {
+                          (await pQ(e, [], `Reply with the single word: ready`, t),
+                            ee(!0),
+                            ue({ kind: `ok`, text: `Key works with ${t}. Save it.` }));
+                        } catch (e) {
+                          (ee(!1),
+                            ue({
+                              kind: `err`,
+                              text: e instanceof Error ? me(e.message) : `Key test failed.`,
+                            }));
+                        } finally {
+                          te(!1);
                         }
                       },
-                      disabled: !f.trim() || A,
-                      children: A ? `Testing…` : `Test key`,
+                      disabled: !m.trim() || j,
+                      children: j ? `Testing…` : `Test key`,
                     }),
                   ],
                 }),
-                m && M.jsx(`p`, { className: `form-msg`, children: m }),
-                j &&
+                g && M.jsx(`p`, { className: `form-msg`, children: g }),
+                le &&
                   M.jsx(`p`, {
-                    className: `form-msg ${j.kind === `ok` ? `ok` : j.kind === `err` ? `err` : ``}`,
-                    children: j.text,
+                    className: `form-msg ${le.kind === `ok` ? `ok` : le.kind === `err` ? `err` : ``}`,
+                    children: le.text,
                   }),
               ],
             }),
@@ -92808,18 +92902,18 @@ ${i}
                 }),
                 M.jsxs(`form`, {
                   onSubmit: async (e) => {
-                    if ((e.preventDefault(), T(null), b.length < 8))
-                      T({ kind: `err`, text: `New password must be at least 8 characters.` });
-                    else if (b !== S) T({ kind: `err`, text: `New passwords do not match.` });
+                    if ((e.preventDefault(), D(null), S.length < 8))
+                      D({ kind: `err`, text: `New password must be at least 8 characters.` });
+                    else if (S !== w) D({ kind: `err`, text: `New passwords do not match.` });
                     else
                       try {
-                        (await i(v, b),
-                          T({ kind: `ok`, text: `Password changed. All data was re-encrypted.` }),
-                          y(``),
+                        (await o(b, S),
+                          D({ kind: `ok`, text: `Password changed. All data was re-encrypted.` }),
                           x(``),
-                          C(``));
+                          C(``),
+                          T(``));
                       } catch (e) {
-                        T({
+                        D({
                           kind: `err`,
                           text: e instanceof Error ? e.message : `Password change failed.`,
                         });
@@ -92834,8 +92928,8 @@ ${i}
                         M.jsx(`input`, {
                           id: `old-pw`,
                           type: `password`,
-                          value: v,
-                          onChange: (e) => y(e.target.value),
+                          value: b,
+                          onChange: (e) => x(e.target.value),
                           required: !0,
                           autoComplete: `current-password`,
                         }),
@@ -92848,8 +92942,8 @@ ${i}
                         M.jsx(`input`, {
                           id: `new-pw`,
                           type: `password`,
-                          value: b,
-                          onChange: (e) => x(e.target.value),
+                          value: S,
+                          onChange: (e) => C(e.target.value),
                           required: !0,
                           autoComplete: `new-password`,
                         }),
@@ -92862,8 +92956,8 @@ ${i}
                         M.jsx(`input`, {
                           id: `confirm-pw`,
                           type: `password`,
-                          value: S,
-                          onChange: (e) => C(e.target.value),
+                          value: w,
+                          onChange: (e) => T(e.target.value),
                           required: !0,
                           autoComplete: `new-password`,
                         }),
@@ -92876,7 +92970,7 @@ ${i}
                     }),
                   ],
                 }),
-                w && M.jsx(`p`, { className: `form-msg ${w.kind}`, children: w.text }),
+                E && M.jsx(`p`, { className: `form-msg ${E.kind}`, children: E.text }),
               ],
             }),
             M.jsxs(`section`, {
@@ -92891,7 +92985,7 @@ ${i}
                   className: `btn-row`,
                   children: M.jsxs(`button`, {
                     className: `btn btn-secondary`,
-                    onClick: a,
+                    onClick: s,
                     children: [M.jsx(ce, { name: `lock`, size: 16 }), ` Lock now`],
                   }),
                 }),
@@ -92900,25 +92994,25 @@ ${i}
                   className: `hint`,
                   children: `Erase everything deletes your vault, your OpenRouter key and your session. It cannot be undone.`,
                 }),
-                E
+                O
                   ? M.jsxs(`div`, {
                       className: `btn-row`,
                       children: [
                         M.jsx(`button`, {
                           className: `btn btn-danger`,
-                          onClick: o,
+                          onClick: c,
                           children: `Yes, erase everything`,
                         }),
                         M.jsx(`button`, {
                           className: `btn btn-ghost`,
-                          onClick: () => D(!1),
+                          onClick: () => k(!1),
                           children: `Cancel`,
                         }),
                       ],
                     })
                   : M.jsxs(`button`, {
                       className: `btn btn-danger`,
-                      onClick: () => D(!0),
+                      onClick: () => k(!0),
                       children: [M.jsx(ce, { name: `trash`, size: 16 }), ` Erase all data`],
                     }),
               ],
@@ -92926,16 +93020,16 @@ ${i}
           ],
         });
       }
-      var v$ = [
+      var b$ = [
           { id: `home`, label: `Home`, icon: `home` },
           { id: `assets`, label: `Assets`, icon: `wallet` },
           { id: `expenses`, label: `Expenses`, icon: `receipt` },
           { id: `coach`, label: `Coach`, icon: `chat` },
           { id: `settings`, label: `Settings`, icon: `settings` },
         ],
-        y$ = document.getElementById(`root`);
-      y$
-        ? f.createRoot(y$).render(
+        x$ = document.getElementById(`root`);
+      x$
+        ? f.createRoot(x$).render(
             M.jsx(function () {
               let [e, t] = d.useState(`loading`),
                 [n, r] = d.useState(null),
@@ -93044,7 +93138,7 @@ ${i}
                 })(n),
                 j = n.networthHistory,
                 te = !!n.orKey?.trim(),
-                oe = v$.filter((e) => e.id !== `coach` || te),
+                oe = b$.filter((e) => e.id !== `coach` || te),
                 se = i === `coach` && !te ? `home` : i;
               return M.jsxs(`div`, {
                 className: `app-shell`,
@@ -93130,7 +93224,7 @@ ${i}
                         className: `app-content`,
                         children: [
                           se === `home` &&
-                            M.jsx(p$, {
+                            M.jsx(h$, {
                               data: n,
                               statement: ee,
                               history: j,
@@ -93141,26 +93235,34 @@ ${i}
                               notify: p,
                             }),
                           se === `assets` &&
-                            M.jsx(m$, {
+                            M.jsx(g$, {
                               data: n,
                               onAdd: () => S(),
                               onEdit: (e) => S(e),
                               onDelete: _,
                             }),
                           se === `expenses` &&
-                            M.jsx(h$, {
+                            M.jsx(_$, {
                               data: n,
                               onAdd: () => C(),
                               onEdit: (e) => C(e),
                               onDelete: b,
                             }),
-                          se === `coach` && te && M.jsx(g$, { orKey: n.orKey ?? null, notify: p }),
+                          se === `coach` &&
+                            te &&
+                            M.jsx(v$, {
+                              orKey: n.orKey ?? null,
+                              orModel: n.orModel ?? null,
+                              notify: p,
+                            }),
                           se === `settings` &&
-                            M.jsx(_$, {
+                            M.jsx(y$, {
                               profile: n.profile ?? { name: `` },
                               orKey: n.orKey ?? null,
+                              orModel: n.orModel ?? null,
                               onRename: (e) => m((t) => ({ ...t, profile: { name: e } })),
                               onSetOrKey: (e) => m((t) => ({ ...t, orKey: e })),
+                              onSetOrModel: (e) => m((t) => ({ ...t, orModel: e })),
                               onChangePassword: async (e, t) => {
                                 try {
                                   (await k.changePassword(e, t),

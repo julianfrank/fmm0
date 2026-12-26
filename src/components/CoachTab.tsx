@@ -1,13 +1,15 @@
 // src/components/CoachTab.tsx
-import { COACH_SUGGESTIONS, localAnswer, askAI } from "../utils/coach";
+import { COACH_SUGGESTIONS, DEFAULT_AI_MODEL, localAnswer, askAI } from "../utils/coach";
 import { Icon } from "./Icon";
 import { useRef, useState } from "react";
 
 export function CoachTab({
   orKey,
+  orModel,
   notify: _notify,
 }: {
   orKey: string | null;
+  orModel: string | null;
   notify: (msg: string) => void;
 }) {
   const [messages, setMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
@@ -29,7 +31,7 @@ export function CoachTab({
     setThinking(true);
     try {
       const messagesCopy = [...messages]; // capture current state
-      const answer = await askAI(orKey, messagesCopy, question);
+      const answer = await askAI(orKey, messagesCopy, question, orModel ?? DEFAULT_AI_MODEL);
       setMessages((m) => [...m, { role: "assistant", content: answer }]);
     } catch {
       // Fall back to offline KB

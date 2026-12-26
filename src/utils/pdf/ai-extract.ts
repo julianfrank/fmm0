@@ -1,6 +1,6 @@
 import type { ExtractedTransaction, ProgressCallback } from "./types";
 import type { ExpenseCategory } from "../../types";
-import { askAI } from "../coach";
+import { askAI, DEFAULT_AI_MODEL } from "../coach";
 
 const LOG_PREFIX = "[PDFImport:ai-extract]";
 
@@ -154,6 +154,7 @@ export async function extractTransactionsWithAI(
   orKey: string,
   fileName: string,
   onProgress?: ProgressCallback,
+  model: string = DEFAULT_AI_MODEL,
 ): Promise<RawExtracted[]> {
   const clipped = pdfText.length > 12000 ? pdfText.slice(0, 12000) : pdfText;
   console.info(LOG_PREFIX, "start", {
@@ -201,7 +202,7 @@ ${clipped}
 
   let response: string;
   try {
-    response = await askAI(orKey, [], prompt);
+    response = await askAI(orKey, [], prompt, model);
     console.info(LOG_PREFIX, "AI response received", { length: response?.length ?? 0 });
   } catch (e) {
     console.error(LOG_PREFIX, "askAI failed", e);

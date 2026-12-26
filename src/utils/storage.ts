@@ -17,6 +17,7 @@ export function emptyFinancialData(): FinancialData {
     networthHistory: [],
     orKey: null,
     profile: { name: "" },
+    orModel: null,
   };
 }
 
@@ -32,6 +33,7 @@ export function normalizeData(d: Partial<FinancialData> | null | undefined): Fin
     networthHistory: Array.isArray(d.networthHistory) ? d.networthHistory : [],
     orKey: d.orKey ?? null,
     profile: d.profile ?? { name: "" },
+    orModel: d.orModel ?? null,
   };
 }
 

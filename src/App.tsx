@@ -258,14 +258,20 @@ export default function App() {
             />
           )}
           {activeTab === "coach" && aiConfigured && (
-            <CoachTab orKey={data.orKey ?? null} notify={showToast} />
+            <CoachTab
+              orKey={data.orKey ?? null}
+              orModel={data.orModel ?? null}
+              notify={showToast}
+            />
           )}
           {activeTab === "settings" && (
             <SettingsTab
               profile={data.profile ?? { name: "" }}
               orKey={data.orKey ?? null}
+              orModel={data.orModel ?? null}
               onRename={(name) => commit((d) => ({ ...d, profile: { name } }))}
               onSetOrKey={(key) => commit((d) => ({ ...d, orKey: key }))}
+              onSetOrModel={(model) => commit((d) => ({ ...d, orModel: model }))}
               onChangePassword={async (oldPw, newPw) => {
                 try {
                   await storage.changePassword(oldPw, newPw);

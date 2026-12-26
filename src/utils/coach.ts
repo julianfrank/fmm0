@@ -541,7 +541,14 @@ export interface ChatTurn {
   content: string;
 }
 
-export async function askAI(key: string, history: ChatTurn[], question: string): Promise<string> {
+export const DEFAULT_AI_MODEL = "openrouter/free";
+
+export async function askAI(
+  key: string,
+  history: ChatTurn[],
+  question: string,
+  model: string = DEFAULT_AI_MODEL,
+): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
@@ -552,7 +559,7 @@ export async function askAI(key: string, history: ChatTurn[], question: string):
         Authorization: `Bearer ${key}`,
       },
       body: JSON.stringify({
-        model: "openrouter/free",
+        model,
         messages: [
           { role: "system", content: SYSTEM_PROMPT },
           ...history.slice(-8),
@@ -571,4 +578,19 @@ export async function askAI(key: string, history: ChatTurn[], question: string):
   } finally {
     clearTimeout(timer);
   }
+}
+
+// List text-chat models accessible with the given key, ordered cheapest first.
+// Used in Settings so users can pick another model before testing their key.
+export async function fetchAIModels(key: string): Promise<string[]> {
+  const res = await fetch(
+    "https://openrouter.ai/api/v1/models?sort=pricing-low-to-high&min_price=0.000001&endpoints=/api/v1/chat/completions",
+    {
+      headers: { Authorization: `Bearer ${key}` },
+    },
+  );
+  if (!res.ok) throw new Error(`Failed to fetch models (${res.status})`);
+  const body = await res.json();
+  const ids = (body?.data ?? []).map((m: { id?: string }) => m.id).filter(Boolean);
+  return ids.slice(0, 200);
 }
