@@ -1,0 +1,4 @@
+declare module "pdfjs-dist/build/pdf.worker.mjs" {
+  export const WorkerMessageHandler: any;
+  export default WorkerMessageHandler;
+}

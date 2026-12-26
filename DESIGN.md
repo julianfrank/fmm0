@@ -5,6 +5,7 @@
 **Audience:** Teens just starting to manage money. Warm, approachable, and clear.
 
 **Palette:**
+
 - **Ink:** `#2d2a2e` (dark charcoal for primary text on light backgrounds)
 - **Paper:** `#faf9f7` (off‑white, low‑contrast warm base)
 - **Muted:** `#6b6375` (desaturated purple for secondary text/meta)
@@ -15,6 +16,7 @@
 - **Shadow:** `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` (light elevation)
 
 **Dark mode** (prefers-color-scheme: dark):
+
 - Ink ↔ Paper invert: `--ink: #faf9f7; --paper: #2d2a2e`
 - Muted: `#9ca3af`
 - Border: `#2e303a`
@@ -25,12 +27,13 @@
 
 **Font families (inlined WOFF2, no external requests):**
 
-- **Display:** *Bricolage Grotesque* — used for headings, labels, bold UI text.
-- **Body:** *Manrope* — used for interface body text, inputs, captions.
+- **Display:** _Bricolage Grotesque_ — used for headings, labels, bold UI text.
+- **Body:** _Manrope_ — used for interface body text, inputs, captions.
 
 Both fonts are loaded via `@font-face` with latin and latin‑ext unicode-ranges, inlined as base64 data-URI in the single‑file bundle.
 
 **Type scale (rem units):**
+
 - `h1`: 1.5rem (Bricolage Grotesque, weight 600)
 - `h2`: 1.25rem
 - `h3`: 1.125rem
@@ -44,16 +47,16 @@ Both fonts are loaded via `@font-face` with latin and latin‑ext unicode-ranges
 
 All colors live in `:root` variables so they adapt to dark mode via media query.
 
-| Variable | Light | Dark |
-|---|---|---|
-| `--ink` | `#2d2a2e` | `#faf9f7` |
-| `--paper` | `#faf9f7` | `#2d2a2e` |
-| `--muted` | `#6b6375` | `#9ca3af` |
-| `--accent` | `#a3e467` | (kept, used sparingly) |
-| `--accent-hover` | `#8fbc59` | — |
-| `--border` | `#e5e4e7` | `#2e303a` |
-| `--card` | `#ffffff` | `#16171d` |
-| `--shadow` | `0 10px 15px -3px rgb(0 0 0 / 0.1) …` | `0 10px 15px -3px rgb(0 0 0 / 0.3) …` |
+| Variable         | Light                                 | Dark                                  |
+| ---------------- | ------------------------------------- | ------------------------------------- |
+| `--ink`          | `#2d2a2e`                             | `#faf9f7`                             |
+| `--paper`        | `#faf9f7`                             | `#2d2a2e`                             |
+| `--muted`        | `#6b6375`                             | `#9ca3af`                             |
+| `--accent`       | `#a3e467`                             | (kept, used sparingly)                |
+| `--accent-hover` | `#8fbc59`                             | —                                     |
+| `--border`       | `#e5e4e7`                             | `#2e303a`                             |
+| `--card`         | `#ffffff`                             | `#16171d`                             |
+| `--shadow`       | `0 10px 15px -3px rgb(0 0 0 / 0.1) …` | `0 10px 15px -3px rgb(0 0 0 / 0.3) …` |
 
 ## Layout & Spacing
 
@@ -80,18 +83,42 @@ All colors live in `:root` variables so they adapt to dark mode via media query.
 ### Form inputs
 
 ```css
-input, select, textarea {
-  width: 100%; padding: 0.5rem 0.75rem;
-  border: 1px solid var(--border); border-radius: var(--radius);
-  background: var(--card); color: var(--ink);
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
 }
-.field { margin-bottom: 0.75rem; }
-.field label { display: block; margin-bottom: 0.375rem; }
-.hint { font-size: 0.8125rem; color: var(--muted); margin: 0.25rem 0 0; }
-.form-error { color: #ef4444; font-size: 0.875rem; }
-.form-msg { font-size: 0.8125rem; margin: 0.25rem 0 0; }
-.form-msg.ok { color: #16a34a; }
-.form-msg.err { color: #ef4444; }
+.field {
+  margin-bottom: 0.75rem;
+}
+.field label {
+  display: block;
+  margin-bottom: 0.375rem;
+}
+.hint {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin: 0.25rem 0 0;
+}
+.form-error {
+  color: #ef4444;
+  font-size: 0.875rem;
+}
+.form-msg {
+  font-size: 0.8125rem;
+  margin: 0.25rem 0 0;
+}
+.form-msg.ok {
+  color: #16a34a;
+}
+.form-msg.err {
+  color: #ef4444;
+}
 ```
 
 ### Cards, lists, items
@@ -118,32 +145,88 @@ input, select, textarea {
 ### Empty state
 
 ```css
-.empty { text-align: center; padding: 2rem; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius); }
+.empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
 ```
 
 ### Statement card (monthly net worth)
 
 ```css
-.statement { border: 1px solid #9fd963; background: linear-gradient(180deg, #f6fff0, #ffffff); border-radius: var(--radius); padding: 1.5rem; }
-.statement-delta.up { color: #16a34a; }
-.statement-delta.down { color: #ef4444; }
+.statement {
+  border: 1px solid #9fd963;
+  background: linear-gradient(180deg, #f6fff0, #ffffff);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.statement-delta.up {
+  color: #16a34a;
+}
+.statement-delta.down {
+  color: #ef4444;
+}
 ```
 
 ### Toast
 
 ```css
-.toast { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1.25rem; font-size: 0.875rem; box-shadow: var(--shadow); z-index: 1000; min-width: 260px; }
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  box-shadow: var(--shadow);
+  z-index: 1000;
+  min-width: 260px;
+}
 ```
 
 ### Coach chat bubbles
 
 ```css
-.chat-log { flex-direction: column; gap: 0.5rem; overflow-y: auto; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-.bubble { max-width: 80%; padding: 0.75rem; border-radius: var(--radius); font-size: 0.875rem; }
-.bubble.user { align-self: flex-end; background: var(--accent); color: #fff; }
-.bubble.assistant { align-self: flex-start; background: var(--paper); }
-.typing-dots { display: flex; gap: 0.25rem; }
-.typing-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.chat-log {
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+.bubble {
+  max-width: 80%;
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+}
+.bubble.user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+}
+.bubble.assistant {
+  align-self: flex-start;
+  background: var(--paper);
+}
+.typing-dots {
+  display: flex;
+  gap: 0.25rem;
+}
+.typing-dots .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
 ```
 
 ### Responsive breakpoints

@@ -1,30 +1,30 @@
 // src/components/AssetSheet.tsx
 // Form for adding/editing an asset, with type option chips
-import { useState } from 'react'
-import type { Asset, AssetType } from '../types'
-import { ASSET_TYPE_OPTIONS, ASSET_TYPE_META, Icon } from './Icon'
+import { useState } from "react";
+import type { Asset, AssetType } from "../types";
+import { ASSET_TYPE_OPTIONS, ASSET_TYPE_META, Icon } from "./Icon";
 
 type Props = {
-  open: boolean
-  initial: Asset | null
-  onClose: () => void
-  onSave: (a: Asset) => void
-}
+  open: boolean;
+  initial: Asset | null;
+  onClose: () => void;
+  onSave: (a: Asset) => void;
+};
 
-export function AssetSheet({ open, initial, onClose, onSave }: Props) {
-  const [name, setName] = useState(initial?.name ?? '')
-  const [type, setType] = useState<AssetType>(initial?.type ?? 'cash')
-  const [value, setValue] = useState(initial ? String(initial.value) : '')
-  const [note, setNote] = useState(initial?.note ?? '')
+export function AssetSheet({ initial, onClose, onSave }: Props) {
+  const [name, setName] = useState(initial?.name ?? "");
+  const [type, setType] = useState<AssetType>(initial?.type ?? "cash");
+  const [value, setValue] = useState(initial ? String(initial.value) : "");
+  const [note, setNote] = useState(initial?.note ?? "");
 
-  const trimmed = name.trim()
-  const parsedValue = Number(value)
+  const trimmed = name.trim();
+  const parsedValue = Number(value);
   const isValid =
-    trimmed.length > 0 && value.trim() !== '' && Number.isFinite(parsedValue) && parsedValue >= 0
+    trimmed.length > 0 && value.trim() !== "" && Number.isFinite(parsedValue) && parsedValue >= 0;
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!isValid) return
+    e.preventDefault();
+    if (!isValid) return;
     const newAsset: Asset = {
       id: initial?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
       name: trimmed,
@@ -32,15 +32,17 @@ export function AssetSheet({ open, initial, onClose, onSave }: Props) {
       value: parsedValue,
       note: note.trim(),
       createdAt: new Date().toISOString(),
-    }
-    onSave(newAsset)
-    onClose()
-  }
+    };
+    onSave(newAsset);
+    onClose();
+  };
 
   return (
     <div className="sheet" role="dialog" aria-modal="true" aria-label="Add Asset">
       <div className="sheet-actions">
-        <button className="btn-secondary" onClick={onClose}>Close</button>
+        <button className="btn-secondary" onClick={onClose}>
+          Close
+        </button>
       </div>
       <form onSubmit={handleSubmit} className="form">
         <div className="form-group">
@@ -60,7 +62,7 @@ export function AssetSheet({ open, initial, onClose, onSave }: Props) {
               <button
                 key={t}
                 type="button"
-                className={t === type ? 'chip chip-active' : 'chip'}
+                className={t === type ? "chip chip-active" : "chip"}
                 onClick={() => setType(t)}
               >
                 <Icon name={ASSET_TYPE_META[t].icon} size={14} />
@@ -91,9 +93,9 @@ export function AssetSheet({ open, initial, onClose, onSave }: Props) {
           />
         </div>
         <button type="submit" disabled={!isValid} className="btn-primary">
-          {initial ? 'Update Asset' : 'Add Asset'}
+          {initial ? "Update Asset" : "Add Asset"}
         </button>
       </form>
     </div>
-  )
+  );
 }

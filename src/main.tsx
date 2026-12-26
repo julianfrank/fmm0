@@ -1,14 +1,14 @@
 // src/main.tsx
 // Entry point for the Family Money Manager React app
 
-import { createRoot } from 'react-dom/client'
-import App from './App'
-import './index.css' // This imports the styles
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./index.css"; // This imports the styles
 
-const container = document.getElementById('root')
+const container = document.getElementById("root");
 if (container) {
-  const root = createRoot(container)
-  root.render(<App />)
+  const root = createRoot(container);
+  root.render(<App />);
 } else {
-  console.error('Root container not found')
+  console.error("Root container not found");
 }

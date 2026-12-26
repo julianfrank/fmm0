@@ -1,48 +1,48 @@
 // src/components/Icon.tsx
 // One authored stroke icon set (24px grid, 1.8 stroke) used across the app.
 
-import type { AssetType, ExpenseCategory } from '../types'
+import type { AssetType, ExpenseCategory } from "../types";
 
 export type IconName =
-  | 'home'
-  | 'wallet'
-  | 'receipt'
-  | 'chat'
-  | 'settings'
-  | 'plus'
-  | 'close'
-  | 'trash'
-  | 'pencil'
-  | 'lock'
-  | 'send'
-  | 'up'
-  | 'down'
-  | 'check'
-  | 'eye'
-  | 'eye-off'
-  | 'shield'
-  | 'sparkle'
-  | 'chevron-right'
-  | 'arrow-left'
+  | "home"
+  | "wallet"
+  | "receipt"
+  | "chat"
+  | "settings"
+  | "plus"
+  | "close"
+  | "trash"
+  | "pencil"
+  | "lock"
+  | "send"
+  | "up"
+  | "down"
+  | "check"
+  | "eye"
+  | "eye-off"
+  | "shield"
+  | "sparkle"
+  | "chevron-right"
+  | "arrow-left"
   // asset types
-  | 'cash'
-  | 'coins'
-  | 'trend'
-  | 'diamond'
-  | 'phone'
-  | 'car'
-  | 'building'
-  | 'flag'
-  | 'box'
+  | "cash"
+  | "coins"
+  | "trend"
+  | "diamond"
+  | "phone"
+  | "car"
+  | "building"
+  | "flag"
+  | "box"
   // expense categories
-  | 'food'
-  | 'bus'
-  | 'book'
-  | 'gamepad'
-  | 'shirt'
-  | 'repeat'
-  | 'heart'
-  | 'bolt'
+  | "food"
+  | "bus"
+  | "book"
+  | "gamepad"
+  | "shirt"
+  | "repeat"
+  | "heart"
+  | "bolt";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   home: (
@@ -125,7 +125,7 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
-  'eye-off': (
+  "eye-off": (
     <>
       <path d="M3 3l18 18" />
       <path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.9A17.6 17.6 0 0 0 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6" />
@@ -144,8 +144,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M19 15l.8 2.1L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.9z" />
     </>
   ),
-  'chevron-right': <path d="M9 6l6 6-6 6" />,
-  'arrow-left': (
+  "chevron-right": <path d="M9 6l6 6-6 6" />,
+  "arrow-left": (
     <>
       <path d="M19 12H5" />
       <path d="M12 19l-7-7 7-7" />
@@ -242,18 +242,20 @@ const PATHS: Record<IconName, React.ReactNode> = {
       <path d="M21 13v2a4 4 0 0 1-4 4H3" />
     </>
   ),
-  heart: <path d="M12 20.5S3.5 15.5 3.5 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2.5c0 6-8.5 11-8.5 11z" />,
+  heart: (
+    <path d="M12 20.5S3.5 15.5 3.5 9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8.5 2.5c0 6-8.5 11-8.5 11z" />
+  ),
   bolt: <path d="M13 2 4 14h6l-1 8 9-12h-6z" />,
-}
+};
 
 export function Icon({
   name,
   size = 20,
   className,
 }: {
-  name: IconName
-  size?: number
-  className?: string
+  name: IconName;
+  size?: number;
+  className?: string;
 }) {
   return (
     <svg
@@ -270,59 +272,59 @@ export function Icon({
     >
       {PATHS[name]}
     </svg>
-  )
+  );
 }
 
 export const ASSET_TYPE_META: Record<AssetType, { label: string; icon: IconName }> = {
-  cash: { label: 'Cash', icon: 'cash' },
-  savings: { label: 'Savings', icon: 'coins' },
-  investments: { label: 'Investments', icon: 'trend' },
-  gold: { label: 'Gold', icon: 'diamond' },
-  electronics: { label: 'Electronics', icon: 'phone' },
-  vehicle: { label: 'Vehicle', icon: 'car' },
-  land: { label: 'Land', icon: 'flag' },
-  building: { label: 'Building', icon: 'building' },
-  other: { label: 'Other', icon: 'box' },
-}
+  cash: { label: "Cash", icon: "cash" },
+  savings: { label: "Savings", icon: "coins" },
+  investments: { label: "Investments", icon: "trend" },
+  gold: { label: "Gold", icon: "diamond" },
+  electronics: { label: "Electronics", icon: "phone" },
+  vehicle: { label: "Vehicle", icon: "car" },
+  land: { label: "Land", icon: "flag" },
+  building: { label: "Building", icon: "building" },
+  other: { label: "Other", icon: "box" },
+};
 
 export const ASSET_TYPE_OPTIONS: AssetType[] = [
-  'cash',
-  'savings',
-  'investments',
-  'electronics',
-  'gold',
-  'vehicle',
-  'other',
-]
+  "cash",
+  "savings",
+  "investments",
+  "electronics",
+  "gold",
+  "vehicle",
+  "other",
+];
 
 export const CATEGORY_META: Record<ExpenseCategory, { label: string; icon: IconName }> = {
-  food: { label: 'Food', icon: 'food' },
-  transport: { label: 'Transport', icon: 'bus' },
-  education: { label: 'School', icon: 'book' },
-  entertainment: { label: 'Fun', icon: 'gamepad' },
-  clothes: { label: 'Clothes', icon: 'shirt' },
-  subscriptions: { label: 'Subs', icon: 'repeat' },
-  health: { label: 'Health', icon: 'heart' },
-  housing: { label: 'Home', icon: 'home' },
-  utilities: { label: 'Bills', icon: 'bolt' },
-  other: { label: 'Other', icon: 'box' },
-}
+  food: { label: "Food", icon: "food" },
+  transport: { label: "Transport", icon: "bus" },
+  education: { label: "School", icon: "book" },
+  entertainment: { label: "Fun", icon: "gamepad" },
+  clothes: { label: "Clothes", icon: "shirt" },
+  subscriptions: { label: "Subs", icon: "repeat" },
+  health: { label: "Health", icon: "heart" },
+  housing: { label: "Home", icon: "home" },
+  utilities: { label: "Bills", icon: "bolt" },
+  other: { label: "Other", icon: "box" },
+};
 
 export const CATEGORY_OPTIONS: ExpenseCategory[] = [
-  'food',
-  'transport',
-  'entertainment',
-  'clothes',
-  'subscriptions',
-  'education',
-  'health',
-  'other',
-]
+  "food",
+  "transport",
+  "entertainment",
+  "clothes",
+  "subscriptions",
+  "education",
+  "health",
+  "other",
+];
 
 export function assetIcon(type: AssetType): IconName {
-  return ASSET_TYPE_META[type]?.icon ?? 'box'
+  return ASSET_TYPE_META[type]?.icon ?? "box";
 }
 
 export function categoryIcon(cat: ExpenseCategory): IconName {
-  return CATEGORY_META[cat]?.icon ?? 'box'
+  return CATEGORY_META[cat]?.icon ?? "box";
 }

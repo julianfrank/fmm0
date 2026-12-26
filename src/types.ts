@@ -2,27 +2,27 @@
 // Data model for the Family Money Manager
 
 export type AssetType =
-  | 'cash'
-  | 'savings'
-  | 'investments'
-  | 'gold'
-  | 'electronics'
-  | 'vehicle'
-  | 'land'
-  | 'building'
-  | 'other';
+  | "cash"
+  | "savings"
+  | "investments"
+  | "gold"
+  | "electronics"
+  | "vehicle"
+  | "land"
+  | "building"
+  | "other";
 
 export type ExpenseCategory =
-  | 'food'
-  | 'transport'
-  | 'education'
-  | 'entertainment'
-  | 'clothes'
-  | 'subscriptions'
-  | 'health'
-  | 'housing'
-  | 'utilities'
-  | 'other';
+  | "food"
+  | "transport"
+  | "education"
+  | "entertainment"
+  | "clothes"
+  | "subscriptions"
+  | "health"
+  | "housing"
+  | "utilities"
+  | "other";
 
 export interface Asset {
   id: string;
@@ -31,6 +31,11 @@ export interface Asset {
   value: number; // in local currency
   note?: string;
   createdAt: string; // ISO date
+  // Optional import metadata (from PDF statements)
+  transactionId?: string | null;
+  runningBalance?: number | null;
+  checkNumber?: string | null;
+  sourceFile?: string;
 }
 
 export interface Expense {
@@ -40,6 +45,11 @@ export interface Expense {
   description: string;
   date: string; // ISO date (YYYY-MM-DD)
   createdAt: string;
+  // Optional import metadata (from PDF statements)
+  transactionId?: string | null;
+  runningBalance?: number | null;
+  checkNumber?: string | null;
+  sourceFile?: string;
 }
 
 export interface MonthlyNetworth {

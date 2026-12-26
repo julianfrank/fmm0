@@ -1,7 +1,8 @@
 // src/components/SettingsTab.tsx
-import { useState } from 'react'
-import type { Profile } from '../types'
-import { Icon } from './Icon'
+import { useState } from "react";
+import type { Profile } from "../types";
+import { askAI } from "../utils/coach";
+import { Icon } from "./Icon";
 
 export function SettingsTab({
   profile,
@@ -12,73 +13,119 @@ export function SettingsTab({
   onLock,
   onEraseAll,
 }: {
-  profile: Profile
-  orKey: string | null
-  onRename: (name: string) => void
-  onSetOrKey: (key: string | null) => void
-  onChangePassword: (oldPw: string, newPw: string) => Promise<void>
-  onLock: () => void
-  onEraseAll: () => void
+  profile: Profile;
+  orKey: string | null;
+  onRename: (name: string) => void;
+  onSetOrKey: (key: string | null) => void;
+  onChangePassword: (oldPw: string, newPw: string) => Promise<void>;
+  onLock: () => void;
+  onEraseAll: () => void;
 }) {
-  const [name, setName] = useState(profile.name)
-  const [nameMsg, setNameMsg] = useState<string | null>(null)
-  const [key, setKey] = useState('')
-  const [keyMsg, setKeyMsg] = useState<string | null>(null)
-  const [showKey, setShowKey] = useState(false)
-  const [oldPw, setOldPw] = useState('')
-  const [newPw, setNewPw] = useState('')
-  const [confirmPw, setConfirmPw] = useState('')
-  const [pwMsg, setPwMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
-  const [eraseArmed, setEraseArmed] = useState(false)
+  const [name, setName] = useState(profile.name);
+  const [nameMsg, setNameMsg] = useState<string | null>(null);
+  const [key, setKey] = useState("");
+  const [keyMsg, setKeyMsg] = useState<string | null>(null);
+  const [showKey, setShowKey] = useState(false);
+  const [oldPw, setOldPw] = useState("");
+  const [newPw, setNewPw] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
+  const [pwMsg, setPwMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [eraseArmed, setEraseArmed] = useState(false);
+  const [keyTested, setKeyTested] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testMsg, setTestMsg] = useState<{ kind: "ok" | "err" | "info"; text: string } | null>(
+    null,
+  );
 
   const handleNameSave = () => {
     if (!name.trim()) {
-      setNameMsg('Name cannot be empty.')
-      return
+      setNameMsg("Name cannot be empty.");
+      return;
     }
-    onRename(name.trim())
-    setNameMsg('Name updated.')
-  }
+    onRename(name.trim());
+    setNameMsg("Name updated.");
+  };
 
   const handleKeySave = () => {
-    const trimmed = key.trim()
+    const trimmed = key.trim();
     if (trimmed) {
-      onSetOrKey(trimmed)
-      setKey('')
-      setKeyMsg('OpenRouter key saved.')
+      onSetOrKey(trimmed);
+      setKey("");
+      setKeyTested(false);
+      setTestMsg(null);
+      setKeyMsg("OpenRouter key saved.");
     } else {
-      setNameMsg(null)
-      setKeyMsg(null)
+      setKeyMsg(null);
     }
-  }
+  };
 
   const handleKeyClear = () => {
-    onSetOrKey(null)
-    setKey('')
-    setKeyMsg('OpenRouter key removed.')
-  }
+    onSetOrKey(null);
+    setKey("");
+    setKeyMsg("OpenRouter key removed.");
+    setKeyTested(false);
+    setTestMsg(null);
+  };
+
+  const keyTestError = (msg: string): string => {
+    if (msg.includes("(401)")) return "Key rejected (401). Double-check the key and try again.";
+    if (msg.includes("(402)")) return "Key has no credits (402). Add credits on openrouter.ai.";
+    if (msg.includes("(429)")) return "Rate limited (429). Wait a moment and test again.";
+    if (msg.toLowerCase().includes("abort"))
+      return "Test timed out. Check your internet connection.";
+    if (msg.toLowerCase().includes("failed to fetch"))
+      return "Could not reach OpenRouter. Check your internet connection.";
+    return msg || "Key test failed.";
+  };
+
+  const handleTestKey = async () => {
+    const trimmed = key.trim();
+    if (!trimmed) {
+      setTestMsg({ kind: "err", text: "Enter a key first." });
+      return;
+    }
+    setTesting(true);
+    setTestMsg({ kind: "info", text: "Testing key…" });
+    try {
+      // askAI throws on non-OK responses, so reaching the return means the key works.
+      await askAI(trimmed, [], "Reply with the single word: ready");
+      setKeyTested(true);
+      setTestMsg({ kind: "ok", text: "Key works! You can save it now." });
+    } catch (e) {
+      setKeyTested(false);
+      setTestMsg({
+        kind: "err",
+        text: e instanceof Error ? keyTestError(e.message) : "Key test failed.",
+      });
+    } finally {
+      setTesting(false);
+    }
+  };
 
   const handlePwChange = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setPwMsg(null)
+    e.preventDefault();
+    setPwMsg(null);
     if (newPw.length < 8) {
-      setPwMsg({ kind: 'err', text: 'New password must be at least 8 characters.' })
-      return
+      setPwMsg({ kind: "err", text: "New password must be at least 8 characters." });
+      return;
     }
     if (newPw !== confirmPw) {
-      setPwMsg({ kind: 'err', text: 'New passwords do not match.' })
-      return
+      setPwMsg({ kind: "err", text: "New passwords do not match." });
+      return;
     }
     try {
-      await onChangePassword(oldPw, newPw)
-      setPwMsg({ kind: 'ok', text: 'Password changed. All data was re-encrypted.' })
-      setOldPw('')
-      setNewPw('')
-      setConfirmPw('')
+      await onChangePassword(oldPw, newPw);
+      setPwMsg({ kind: "ok", text: "Password changed. All data was re-encrypted." });
+      setOldPw("");
+      setNewPw("");
+      setConfirmPw("");
     } catch (err) {
-      setPwMsg({ kind: 'err', text: err instanceof Error ? err.message : 'Password change failed.' })
+      setPwMsg({
+        kind: "err",
+        text: err instanceof Error ? err.message : "Password change failed.",
+      });
     }
-  }
+  };
 
   return (
     <div className="page settings">
@@ -94,9 +141,16 @@ export function SettingsTab({
         <h3>Profile</h3>
         <div className="field">
           <label htmlFor="profile-name">Your name</label>
-          <input id="profile-name" type="text" value={name} onChange={(e) => setName(e.target.value)} />
+          <input
+            id="profile-name"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </div>
-        <button className="btn btn-primary" onClick={handleNameSave}>Save name</button>
+        <button className="btn btn-primary" onClick={handleNameSave}>
+          Save name
+        </button>
         {nameMsg && <p className="form-msg">{nameMsg}</p>}
       </section>
 
@@ -104,8 +158,8 @@ export function SettingsTab({
       <section className="card">
         <h3>Penny AI</h3>
         <p className="hint">
-          Add an OpenRouter key to let Penny answer any question with AI. The key is
-          encrypted with your password and never leaves your browser.
+          Add an OpenRouter key to let Penny answer any question with AI. The key is encrypted with
+          your password and never leaves your browser.
         </p>
         {orKey && (
           <p className="form-msg ok">
@@ -117,49 +171,54 @@ export function SettingsTab({
           <div className="input-row">
             <input
               id="or-key"
-              type={showKey ? 'text' : 'password'}
+              type={showKey ? "text" : "password"}
               value={key}
-              onChange={(e) => setKey(e.target.value)}
-              placeholder={orKey ? 'Enter a new key to replace' : 'sk-or-…'}
+              onChange={(e) => {
+                setKey(e.target.value);
+                setKeyTested(false);
+                setTestMsg(null);
+                setKeyMsg(null);
+              }}
+              placeholder={orKey ? "Enter a new key to replace" : "sk-or-…"}
               autoComplete="off"
             />
-            <button type="button" className="icon-btn" aria-label="Toggle key visibility" onClick={() => setShowKey((v) => !v)}>
-              <Icon name={showKey ? 'eye-off' : 'eye'} size={18} />
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Toggle key visibility"
+              onClick={() => setShowKey((v) => !v)}
+            >
+              <Icon name={showKey ? "eye-off" : "eye"} size={18} />
             </button>
           </div>
         </div>
         <div className="btn-row">
-          <button className="btn btn-primary" onClick={handleKeySave} disabled={!key.trim()}>Save key</button>
+          <button
+            className="btn btn-primary"
+            onClick={handleKeySave}
+            disabled={!key.trim() || !keyTested}
+          >
+            Save key
+          </button>
           {orKey && (
-            <button className="btn btn-ghost" onClick={handleKeyClear}>Remove key</button>
+            <button className="btn btn-ghost" onClick={handleKeyClear}>
+              Remove key
+            </button>
           )}
+          <button
+            className="btn btn-secondary"
+            onClick={handleTestKey}
+            disabled={!key.trim() || testing}
+          >
+            {testing ? "Testing…" : "Test key"}
+          </button>
         </div>
         {keyMsg && <p className="form-msg">{keyMsg}</p>}
-      </section>
-
-      {/* PDF Statement Import */}
-      <section className="card">
-        <h3>Import PDF Statement</h3>
-        {orKey ? (
-          <>
-            <p className="hint">
-              Upload a bank, credit card, or investment statement PDF to import transactions.
-              The AI will extract dates, descriptions, amounts and categories. Duplicate
-              transactions are automatically skipped.
-            </p>
-            <div className="field">
-              <button id="pdf-import-btn" className="btn btn-primary">
-                <Icon name="upload" size={16} /> Select PDF File
-              </button>
-            </div>
-            <p id="pdf-status" className="hint" style={{ margin: '0.5rem 0 0', fontSize: '0.75rem' }}>
-              Click the button above to choose a PDF file and enter its password.
-            </p>
-          </>
-        ) : (
-          <p className="hint">
-            <Icon name="info" size={14} /> Connect an OpenRouter AI key in the
-            Penny AI section to enable PDF statement import.
+        {testMsg && (
+          <p
+            className={`form-msg ${testMsg.kind === "ok" ? "ok" : testMsg.kind === "err" ? "err" : ""}`}
+          >
+            {testMsg.text}
           </p>
         )}
       </section>
@@ -171,17 +230,40 @@ export function SettingsTab({
         <form onSubmit={handlePwChange} className="form">
           <div className="field">
             <label htmlFor="old-pw">Current password</label>
-            <input id="old-pw" type="password" value={oldPw} onChange={(e) => setOldPw(e.target.value)} required autoComplete="current-password" />
+            <input
+              id="old-pw"
+              type="password"
+              value={oldPw}
+              onChange={(e) => setOldPw(e.target.value)}
+              required
+              autoComplete="current-password"
+            />
           </div>
           <div className="field">
             <label htmlFor="new-pw">New password</label>
-            <input id="new-pw" type="password" value={newPw} onChange={(e) => setNewPw(e.target.value)} required autoComplete="new-password" />
+            <input
+              id="new-pw"
+              type="password"
+              value={newPw}
+              onChange={(e) => setNewPw(e.target.value)}
+              required
+              autoComplete="new-password"
+            />
           </div>
           <div className="field">
             <label htmlFor="confirm-pw">Confirm new password</label>
-            <input id="confirm-pw" type="password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} required autoComplete="new-password" />
+            <input
+              id="confirm-pw"
+              type="password"
+              value={confirmPw}
+              onChange={(e) => setConfirmPw(e.target.value)}
+              required
+              autoComplete="new-password"
+            />
           </div>
-          <button className="btn btn-primary" type="submit">Change password</button>
+          <button className="btn btn-primary" type="submit">
+            Change password
+          </button>
         </form>
         {pwMsg && <p className={`form-msg ${pwMsg.kind}`}>{pwMsg.text}</p>}
       </section>
@@ -196,11 +278,18 @@ export function SettingsTab({
           </button>
         </div>
         <h3>Danger zone</h3>
-        <p className="hint">Erase everything deletes your vault, your OpenRouter key and your session. It cannot be undone.</p>
+        <p className="hint">
+          Erase everything deletes your vault, your OpenRouter key and your session. It cannot be
+          undone.
+        </p>
         {eraseArmed ? (
           <div className="btn-row">
-            <button className="btn btn-danger" onClick={onEraseAll}>Yes, erase everything</button>
-            <button className="btn btn-ghost" onClick={() => setEraseArmed(false)}>Cancel</button>
+            <button className="btn btn-danger" onClick={onEraseAll}>
+              Yes, erase everything
+            </button>
+            <button className="btn btn-ghost" onClick={() => setEraseArmed(false)}>
+              Cancel
+            </button>
           </div>
         ) : (
           <button className="btn btn-danger" onClick={() => setEraseArmed(true)}>
@@ -209,5 +298,5 @@ export function SettingsTab({
         )}
       </section>
     </div>
-  )
+  );
 }
