@@ -137,6 +137,26 @@ export function SettingsTab({
         {keyMsg && <p className="form-msg">{keyMsg}</p>}
       </section>
 
+      {/* PDF Statement Import */}
+      {orKey && (
+        <section className="card">
+          <h3>Import PDF Statement</h3>
+          <p className="hint">
+            Upload a bank, credit card, or investment statement PDF to import transactions.
+            The AI will extract dates, descriptions, amounts and categories. Duplicate
+            transactions are automatically skipped.
+          </p>
+          <div className="field">
+            <button id="pdf-import-btn" className="btn btn-primary">
+              <Icon name="upload" size={16} /> Select PDF File
+            </button>
+          </div>
+          <p id="pdf-status" className="hint" style={{ margin: '0.5rem 0 0', fontSize: '0.75rem' }}>
+            Click the button above to choose a PDF file and enter its password.
+          </p>
+        </section>
+      )}
+
       {/* Change password */}
       <section className="card">
         <h3>Change password</h3>
