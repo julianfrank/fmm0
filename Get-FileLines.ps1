@@ -7,6 +7,7 @@
     entire tree but skips folders listed in .gitignore (temp/, node_modules/, etc.).
     With -MinimumLines N, only files with at least N lines are shown.
     With -CodeOnly, shows only code text files (JavaScript, TypeScript, C, C++, Python, etc.).
+    File sizes are shown in the highest unit that is not 0 (B, KB, MB, or GB).
 
 .PARAMETER Path
     Directory to list. Defaults to the current location.
@@ -32,7 +33,6 @@
 
 .EXAMPLE
     .\Get-FileLines.ps1 -CodeOnly -Recurse
-
 #>
 [CmdletBinding()]
 param(
@@ -76,17 +76,16 @@ $codeExtensions = @(
     '.csv', '.txt'
 )
 
-
-
 # Gather files.
 $files = @(Get-ChildItem -Path $root -Filter $Filter -File -Recurse:$Recurse |
-    Sort-Object -Property FullName)
+    Sort-Object -Property Name)
 
 if ($CodeOnly) {
-    $allAllowedExts = $codeExtensions + ['']
+    $allAllowedExts = $codeExtensions + @('')
     $files = @($files | Where-Object {
+        $name = $_.Name
         $ext = [System.IO.Path]::GetExtension($_.FullName)
-        ($allAllowedExts -contains $ext)
+        ($allAllowedExts -contains $ext -or $ext -eq $name)
     })
 }
 
@@ -100,12 +99,15 @@ if ($CodeOnly) {
 }
 Write-Host ""
 
-Write-Host ("{0,-6} {1,-20} {2,10} Name" -f 'Mode', 'LastWriteTime', 'Lines')
-Write-Host ("{0,-6} {1,-20} {2,10} ----" -f '----', '-------------', '-----')
+# Header: Mode, LastWriteTime, Lines, Size, Name
+Write-Host ("{0,-6} {1,-20} {2,10} {3,-10} {4}" -f 'Mode', 'LastWriteTime', 'Lines', 'Size', 'Name')
+Write-Host ("{0,-6} {1,-20} {2,10} {3,-10} {4}" -f '----', '-------------', '-----', '----', '----')
 
 $fileCount = 0
 $totalLines = 0
 
+# Collect matching files first (filter out unreadable and below MinimumLines).
+$entries = @()
 foreach ($file in $files) {
     # Skip files inside any .gitignore folder (at any depth).
     $segments = $file.FullName.Substring($root.Length) -split '\\'
@@ -115,7 +117,7 @@ foreach ($file in $files) {
     }
     if ($inExcludedFolder) { continue }
 
-    $lines = $null
+    $lines = 0
     try {
         # Stream the file so large ones don't load fully into memory.
         $lines = 0
@@ -128,11 +130,32 @@ foreach ($file in $files) {
     if ($null -eq $lines) { continue }         # unreadable
     if ($lines -lt $MinimumLines) { continue } # below threshold
 
-    $relPath = $file.FullName.Substring($root.Length).TrimStart('\')
-    Write-Host ("{0,-6} {1,-20} {2,10} {3}" -f '', $file.LastWriteTime.ToString('M/d/yyyy  h:mm tt'), $lines, $relPath)
+    $entries += [PSCustomObject]@{
+        Mode      = $file.Mode
+        LastWrite = $file.LastWriteTime.ToString('M/d/yyyy  h:mm tt')
+        Lines     = $lines
+        Name      = $file.FullName.Substring($root.Length).TrimStart('\')
+        SizeBytes = 0
+    }
+}
+
+# Sort ascending by line count.
+$entries = $entries | Sort-Object -Property Lines
+
+foreach ($e in $entries) {
+    # File size in the highest unit that is not 0 (B, KB, MB, or GB).
+    $sizeBytes = 0
+    try { $sizeBytes = (Get-Item -Path ($root + [IO.Path]::DirectorySeparatorChar + $e.Name) -Force).Length }
+    catch { $sizeBytes = 0 }
+    if ($sizeBytes -lt 1024) { $sizeDisplay = "$sizeBytes B" }
+    elseif ($sizeBytes -lt 1048576) { $sizeDisplay = "{0:N1} KB" -f ($sizeBytes / 1024) }
+    elseif ($sizeBytes -lt 1073741824) { $sizeDisplay = "{0:N1} MB" -f ($sizeBytes / 1048576) }
+    else { $sizeDisplay = "{0:N1} GB" -f ($sizeBytes / 1073741824) }
 
     $fileCount++
-    $totalLines += $lines
+    $totalLines += $e.Lines
+    Write-Host ("{0,-6} {1,-20} {2,10} {3,-10} {4}" -f $e.Mode,
+        $e.LastWrite, $e.Lines, $sizeDisplay, $e.Name)
 }
 
 Write-Host ""
