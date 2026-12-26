@@ -202,10 +202,17 @@ ${clipped}
 
   let response: string;
   try {
+    console.info(LOG_PREFIX, "askAI request", { model, promptLength: prompt.length });
     response = await askAI(orKey, [], prompt, model);
-    console.info(LOG_PREFIX, "AI response received", { length: response?.length ?? 0 });
+    console.info(LOG_PREFIX, "AI response received", {
+      length: response?.length ?? 0,
+      preview: response?.slice(0, 300),
+    });
   } catch (e) {
-    console.error(LOG_PREFIX, "askAI failed", e);
+    console.error(LOG_PREFIX, "askAI failed", {
+      model,
+      error: e instanceof Error ? e.message : String(e),
+    });
     throw e;
   }
 

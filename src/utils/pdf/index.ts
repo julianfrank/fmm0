@@ -75,10 +75,25 @@ export async function analyzePDFStatement(params: {
     };
   }
 
-  console.info(LOG_PREFIX, "step 1: extract PDF text");
+  console.info(LOG_PREFIX, "step 1: extract PDF text", {
+    fileName: file.name,
+    fileType: file.type,
+    fileSize: file.size,
+    hasPassword: !!password,
+    passwordLength: password?.length ?? 0,
+    hasOrKey: !!orKey?.trim(),
+    existingAssets: existingData?.assets?.length ?? 0,
+    existingExpenses: existingData?.expenses?.length ?? 0,
+  });
   const extracted = await extractPdfText(file, password, onProgress);
   if (!extracted.ok) {
-    console.warn(LOG_PREFIX, "PDF text extraction failed", extracted);
+    console.warn(LOG_PREFIX, "PDF text extraction failed", {
+      fileName: file.name,
+      fileType: file.type,
+      fileSize: file.size,
+      error: extracted.error,
+      errorCode: extracted.code,
+    });
     onProgress?.({ stage: "error", message: extracted.error, percent: 100 });
     return {
       success: false,
@@ -89,7 +104,10 @@ export async function analyzePDFStatement(params: {
     };
   }
 
-  console.info(LOG_PREFIX, "step 2: AI transaction extraction");
+  console.info(LOG_PREFIX, "step 2: AI transaction extraction", {
+    orModel,
+    textLength: extracted.text.length,
+  });
   let transactions;
   try {
     transactions = await extractTransactionsWithAI(
@@ -102,7 +120,13 @@ export async function analyzePDFStatement(params: {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "AI extraction failed.";
     const isAuth = /401|403|unauthorized|invalid|key/i.test(msg);
-    console.error(LOG_PREFIX, "AI extraction failed", { msg, isAuth, err });
+    console.error(LOG_PREFIX, "AI extraction failed", {
+      msg,
+      isAuth,
+      model: orModel,
+      errName: err instanceof Error ? err.name : undefined,
+      errStack: err instanceof Error ? err.stack?.split("\n").slice(0, 3).join(" | ") : undefined,
+    });
     const error = isAuth
       ? "AI request failed. Check your OpenRouter key in Settings and try again."
       : `Could not extract transactions: ${msg}`;

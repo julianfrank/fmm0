@@ -543,54 +543,184 @@ export interface ChatTurn {
 
 export const DEFAULT_AI_MODEL = "openrouter/free";
 
+/**
+ * Everything below talks to OpenRouter through the official `@openrouter/sdk`
+ * client (no manual fetch calls). The SDK is bundled into the single-file
+ * build, so the app stays fully offline until the user asks an AI question.
+ */
+import { OpenRouter } from "@openrouter/sdk";
+
+const AI_LOG = "[AI:coach]";
+const AI_TIMEOUT_MS = 25000;
+
+/** Assistant content can be a plain string or an array of typed parts
+ * (text/image/audio/…). Keep only the text parts and join them. */
+function contentToText(content: unknown): string | null {
+  if (typeof content === "string") {
+    const t = content.trim();
+    return t.length > 0 ? t : null;
+  }
+  if (Array.isArray(content)) {
+    const parts: string[] = [];
+    for (const part of content) {
+      if (
+        part !== null &&
+        typeof part === "object" &&
+        (part as { type?: unknown }).type === "text"
+      ) {
+        const text = (part as { text?: unknown }).text;
+        if (typeof text === "string") parts.push(text);
+      }
+    }
+    const t = parts.join("").trim();
+    return t.length > 0 ? t : null;
+  }
+  return null;
+}
+
+/** Turn any SDK/HTTP failure into one stable, pattern-matchable message:
+ * "AI request failed (401): …", "AI request timed out: …",
+ * "Could not reach OpenRouter: …". Settings' key test and the PDF import
+ * pipeline both key off these shapes. */
+function describeAIError(err: unknown): string {
+  const anyErr = err as { statusCode?: unknown; body?: unknown; name?: unknown } | null;
+  const status = anyErr && typeof anyErr.statusCode === "number" ? anyErr.statusCode : null;
+  const name = anyErr?.name ?? "";
+  let raw = err instanceof Error ? err.message : String(err);
+  if (typeof anyErr?.body === "string" && anyErr.body.length > 0) {
+    // OpenRouter error bodies look like {"error":{"code":…,"message":…}}.
+    try {
+      const parsed = JSON.parse(anyErr.body) as { error?: { message?: string } };
+      if (parsed?.error?.message) raw = parsed.error.message;
+    } catch {
+      /* body was not JSON - keep the raw message */
+    }
+  }
+  if (status !== null) return `AI request failed (${status}): ${raw}`;
+  if (
+    name === "RequestTimeoutError" ||
+    name === "RequestAbortedError" ||
+    /abort|timed? ?out/i.test(raw)
+  )
+    return `AI request timed out: ${raw}`;
+  if (name === "ConnectionError" || /failed to fetch|network|load failed/i.test(raw))
+    return `Could not reach OpenRouter: ${raw}`;
+  return `AI request failed: ${raw}`;
+}
+
 export async function askAI(
   key: string,
   history: ChatTurn[],
   question: string,
   model: string = DEFAULT_AI_MODEL,
 ): Promise<string> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  console.info(AI_LOG, "chat.send start", {
+    model,
+    historyTurns: history.length,
+    questionLength: question.length,
+    keyPreview: `${key.slice(0, 7)}…${key.slice(-4)}`,
+  });
+  let res;
   try {
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${key}`,
+    const openRouter = new OpenRouter({ apiKey: key });
+    res = await openRouter.chat.send(
+      {
+        appTitle: "Family Money Manager",
+        chatRequest: {
+          model,
+          messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            ...history
+              .slice(-8)
+              .map((turn) =>
+                turn.role === "user"
+                  ? { role: "user" as const, content: turn.content }
+                  : { role: "assistant" as const, content: turn.content },
+              ),
+            { role: "user", content: question },
+          ],
+          stream: false,
+        },
       },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: SYSTEM_PROMPT },
-          ...history.slice(-8),
-          { role: "user", content: question },
-        ],
-      }),
-      signal: controller.signal,
+      { timeoutMs: AI_TIMEOUT_MS },
+    );
+  } catch (err) {
+    const described = describeAIError(err);
+    console.error(AI_LOG, "chat.send failed", {
+      model,
+      errName: err instanceof Error ? err.name : typeof err,
+      errMessage: err instanceof Error ? err.message : String(err),
+      described,
     });
-    if (!res.ok) throw new Error(`AI request failed (${res.status})`);
-    const json = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-    const text = json.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("AI returned no text");
-    return text;
-  } finally {
-    clearTimeout(timer);
+    throw new Error(described);
   }
+
+  const choice = res.choices?.[0];
+  const message = choice?.message;
+  const text = contentToText(message?.content);
+
+  if (!text) {
+    // Full dump so "AI returned no text" is diagnosable straight from the console.
+    console.error(AI_LOG, "empty AI content", {
+      model,
+      servedModel: message?.model ?? null,
+      choiceCount: res.choices?.length ?? 0,
+      finishReason: choice?.finishReason ?? null,
+      messageKeys: message ? Object.keys(message) : [],
+      contentIsArray: Array.isArray(message?.content),
+      contentPreview: typeof message?.content === "string" ? message.content.slice(0, 200) : null,
+      reasoning: message?.reasoning ?? null,
+      refusal: message?.refusal ?? null,
+      usage: res.usage ?? null,
+      choices: res.choices,
+    });
+    throw new Error("AI returned no text");
+  }
+
+  console.info(AI_LOG, "chat.send done", {
+    model,
+    servedModel: message?.model ?? null,
+    finishReason: choice?.finishReason ?? null,
+    textLength: text.length,
+    preview: text.slice(0, 200),
+  });
+  return text;
 }
 
 // List text-chat models accessible with the given key, ordered cheapest first.
 // Used in Settings so users can pick another model before testing their key.
 export async function fetchAIModels(key: string): Promise<string[]> {
-  const res = await fetch(
-    "https://openrouter.ai/api/v1/models?sort=pricing-low-to-high&min_price=0.000001&endpoints=/api/v1/chat/completions",
-    {
-      headers: { Authorization: `Bearer ${key}` },
-    },
-  );
-  if (!res.ok) throw new Error(`Failed to fetch models (${res.status})`);
-  const body = await res.json();
-  const ids = (body?.data ?? []).map((m: { id?: string }) => m.id).filter(Boolean);
+  console.info(AI_LOG, "models.list start");
+  let page;
+  try {
+    const openRouter = new OpenRouter({ apiKey: key });
+    // models.list returns a PageIterator; the object itself is the first page.
+    page = await openRouter.models.list(
+      {
+        limit: 500,
+        sort: "pricing-low-to-high",
+        outputModalities: "text",
+        endpoints: "/api/v1/chat/completions",
+      },
+      { timeoutMs: AI_TIMEOUT_MS },
+    );
+  } catch (err) {
+    const described = describeAIError(err);
+    console.error(AI_LOG, "models.list failed", {
+      errName: err instanceof Error ? err.name : typeof err,
+      errMessage: err instanceof Error ? err.message : String(err),
+      described,
+    });
+    throw new Error(described);
+  }
+  const models = page.result?.data ?? [];
+  console.info(AI_LOG, "models.list done", {
+    pageModelCount: models.length,
+    totalCount: page.result?.totalCount ?? null,
+    hasNextPage: page.result?.links?.next != null,
+  });
+  const ids = models
+    .map((m) => m.id)
+    .filter((id): id is string => typeof id === "string" && id.length > 0);
   return ids.slice(0, 200);
 }
