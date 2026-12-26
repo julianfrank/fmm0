@@ -1,10 +1,33 @@
 // src/types.ts
 // Data model for the Family Money Manager
 
+export type AssetType =
+  | 'cash'
+  | 'savings'
+  | 'investments'
+  | 'gold'
+  | 'electronics'
+  | 'vehicle'
+  | 'land'
+  | 'building'
+  | 'other';
+
+export type ExpenseCategory =
+  | 'food'
+  | 'transport'
+  | 'education'
+  | 'entertainment'
+  | 'clothes'
+  | 'subscriptions'
+  | 'health'
+  | 'housing'
+  | 'utilities'
+  | 'other';
+
 export interface Asset {
   id: string;
   name: string;
-  type: 'land' | 'building' | 'vehicle' | 'gold' | 'cash' | 'other';
+  type: AssetType;
   value: number; // in local currency
   note?: string;
   createdAt: string; // ISO date
@@ -12,7 +35,7 @@ export interface Asset {
 
 export interface Expense {
   id: string;
-  category: 'housing' | 'food' | 'transport' | 'utilities' | 'education' | 'health' | 'entertainment' | 'other';
+  category: ExpenseCategory;
   amount: number;
   description: string;
   date: string; // ISO date (YYYY-MM-DD)
@@ -26,11 +49,16 @@ export interface MonthlyNetworth {
   networth: number;
 }
 
+export interface Profile {
+  name: string;
+}
+
 export interface FinancialData {
   assets: Asset[];
   expenses: Expense[];
   networthHistory: MonthlyNetworth[];
   orKey: string | null;
+  profile?: Profile;
 }
 
 export const uid = (): string =>

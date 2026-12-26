@@ -1,102 +1,86 @@
-# AGENTS.md — Family Money Manager (fmm0)
+# AGENTS.md - Family Money Manager (fmm0)
 
 ## What this repo is
-- Minimal AI‑powered family finance app. Goal: scan financial documents → produce a **Monthly Networth Statement**; let users add assets/expenses manually (land value, gold value, etc.). Output as a **single HTML file** with all dependencies.
-- Stack: **ReactJS** frontend, single HTML bundle. AI services via **OpenRouter** (free Router + My Key). All OpenCode AI‑generated files go to `ai/`; throwaway temp files to `temp/` (add `temp/` to `.gitignore`).
+- Private, offline-first family finance app for teens and their families: track assets and
+  expenses, see a **Monthly Net Worth Statement**, and ask the built-in **Help Bot**
+  ("Penny") about the app or money jargon.
+- Stack: **React + TypeScript + Vite 5**, bundled by `vite-plugin-singlefile` into **one
+  self-contained `dist/index.html`** with zero external dependencies.
+- AI services (optional): **OpenRouter** free router model with the user's own API key.
 
-## Security (non‑negotiable)
-- Password ≥ 8 characters, strong guessability. **Derived via PBKDF2** (Web Crypto `crypto.subtle`) each time the app unlocks. Password is **never stored on disk**. If the user loses the password, **data is lost forever**.
-- Changing password → **re‑encrypt the entire DB** (JSON + Browser DB).
-- New user → **wipe the old session + OR API key**.
-- `temp/` directory → gitignored.
+## Ways of working (non-negotiable)
+- **Windows + PowerShell.** Use PowerShell syntax (`Remove-Item`, `Copy-Item`, `Get-ChildItem`,
+  `Get-Content`). Do not use Unix-only commands (`rm -rf`, `cp`, `cat file1 file2`, `ls -la`).
+  `&&` works in pwsh 7. Chain carefully or use `;`.
+- **No HTML/CSS/SVG in the repo root.** The Vite root is `src/`; the entry is
+  `src/index.html`. Never copy `dist/index.html` (or any build artifact) to the root.
+- **All build output goes to `dist/`** (gitignored). `dist/index.html` is the deliverable:
+  JS, CSS, fonts and favicon are all inlined — no external requests, no CDN, no `src=`/`href=`
+  pointing at files.
+- **Source lives in `src/`** (`App.tsx`, `components/`, `utils/`, `types.ts`, `index.css`).
+  Fonts live in `assets/fonts/` and are imported from `src/index.css` so Vite inlines them.
+- **Checks before finishing:** `npx tsc --noEmit` and `npm run build`. Verify the bundle has
+  no external refs (inspect `dist/index.html` for `src=`/`href=`/`url(` other than `data:`).
+- **UI work uses the impeccable skill** (`.opencode/skills/impeccable/`): start with
+  `impeccable.cmd context`, read `reference/craft-floor.md` before any UI edit, verify
+  renders, run `detect --json --changed` after edits. Direction lives in `DESIGN.md` and
+  product truth in `PRODUCT.md`.
+- **Gitignore:** `temp/`, `node_modules/`, `dist/`, `.vite/`, `.opencode/`, `.impeccable/`.
+  Throwaway files go to `temp/` (or the OS temp folder).
 
-## Build & scaffolding (recommended)
-- Use **Vite 5** with the **React template** to create a fresh project:
-  ```bash
-  npm create vite@latest . -- --template react   # or pnpm/create‑vite equivalent
-  npm install
-  # then run the build steps below
-  ```
-- This gives you a development server (`vite`) and a production build that can be collapsed into a **single `index.html`** (see Build step below).
+## Build & run
+- `npm run dev` – Vite dev server (root = `src/`; add `-- --bypass-lock` if a stale Vite
+  lock exists).
+- `npm run build` – writes the single-file bundle to `dist/index.html`.
+- `npm run preview` – serves the built bundle.
+- `npx tsc --noEmit` – type check.
 
-## Single‑HTML bundle (how to produce)
-1. **Configure Vite** to output one HTML file:
-   ```js
-   // vite.config.js
-   export default {
-     build: {
-       outDir: '.',               // write files to repo root
-       rollupOptions: {
-         output: {
-           manualChunks: {
-             vendor: ['react', 'react-dom'],   // keep vendor chunk separate but still in the same HTML
-           },
-         },
-       },
-     },
-   };
-   ```
-2. **Inline all assets as Data‑URLs** (chosen option 1). Vite can do this with `vite-plugin-asset` or by setting `limit: 0` for `assets/` files. The resulting `index.html` contains `<img src="data:image/...">`, `<link rel="stylesheet" href="data:text/css…">`, etc., making the bundle truly self‑contained.
-3. Run `vite build`. The dist folder will contain a single `index.html` (and possibly a few supporting files, but the HTML references only itself).
-
-*If you prefer a separate `assets/` folder instead of Data‑URLs, keep the folder alongside `index.html` and adjust the HTML’s `href`/`src` paths accordingly.*
+## Security (non-negotiable)
+- Password >= 8 characters, strong guessability. **Derived via PBKDF2** (Web Crypto
+  `crypto.subtle`, 100k iterations, SHA-256) each time the app unlocks. Password is
+  **never stored on disk**. If the user loses the password, **data is lost forever**.
+- **Changing password must re-encrypt the entire DB** (all stored JSON) with the new key.
+- **New user wipes the old session + OpenRouter API key.**
+- All persisted data lives encrypted in IndexedDB; the OpenRouter API key is encrypted in
+  the same blob (never in source, never committed).
+- `temp/` directory is gitignored.
 
 ## Key derivation (PBKDF2)
-- The user’s password is turned into an encryption key with **PBKDF2** using the Web Crypto API:
-  ```js
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    new TextEncoder().encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits', 'deriveKey']
-  );
-  const encryptionKey = await crypto.subtle.deriveKey(
-    { name: 'PBKDF2', salt: <fixed-public-salt>, iterations: 100000, hash: 'SHA-256' },
-    keyMaterial,
-    'AES-GCM',
-    false,
-    ['encrypt', 'decrypt']
-  );
-  ```
-- A **static public salt** is stored alongside the encrypted data (it is not secret; the password provides the secrecy).
-- This key is used with **AES‑GCM** to encrypt/decrypt the financial JSON and the OpenRouter API key in the browser.
+- Password -> `importKey('raw')` -> `deriveKey({ name: 'PBKDF2', salt, iterations: 100000,
+  hash: 'SHA-256' }, ..., 'AES-GCM')`.
+- A fixed public salt is used (secrecy comes from the password). Ciphertext + random
+  12-byte IV are stored in IndexedDB. Decryption failure means wrong password.
 
 ## Data model (encrypted in browser)
-- **Files concept** (not on disk, in IndexedDB): `financials`, `assets`, `expenses`, `or-key`.
-- Each value is encrypted with the PBKDF2‑derived key before being saved to IndexedDB (via `idb` wrapper or native `crypto.subtle`).
-- On app start, the user enters the password → key is derived → data is decrypted in memory only.
-- If the password is lost, the encrypted blobs remain but are unrecoverable.
+- One encrypted blob `fmm0_financial_data` in IndexedDB holding:
+  - `assets: Asset[]` (id, name, type, value, note, createdAt)
+  - `expenses: Expense[]` (id, category, amount, description, date, createdAt)
+  - `networthHistory: MonthlyNetworth[]` (month YYYY-MM, totals, networth)
+  - `orKey: string | null` (OpenRouter API key)
+  - `profile?: { name: string }`
+- On start: password -> key -> decrypt in memory only. Missing profile data is normalized
+  on load (older blobs stay readable).
 
-## Roles & access (per family account)
-| Role | Responsibility |
-|---|---|
-| **Admin** | Pays for the solution; decides who is Manager/User for each family account. |
-| **Manager** | Subscriber role. |
-| **User** | End‑user. |
-
-## Mobile‑first UI
-- Responsive layout using CSS Grid/Flexbox.
-- Touch‑friendly tap targets (≥ 44 px).
-- Media queries for handset breakpoints.
-
-## AI‑generated artifacts
-- All OpenCode‑generated code/components → `ai/`.
-- Temporary files (e.g., profiling data, intermediate builds) → `temp/` and **gitignored**.
-
-## Gitignore essentials
-Add to `.gitignore` (create if missing):
-```
-temp/
-node_modules/
-dist/          # if you build elsewhere
-```
+## Product surface
+- **Tabs:** Home (net worth statement + recent activity + history), Assets, Expenses,
+  Coach (Help Bot), Settings.
+- **Help Bot ("Penny"):** offline knowledge base covering app how-tos and money jargon
+  (net worth, asset, budget, interest, compound interest, APR, credit score, emergency
+  fund, inflation, needs vs wants, ...). If an OpenRouter key is saved, questions are
+  answered by the AI with the knowledge base as fallback; failures fall back silently.
+- **Settings:** display name, change password (re-encrypts), OpenRouter key, erase all
+  data (full wipe -> back to setup), lock.
+- **Design (see DESIGN.md):** teen-focused, warm ink/paper palette, lime accent, Bricolage
+  Grotesque display + Manrope body (inlined woff2), bottom tab bar on mobile, sidebar on
+  desktop, 44px+ touch targets, light + dark themes.
+- **Roles & access (conceptual, local-only build):** Admin (pays / manages family account),
+  Manager (subscriber), User (end-user). Not enforced client-side yet.
 
 ## Common pitfalls / reminders
-- **Re‑encrypt required** on password change.
-- **Lost password ⇒ permanent data loss**.
-- Never commit raw passwords or the OpenRouter API key in plain text.
-- The single HTML bundle is the deliverable; keep the Vite config in `vite.config.js` for future edits.
-
-## Existing instruction files
-- `.prompts.md` is the only instruction source right now. Check for `CLAUDE.md`, `.cursor/rules/`, `.cursorrules`, `.github/copilot-instructions.md`, and `opencode.json` before writing anything else.
+- **Re-encrypt required** on password change.
+- **Lost password => permanent data loss.**
+- Never commit passwords or API keys.
+- Do not add external URLs to the HTML/CSS (single-file, offline, no external deps).
+- A stale Vite dev lock may block `npm run dev`; pass `-- --bypass-lock`.
+- `.prompts.md` is a legacy prompt source; `AGENTS.md`, `PRODUCT.md` and `DESIGN.md` are
+  the current instructions.
