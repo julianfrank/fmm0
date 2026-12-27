@@ -13967,7 +13967,7 @@ Error generating stack: ` +
                   m &&
                     (n({
                       id:
-                        e?.id ??
+                        e?.id ||
                         `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
                       name: f,
                       type: a,
@@ -143907,7 +143907,10 @@ ${a}
             kind: `expense`,
           })),
         ]
-          .sort((e, t) => (t.when > e.when ? 1 : t.when < e.when ? -1 : 0))
+          .sort((e, t) => {
+            let n = t.when.localeCompare(e.when);
+            return n === 0 ? (e.kind === t.kind ? 0 : e.kind === `asset` ? -1 : 1) : n;
+          })
           .slice(0, 5);
         return S.jsxs(S.Fragment, {
           children: [
@@ -144011,9 +144014,10 @@ ${a}
         history: n,
         onAddAsset: r,
         onAddExpense: i,
-        onTab: a,
-        onImportRecords: o,
-        notify: s,
+        onAddAllowance: a,
+        onTab: o,
+        onImportRecords: s,
+        notify: c,
       }) {
         return S.jsxs(`div`, {
           className: `page`,
@@ -144041,10 +144045,15 @@ ${a}
                   onClick: i,
                   children: [S.jsx(ve, { name: `receipt`, size: 18 }), `Log expense`],
                 }),
+                S.jsxs(`button`, {
+                  className: `btn btn-primary btn-expand`,
+                  onClick: a,
+                  children: [S.jsx(ve, { name: `sparkle`, size: 18 }), `Add allowance`],
+                }),
               ],
             }),
-            S.jsx(zUe, { data: e, onTab: a, onImportRecords: o, notify: s }),
-            S.jsx(BUe, { data: e, onViewAll: () => a(`expenses`) }),
+            S.jsx(zUe, { data: e, onTab: o, onImportRecords: s, notify: c }),
+            S.jsx(BUe, { data: e, onViewAll: () => o(`expenses`) }),
             S.jsx(VUe, { history: n }),
           ],
         });
@@ -144796,20 +144805,32 @@ ${a}
                 te = (e) => l({ open: !0, editing: e ?? null }),
                 ne = () => s({ open: !1, editing: null }),
                 re = () => l({ open: !1, editing: null }),
-                ie = (e) => {
-                  o.editing
+                ie = () =>
+                  s({
+                    open: !0,
+                    editing: {
+                      id: ``,
+                      name: `Allowance`,
+                      type: `cash`,
+                      value: 0,
+                      note: ``,
+                      createdAt: ``,
+                    },
+                  }),
+                ae = (e) => {
+                  o.editing?.id
                     ? (g(e).catch(() => {}), p(`Asset updated.`))
                     : (h(e).catch(() => {}), p(`Asset saved.`));
                 },
-                ae = (e) => {
+                oe = (e) => {
                   c.editing
                     ? (y(e).catch(() => {}), p(`Expense updated.`))
                     : (v(e).catch(() => {}), p(`Expense logged.`));
                 },
-                oe = () => {
+                ce = () => {
                   (se.lock(), r(null), t(`unlock`), p(`Locked. Your vault is encrypted.`));
                 },
-                ce = async () => {
+                le = async () => {
                   try {
                     (await se.wipe(), r(null), t(`setup`), p(`All data erased.`));
                   } catch {
@@ -144840,13 +144861,13 @@ ${a}
                   },
                 });
               if (!n) return null;
-              let le = (function (e) {
+              let ue = (function (e) {
                   return me(e, pe());
                 })(n),
-                ue = n.networthHistory,
-                de = !!n.orKey?.trim(),
-                ge = qUe.filter((e) => e.id !== `coach` || de),
-                _e = i === `coach` && !de ? `home` : i;
+                de = n.networthHistory,
+                ge = !!n.orKey?.trim(),
+                _e = qUe.filter((e) => e.id !== `coach` || ge),
+                ye = i === `coach` && !ge ? `home` : i;
               return S.jsxs(`div`, {
                 className: `app-shell`,
                 children: [
@@ -144874,11 +144895,11 @@ ${a}
                       S.jsx(`nav`, {
                         className: `nav`,
                         "aria-label": `Main`,
-                        children: ge.map((e) =>
+                        children: _e.map((e) =>
                           S.jsxs(
                             `button`,
                             {
-                              className: e.id === _e ? `nav-item active` : `nav-item`,
+                              className: e.id === ye ? `nav-item active` : `nav-item`,
                               onClick: () => a(e.id),
                               children: [
                                 S.jsx(ve, { name: e.icon, size: 20 }),
@@ -144910,11 +144931,11 @@ ${a}
                           }),
                           S.jsx(`div`, {
                             className: `top-nav-tabs`,
-                            children: ge.map((e) =>
+                            children: _e.map((e) =>
                               S.jsxs(
                                 `button`,
                                 {
-                                  className: e.id === _e ? `top-nav-item active` : `top-nav-item`,
+                                  className: e.id === ye ? `top-nav-item active` : `top-nav-item`,
                                   onClick: () => a(e.id),
                                   children: [
                                     S.jsx(ve, { name: e.icon, size: 18 }),
@@ -144930,39 +144951,40 @@ ${a}
                       S.jsxs(`main`, {
                         className: `app-content`,
                         children: [
-                          _e === `home` &&
+                          ye === `home` &&
                             S.jsx(HUe, {
                               data: n,
-                              statement: le,
-                              history: ue,
+                              statement: ue,
+                              history: de,
                               onAddAsset: () => ee(),
                               onAddExpense: () => te(),
+                              onAddAllowance: ie,
                               onTab: (e) => a(e),
                               onImportRecords: x,
                               notify: p,
                             }),
-                          _e === `assets` &&
+                          ye === `assets` &&
                             S.jsx(UUe, {
                               data: n,
                               onAdd: () => ee(),
                               onEdit: (e) => ee(e),
                               onDelete: _,
                             }),
-                          _e === `expenses` &&
+                          ye === `expenses` &&
                             S.jsx(WUe, {
                               data: n,
                               onAdd: () => te(),
                               onEdit: (e) => te(e),
                               onDelete: b,
                             }),
-                          _e === `coach` &&
-                            de &&
+                          ye === `coach` &&
+                            ge &&
                             S.jsx(GUe, {
                               orKey: n.orKey ?? null,
                               orModel: n.orModel ?? null,
                               notify: p,
                             }),
-                          _e === `settings` &&
+                          ye === `settings` &&
                             S.jsx(KUe, {
                               profile: n.profile ?? { name: `` },
                               orKey: n.orKey ?? null,
@@ -144983,17 +145005,17 @@ ${a}
                                   );
                                 }
                               },
-                              onLock: oe,
-                              onEraseAll: ce,
+                              onLock: ce,
+                              onEraseAll: le,
                             }),
                         ],
                       }),
                     ],
                   }),
                   o.open &&
-                    S.jsx(De, { open: o.open, initial: o.editing, onClose: ne, onSave: ie }),
+                    S.jsx(De, { open: o.open, initial: o.editing, onClose: ne, onSave: ae }),
                   c.open &&
-                    S.jsx(Oe, { open: c.open, initial: c.editing, onClose: re, onSave: ae }),
+                    S.jsx(Oe, { open: c.open, initial: c.editing, onClose: re, onSave: oe }),
                   u && S.jsx(`p`, { className: `toast`, role: `status`, children: u }),
                 ],
               });
@@ -145100,6 +145122,7 @@ ${a}
         --muted: #6b6375;
         --accent: #a3e467;
         --accent-hover: #8fbc59;
+        --on-accent: #2d2a2e;
         --border: #e5e4e7;
         --card: #fff;
         --shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
@@ -145181,7 +145204,7 @@ ${a}
       }
       .btn-primary {
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
       }
       .btn-primary:hover:not(:disabled) {
         background: var(--accent-hover);
@@ -145193,12 +145216,17 @@ ${a}
       .btn-secondary:hover:not(:disabled) {
         background: #d0cee3;
       }
+      @media (prefers-color-scheme: dark) {
+        .btn-secondary:hover:not(:disabled) {
+          background: var(--border);
+        }
+      }
       .btn-danger {
         color: #fff;
-        background: #f87171;
+        background: #dc2626;
       }
       .btn-danger:hover:not(:disabled) {
-        background: #ef4444;
+        background: #dc2626;
       }
       .btn-ghost {
         color: var(--ink);
@@ -145253,6 +145281,11 @@ ${a}
         color: var(--ink);
         padding: 0.5rem 0.75rem;
       }
+      input::placeholder,
+      textarea::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
       .input-row {
         gap: 0.5rem;
         display: flex;
@@ -145272,7 +145305,7 @@ ${a}
         font-size: 0.8125rem;
       }
       .form-error {
-        color: #ef4444;
+        color: #b91c1c;
         font-size: 0.875rem;
       }
       .form-msg {
@@ -145280,10 +145313,10 @@ ${a}
         font-size: 0.8125rem;
       }
       .form-msg.ok {
-        color: #16a34a;
+        color: #15803d;
       }
       .form-msg.err {
-        color: #ef4444;
+        color: #b91c1c;
       }
       .form {
         flex-direction: column;
@@ -145316,12 +145349,12 @@ ${a}
       }
       .auth-mark {
         background: var(--accent);
-        color: #fff;
+        width: 48px;
+        height: 48px;
+        color: var(--on-accent);
         border-radius: 12px;
         justify-content: center;
         align-items: center;
-        width: 48px;
-        height: 48px;
         display: inline-flex;
       }
       .strength {
@@ -145370,12 +145403,12 @@ ${a}
       }
       .brand-mark {
         background: var(--accent);
-        color: #fff;
+        width: 44px;
+        height: 44px;
+        color: var(--on-accent);
         border-radius: 12px;
         justify-content: center;
         align-items: center;
-        width: 44px;
-        height: 44px;
         font-weight: 700;
         display: inline-flex;
       }
@@ -145412,7 +145445,7 @@ ${a}
       }
       .nav-item.active {
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
       }
       .app-content {
         flex: 1;
@@ -145493,7 +145526,7 @@ ${a}
         font-weight: 500;
       }
       .list-amount.negative {
-        color: #f87171;
+        color: #b91c1c;
       }
       .item-main {
         flex-direction: column;
@@ -145537,17 +145570,18 @@ ${a}
         border-radius: var(--radius);
         border: 1px solid var(--border);
         background: var(--card);
+        min-height: 36px;
+        color: var(--ink);
         cursor: pointer;
         align-items: center;
         gap: 0.25rem;
-        min-height: 36px;
         padding: 0.375rem 0.75rem;
         font-size: 0.8125rem;
         display: inline-flex;
       }
       .chip-active {
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
         border-color: var(--accent);
       }
       .suggestion-chips {
@@ -145559,8 +145593,9 @@ ${a}
         border-radius: var(--radius);
         border: 1px solid var(--border);
         background: var(--card);
-        cursor: pointer;
         min-height: 36px;
+        color: var(--ink);
+        cursor: pointer;
         padding: 0.375rem 0.75rem;
         font-size: 0.8125rem;
       }
@@ -145610,10 +145645,10 @@ ${a}
         font-size: 0.875rem;
       }
       .statement-delta.up {
-        color: #16a34a;
+        color: #15803d;
       }
       .statement-delta.down {
-        color: #ef4444;
+        color: #b91c1c;
       }
       .statement-line {
         border-top: 1px dashed var(--border);
@@ -145622,6 +145657,12 @@ ${a}
         padding-top: 0.5rem;
         font-size: 0.875rem;
         display: flex;
+      }
+      @media (prefers-color-scheme: dark) {
+        .statement {
+          background: linear-gradient(#1c2415, #16171d);
+          border-color: #6a9a3a;
+        }
       }
       .empty {
         text-align: center;
@@ -145690,11 +145731,14 @@ ${a}
       }
       .bubble.user {
         background: var(--accent);
-        color: #fff;
+        color: var(--on-accent);
+        border: 1px solid var(--accent);
         align-self: flex-end;
       }
       .bubble.assistant {
         background: var(--paper);
+        border: 1px solid var(--border);
+        color: var(--ink);
         align-self: flex-start;
       }
       .bubble.typing-indicator {
@@ -146002,10 +146046,10 @@ ${a}
         display: block;
       }
       .amount-out {
-        color: #dc2626;
+        color: #b91c1c;
       }
       .amount-in {
-        color: #16a34a;
+        color: #15803d;
       }
       .review-item-amount-label {
         color: var(--muted);
@@ -146068,10 +146112,16 @@ ${a}
           color: #c9c9d1;
           background: #2a2b33;
         }
-        .amount-out {
+        .amount-out,
+        .form-error,
+        .form-msg.err,
+        .list-amount.negative,
+        .statement-delta.down {
           color: #f87171;
         }
-        .amount-in {
+        .amount-in,
+        .form-msg.ok,
+        .statement-delta.up {
           color: #4ade80;
         }
       }
@@ -146130,7 +146180,7 @@ ${a}
         }
         .top-nav-item.active {
           background: var(--accent);
-          color: #fff;
+          color: var(--on-accent);
           border-color: var(--accent);
         }
         .app-content {

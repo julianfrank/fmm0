@@ -11,6 +11,7 @@ export function HomeTab({
   history,
   onAddAsset,
   onAddExpense,
+  onAddAllowance,
   onTab,
   onImportRecords,
   notify,
@@ -20,6 +21,7 @@ export function HomeTab({
   history: Array<{ month: string; totalAssets: number; totalExpenses: number; networth: number }>;
   onAddAsset: () => void;
   onAddExpense: () => void;
+  onAddAllowance: () => void;
   onTab: (tab: string) => void;
   onImportRecords: (
     records: Array<{ type: "expense" | "asset"; data: Expense | Asset }>,
@@ -45,6 +47,10 @@ export function HomeTab({
         <button className="btn btn-primary btn-expand" onClick={onAddExpense}>
           <Icon name="receipt" size={18} />
           Log expense
+        </button>
+        <button className="btn btn-primary btn-expand" onClick={onAddAllowance}>
+          <Icon name="sparkle" size={18} />
+          Add allowance
         </button>
       </div>
 

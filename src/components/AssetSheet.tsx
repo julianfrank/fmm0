@@ -26,7 +26,7 @@ export function AssetSheet({ initial, onClose, onSave }: Props) {
     e.preventDefault();
     if (!isValid) return;
     const newAsset: Asset = {
-      id: initial?.id ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
+      id: initial?.id || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
       name: trimmed,
       type,
       value: parsedValue,

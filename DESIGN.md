@@ -54,6 +54,7 @@ All colors live in `:root` variables so they adapt to dark mode via media query.
 | `--muted`        | `#6b6375`                             | `#9ca3af`                             |
 | `--accent`       | `#a3e467`                             | (kept, used sparingly)                |
 | `--accent-hover` | `#8fbc59`                             | —                                     |
+| `--on-accent`    | `#2d2a2e`                             | `#2d2a2e`                             |
 | `--border`       | `#e5e4e7`                             | `#2e303a`                             |
 | `--card`         | `#ffffff`                             | `#16171d`                             |
 | `--shadow`       | `0 10px 15px -3px rgb(0 0 0 / 0.1) …` | `0 10px 15px -3px rgb(0 0 0 / 0.3) …` |
@@ -73,10 +74,10 @@ All colors live in `:root` variables so they adapt to dark mode via media query.
 
 ```css
 .btn { … }              /* base: inline-flex, min-height 44px, rounded corners */
-.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
 .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
 .btn-secondary { background: var(--border); color: var(--ink); }
-.btn-danger { background: #f87171; color: #fff; }
+.btn-danger { background: #dc2626; color: #fff; }
 .btn-ghost { color: var(--ink); background: transparent; }
 ```
 
@@ -106,7 +107,7 @@ textarea {
   margin: 0.25rem 0 0;
 }
 .form-error {
-  color: #ef4444;
+  color: #b91c1c;
   font-size: 0.875rem;
 }
 .form-msg {
@@ -114,10 +115,10 @@ textarea {
   margin: 0.25rem 0 0;
 }
 .form-msg.ok {
-  color: #16a34a;
+  color: #15803d;
 }
 .form-msg.err {
-  color: #ef4444;
+  color: #b91c1c;
 }
 ```
 
@@ -138,7 +139,7 @@ textarea {
 ```css
 .chip-row { flex-wrap: wrap; gap: 0.5rem; }
 .chip { inline-flex; align-items: center; gap: 0.25rem; min-height: 36px; padding: 0.375rem 0.75rem; border-radius: var(--radius); border: 1px solid var(--background); background: var(--card); cursor: pointer; }
-.chip-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.chip-active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .chip-chip { same as .chip (used in Coach suggestion chips); }
 ```
 
@@ -158,16 +159,22 @@ textarea {
 
 ```css
 .statement {
-  border: 1px solid #9fd963;
+  border: 1px solid var(--border);
   background: linear-gradient(180deg, #f6fff0, #ffffff);
   border-radius: var(--radius);
   padding: 1.5rem;
 }
 .statement-delta.up {
-  color: #16a34a;
+  color: #15803d;
 }
 .statement-delta.down {
-  color: #ef4444;
+  color: #b91c1c;
+}
+@media (prefers-color-scheme: dark) {
+  .statement {
+    border-color: #6a9a3a;
+    background: linear-gradient(180deg, #1c2415, #16171d);
+  }
 }
 ```
 

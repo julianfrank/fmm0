@@ -96,6 +96,7 @@
   --muted: #6b6375;
   --accent: #a3e467;
   --accent-hover: #8fbc59;
+  --on-accent: #2d2a2e;
   --border: #e5e4e7;
   --card: #ffffff;
   --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
@@ -176,7 +177,7 @@ h4 {
 }
 .btn-primary {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
@@ -188,12 +189,17 @@ h4 {
 .btn-secondary:hover:not(:disabled) {
   background: #d0cee3;
 }
+@media (prefers-color-scheme: dark) {
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--border);
+  }
+}
 .btn-danger {
-  background: #f87171;
+  background: #dc2626;
   color: #fff;
 }
 .btn-danger:hover:not(:disabled) {
-  background: #ef4444;
+  background: #dc2626;
 }
 .btn-ghost {
   color: var(--ink);
@@ -252,6 +258,11 @@ textarea {
   background: var(--card);
   color: var(--ink);
 }
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
 .input-row {
   display: flex;
   gap: 0.5rem;
@@ -271,7 +282,7 @@ textarea {
   margin: 0.25rem 0 0;
 }
 .form-error {
-  color: #ef4444;
+  color: #b91c1c;
   font-size: 0.875rem;
 }
 .form-msg {
@@ -279,10 +290,10 @@ textarea {
   margin: 0.25rem 0 0;
 }
 .form-msg.ok {
-  color: #16a34a;
+  color: #15803d;
 }
 .form-msg.err {
-  color: #ef4444;
+  color: #b91c1c;
 }
 .form {
   display: flex;
@@ -328,7 +339,7 @@ textarea {
   justify-content: center;
   border-radius: 12px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 /* Strength meter */
@@ -387,7 +398,7 @@ textarea {
   justify-content: center;
   border-radius: 12px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
 }
 .brand-name {
@@ -423,7 +434,7 @@ textarea {
 }
 .nav-item.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .app-content {
   flex: 1;
@@ -510,7 +521,7 @@ textarea {
   white-space: nowrap;
 }
 .list-amount.negative {
-  color: #f87171;
+  color: #b91c1c;
 }
 .item-main {
   flex: 1;
@@ -564,12 +575,13 @@ textarea {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--card);
+  color: var(--ink);
   font-size: 0.8125rem;
   cursor: pointer;
 }
 .chip-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
@@ -584,6 +596,7 @@ textarea {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--card);
+  color: var(--ink);
   font-size: 0.8125rem;
   cursor: pointer;
 }
@@ -633,10 +646,10 @@ textarea {
   font-size: 0.875rem;
 }
 .statement-delta.up {
-  color: #16a34a;
+  color: #15803d;
 }
 .statement-delta.down {
-  color: #ef4444;
+  color: #b91c1c;
 }
 .statement-line {
   display: flex;
@@ -645,6 +658,12 @@ textarea {
   border-top: 1px dashed var(--border);
   font-size: 0.875rem;
   color: var(--muted);
+}
+@media (prefers-color-scheme: dark) {
+  .statement {
+    border-color: #6a9a3a;
+    background: linear-gradient(180deg, #1c2415, #16171d);
+  }
 }
 
 /* ============ Empty state ============ */
@@ -722,11 +741,14 @@ textarea {
 .bubble.user {
   align-self: flex-end;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
+  border: 1px solid var(--accent);
 }
 .bubble.assistant {
   align-self: flex-start;
   background: var(--paper);
+  border: 1px solid var(--border);
+  color: var(--ink);
 }
 .bubble.typing-indicator {
   display: flex;
@@ -1042,10 +1064,10 @@ textarea {
   font-variant-numeric: tabular-nums;
 }
 .amount-out {
-  color: #dc2626;
+  color: #b91c1c;
 }
 .amount-in {
-  color: #16a34a;
+  color: #15803d;
 }
 .review-item-amount-label {
   display: block;
@@ -1095,6 +1117,7 @@ textarea {
     flex: 1;
   }
 }
+
 @media (prefers-color-scheme: dark) {
   .review-item.is-new.is-selected {
     background: #1a2114;
@@ -1108,10 +1131,16 @@ textarea {
     background: #2a2b33;
     color: #c9c9d1;
   }
-  .amount-out {
+  .amount-out,
+  .form-error,
+  .form-msg.err,
+  .list-amount.negative,
+  .statement-delta.down {
     color: #f87171;
   }
-  .amount-in {
+  .amount-in,
+  .form-msg.ok,
+  .statement-delta.up {
     color: #4ade80;
   }
 }
@@ -1170,7 +1199,7 @@ textarea {
   }
   .top-nav-item.active {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     border-color: var(--accent);
   }
   .app-content {

@@ -13,7 +13,11 @@
 - **All build output goes to `dist/`** (gitignored). `dist/index.html` is the deliverable: JS, CSS, fonts and favicon are all inlined — no external requests.
 - **Source lives in `src/`** (`App.tsx`, `components/`, `utils/`, `types.ts`, `index.css`). Fonts in `assets/fonts/` imported from `src/index.css` so Vite inlines them.
 - **Checks before finishing:** Run `npx tsc --noEmit` and `npm run build`. Verify the bundle has no external refs (inspect `dist/index.html`).
-- **UI work uses the impeccable skill** (`.opencode/skills/impeccable/`): run `impeccable.cmd context`, read `reference/craft-floor.md` before UI edits, verify renders, run `detect --json --changed` after edits. Direction lives in `DESIGN.md` and product truth in `PRODUCT.md`.
+- **UI work uses the impeccable skill** (`.opencode/skills/impeccable/`): run `impeccable.cmd context`, read `reference/craft-floor.md` before UI edits, verify renders, run `detect --json --changed` after edits.
+- **Design templates:** generated with `@open-pencil` (OpenPencil `.fig` files via CLI/MCP) and `@impeccable` (craft review). Install via `bun add -g @open-pencil/cli` if `openpencil` CLI is missing.
+- **Design documents:** `DESIGN.md` stays at repo root as the live design-system reference. All other design files (templates, `.fig` comps) go in `ai/design/` (create folder if missing).
+- **UX research:** teen-focused UX research uses `@firecrawl-deep-research`. Depth tiers: Quick (~few min), Thorough (~10–15 min), Exhaustive (longer). Confirm depth before starting.
+- Direction lives in `DESIGN.md`; product truth lives in `PRODUCT.md`.
 - **Gitignore:** `temp/`, `node_modules/`, `dist/`, `.vite/`, `.opencode/`, `.impeccable/`. Throwaway files go to `temp/`.
 
 ## Build & run

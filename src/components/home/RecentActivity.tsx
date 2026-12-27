@@ -23,7 +23,13 @@ export function RecentActivity({
       kind: "expense" as const,
     })),
   ]
-    .sort((x, y) => (y.when > x.when ? 1 : y.when < x.when ? -1 : 0))
+    .sort((x, y) => {
+      const dateCompare = y.when.localeCompare(x.when);
+      if (dateCompare !== 0) return dateCompare;
+      // Same date: assets (income) before expenses, stable within a kind.
+      if (x.kind === y.kind) return 0;
+      return x.kind === "asset" ? -1 : 1;
+    })
     .slice(0, 5);
 
   return (

@@ -111,9 +111,14 @@ export default function App() {
     setExpenseSheet({ open: true, editing: editing ?? null });
   const closeAssetSheet = () => setAssetSheet({ open: false, editing: null });
   const closeExpenseSheet = () => setExpenseSheet({ open: false, editing: null });
+  const openAllowanceSheet = () =>
+    setAssetSheet({
+      open: true,
+      editing: { id: "", name: "Allowance", type: "cash", value: 0, note: "", createdAt: "" },
+    });
 
   const handleAssetSave = (a: Asset) => {
-    if (assetSheet.editing) {
+    if (assetSheet.editing?.id) {
       updateAsset(a).catch(() => {});
       showToast("Asset updated.");
     } else {
@@ -236,6 +241,7 @@ export default function App() {
               history={history}
               onAddAsset={() => openAssetSheet()}
               onAddExpense={() => openExpenseSheet()}
+              onAddAllowance={openAllowanceSheet}
               onTab={(t) => setTab(t as Tab)}
               onImportRecords={importRecords}
               notify={showToast}
