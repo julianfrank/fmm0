@@ -4,3 +4,4 @@ node_modules/
 .opencode/
 .impeccable/
 .env
+.playwright-mcp

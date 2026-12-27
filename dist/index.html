@@ -142862,6 +142862,7 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
         );
       }
       var B$ = `[PDFImport:ai-extract]`,
+        UUe = 12e3,
         V$ = [
           `food`,
           `transport`,
@@ -142909,7 +142910,28 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
           internet: `utilities`,
           phone: `utilities`,
         };
-      function UUe(e) {
+      async function WUe(e, t, n) {
+        try {
+          console.info(B$, `askAI request`, { model: n, promptLength: t.length });
+          let r = await z$(e, [], t, n);
+          return (
+            console.info(B$, `AI response received`, {
+              length: r?.length ?? 0,
+              preview: r?.slice(0, 300),
+            }),
+            r
+          );
+        } catch (e) {
+          throw (
+            console.error(B$, `askAI failed`, {
+              model: n,
+              error: e instanceof Error ? e.message : String(e),
+            }),
+            e
+          );
+        }
+      }
+      function GUe(e) {
         if (typeof e != `string`) return `other`;
         let t = e.trim().toLowerCase();
         if (V$.includes(t)) return t;
@@ -142918,7 +142940,7 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
         for (let [e, n] of Object.entries(H$)) if (t.includes(e)) return n;
         return (console.debug(B$, `category fallback to other`, { raw: t }), `other`);
       }
-      function WUe(e) {
+      function KUe(e) {
         if (e == null || typeof e != `string`) return null;
         let t = e.trim();
         if (!t) return null;
@@ -142960,7 +142982,45 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
             ? ``
             : JSON.stringify(e).replace(/\s+/g, ` `).trim();
       }
-      function GUe(e) {
+      function qUe(e) {
+        let t = [];
+        for (let n = 0; n < e.length; n++) {
+          let r = e[n];
+          if (!r || typeof r != `object`) {
+            console.debug(B$, `skip non-object item`, { index: n, item: r });
+            continue;
+          }
+          let i = r,
+            a = KUe(i.date),
+            o = W$(i.description),
+            s = U$(i.amount);
+          if (!a || !o || s === null || s === 0) {
+            console.debug(B$, `skip invalid item`, {
+              index: n,
+              date: a,
+              description: o,
+              amount: s,
+              raw: i,
+            });
+            continue;
+          }
+          let c = U$(i.running_balance),
+            l = i.transaction_id == null ? null : W$(i.transaction_id) || null,
+            u = i.check_number == null ? null : W$(i.check_number) || null,
+            d = GUe(i.category);
+          t.push({
+            date: a,
+            description: o,
+            amount: s,
+            running_balance: c,
+            transaction_id: l,
+            check_number: u,
+            category: d,
+          });
+        }
+        return t;
+      }
+      function JUe(e) {
         let t = e.trim();
         (console.debug(B$, `raw AI response length`, {
           length: t.length,
@@ -142981,8 +143041,8 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
         if (!Array.isArray(i)) throw Error(`AI response was not a JSON array`);
         return i;
       }
-      async function KUe(e, t, n, r, i = I$) {
-        let a = e.length > 12e3 ? e.slice(0, 12e3) : e;
+      async function YUe(e, t, n, r, i = I$) {
+        let a = e.length > 12e3 ? e.slice(0, UUe) : e;
         (console.info(B$, `start`, {
           fileName: n,
           inputTextLength: e.length,
@@ -142994,7 +143054,10 @@ Style: talk to a smart teenager. Plain words first, then the term. Keep answers 
             percent: 60,
             metrics: { textChars: a.length },
           }));
-        let o = `You extract financial transactions from a statement PDF text.
+        let o = await WUe(
+          t,
+          (function (e, t) {
+            return `You extract financial transactions from a statement PDF text.
 Return ONLY a JSON array. No prose, no markdown, no code fences.
 
 Each item must have these fields:
@@ -143017,81 +143080,33 @@ Rules:
 - Use null when a field is not present.
 - Return ONLY the JSON array.
 
-Statement file name: ${n}
+Statement file name: ${e}
 
 Statement text:
 """
-${a}
-"""`,
-          s;
-        try {
-          (console.info(B$, `askAI request`, { model: i, promptLength: o.length }),
-            (s = await z$(t, [], o, i)),
-            console.info(B$, `AI response received`, {
-              length: s?.length ?? 0,
-              preview: s?.slice(0, 300),
-            }));
-        } catch (e) {
-          throw (
-            console.error(B$, `askAI failed`, {
-              model: i,
-              error: e instanceof Error ? e.message : String(e),
-            }),
-            e
-          );
-        }
+${t}
+"""`;
+          })(n, a),
+          i,
+        );
         r?.({
           stage: `ai_extracting`,
           message: `AI response received. Parsing transactions…`,
           percent: 75,
           metrics: { textChars: a.length },
         });
-        let c = GUe(s);
-        console.info(B$, `parsed JSON array`, { itemCount: c.length });
-        let l = [];
-        for (let e = 0; e < c.length; e++) {
-          let t = c[e];
-          if (!t || typeof t != `object`) {
-            console.debug(B$, `skip non-object item`, { index: e, item: t });
-            continue;
-          }
-          let n = t,
-            r = WUe(n.date),
-            i = W$(n.description),
-            a = U$(n.amount);
-          if (!r || !i || a === null || a === 0) {
-            console.debug(B$, `skip invalid item`, {
-              index: e,
-              date: r,
-              description: i,
-              amount: a,
-              raw: n,
-            });
-            continue;
-          }
-          let o = U$(n.running_balance),
-            s = n.transaction_id == null ? null : W$(n.transaction_id) || null,
-            u = n.check_number == null ? null : W$(n.check_number) || null,
-            d = UUe(n.category);
-          l.push({
-            date: r,
-            description: i,
-            amount: a,
-            running_balance: o,
-            transaction_id: s,
-            check_number: u,
-            category: d,
-          });
-        }
+        let s = JUe(o);
+        console.info(B$, `parsed JSON array`, { itemCount: s.length });
+        let c = qUe(s);
         return (
           r?.({
             stage: `ai_extracting`,
-            message: `Found ${l.length} valid transaction${l.length === 1 ? `` : `s`} from AI output.`,
+            message: `Found ${c.length} valid transaction${c.length === 1 ? `` : `s`} from AI output.`,
             percent: 82,
-            metrics: { textChars: a.length, extracted: l.length },
+            metrics: { textChars: a.length, extracted: c.length },
           }),
-          console.info(B$, `normalized transactions`, { in: c.length, out: l.length }),
-          l
+          console.info(B$, `normalized transactions`, { in: s.length, out: c.length }),
+          c
         );
       }
       var G$ = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
@@ -143114,7 +143129,7 @@ ${a}
       function X$(e) {
         return `${e.date}|${q$(e.description)}|${J$(e.amount)}`;
       }
-      function qUe(e) {
+      function XUe(e) {
         let t = new Set();
         for (let n of e.expenses) {
           let e = { date: n.date, description: n.description, amount: n.amount };
@@ -143139,7 +143154,7 @@ ${a}
           t
         );
       }
-      function JUe(e, t) {
+      function ZUe(e, t) {
         let n = Math.abs(e.amount),
           r = {
             transactionId: e.transaction_id ?? null,
@@ -143186,7 +143201,7 @@ ${a}
         );
       }
       var Z$ = `[PDFImport:index]`;
-      async function YUe(e) {
+      async function QUe(e) {
         let { file: t, password: n, orKey: r, orModel: i, existingData: a, onProgress: o } = e;
         if (!r || !r.trim())
           return (
@@ -143257,7 +143272,7 @@ ${a}
           textLength: c.text.length,
         });
         try {
-          l = await KUe(c.text, r.trim(), t.name, o, i ?? void 0);
+          l = await YUe(c.text, r.trim(), t.name, o, i ?? void 0);
         } catch (e) {
           let t = e instanceof Error ? e.message : `AI extraction failed.`,
             n = /401|403|unauthorized|invalid|key/i.test(t);
@@ -143311,7 +143326,7 @@ ${a}
             metrics: { extracted: l.length },
           }),
           console.info(Z$, `step 3: dedupe + classify (preview)`));
-        let u = qUe(a),
+        let u = XUe(a),
           d = new Set(),
           f = [];
         for (let e of l) {
@@ -143328,7 +143343,7 @@ ${a}
             continue;
           }
           let i = u.has(n) || u.has(r) || d.has(n) || d.has(r),
-            a = JUe(e, t.name);
+            a = ZUe(e, t.name);
           (f.push({
             id: a.data.id,
             kind: i ? `duplicate` : `new`,
@@ -143365,7 +143380,7 @@ ${a}
           h
         );
       }
-      function XUe(e) {
+      function $Ue(e) {
         let { data: t, onImportRecords: n, notify: r } = e,
           [i, a] = d.useState(null),
           [o, s] = d.useState(``),
@@ -143414,7 +143429,7 @@ ${a}
                 l(!0),
                 v({ stage: `reading`, message: `Starting import…`, percent: 2 }));
               try {
-                let e = await YUe({
+                let e = await QUe({
                   file: i,
                   password: o,
                   orKey: t.orKey,
@@ -143535,7 +143550,7 @@ ${a}
           },
         };
       }
-      function ZUe({
+      function eWe({
         open: e,
         items: t,
         selectedIds: n,
@@ -143772,7 +143787,7 @@ ${a}
           }),
         });
       }
-      function QUe(e) {
+      function tWe(e) {
         return !Number.isFinite(e) || e <= 0
           ? `0 B`
           : e < 1024
@@ -143781,7 +143796,7 @@ ${a}
               ? `${(e / 1024).toFixed(1)} KB`
               : `${(e / 1048576).toFixed(1)} MB`;
       }
-      function $Ue(e) {
+      function nWe(e) {
         switch (e) {
           case `reading`:
             return `Reading file`;
@@ -143803,7 +143818,7 @@ ${a}
             return `Working`;
         }
       }
-      function eWe({ progress: e, importing: t }) {
+      function rWe({ progress: e, importing: t }) {
         if (!e && !t) return null;
         let n = e ?? { stage: `reading`, message: `Starting import…`, percent: 2 },
           r = Math.max(0, Math.min(100, n.percent ?? (t ? 10 : 100))),
@@ -143827,7 +143842,7 @@ ${a}
                   S.jsxs(`div`, {
                     style: { minWidth: 0 },
                     children: [
-                      S.jsx(`p`, { className: `import-status-title`, children: $Ue(n.stage) }),
+                      S.jsx(`p`, { className: `import-status-title`, children: nWe(n.stage) }),
                       S.jsx(`p`, { className: `import-status-msg`, children: n.message }),
                     ],
                   }),
@@ -143865,9 +143880,9 @@ ${a}
           })
         );
       }
-      function tWe({ data: e, onTab: t, onImportRecords: n, notify: r }) {
+      function iWe({ data: e, onTab: t, onImportRecords: n, notify: r }) {
         let i = !!e.orKey?.trim(),
-          a = XUe({ data: e, onImportRecords: n, notify: r });
+          a = $Ue({ data: e, onImportRecords: n, notify: r });
         return i
           ? S.jsxs(`section`, {
               className: `card`,
@@ -143906,7 +143921,7 @@ ${a}
                         a.file
                           ? S.jsxs(`span`, {
                               className: `import-file-name`,
-                              children: [a.file.name, ` (`, QUe(a.file.size), `)`],
+                              children: [a.file.name, ` (`, tWe(a.file.size), `)`],
                             })
                           : null,
                       ],
@@ -143968,8 +143983,8 @@ ${a}
                 a.ok
                   ? S.jsx(`p`, { className: `form-msg ok`, role: `status`, children: a.ok })
                   : null,
-                S.jsx(eWe, { progress: a.progress, importing: a.importing }),
-                S.jsx(ZUe, {
+                S.jsx(rWe, { progress: a.progress, importing: a.importing }),
+                S.jsx(eWe, {
                   open: a.reviewOpen,
                   items: a.previewItems,
                   selectedIds: a.selectedIds,
@@ -144001,7 +144016,7 @@ ${a}
               ],
             });
       }
-      function nWe({ data: e, onViewAll: t }) {
+      function aWe({ data: e, onViewAll: t }) {
         let n = [
           ...e.assets.map((e) => ({
             when: e.createdAt,
@@ -144075,7 +144090,7 @@ ${a}
           ],
         });
       }
-      function rWe({ history: e }) {
+      function oWe({ history: e }) {
         let t = e
           .slice()
           .sort((e, t) => e.month.localeCompare(t.month))
@@ -144117,7 +144132,7 @@ ${a}
           ],
         });
       }
-      function iWe({
+      function sWe({
         data: e,
         statement: t,
         history: n,
@@ -144161,13 +144176,13 @@ ${a}
                 }),
               ],
             }),
-            S.jsx(tWe, { data: e, onTab: o, onImportRecords: s, notify: c }),
-            S.jsx(nWe, { data: e, onViewAll: () => o(`expenses`) }),
-            S.jsx(rWe, { history: n }),
+            S.jsx(iWe, { data: e, onTab: o, onImportRecords: s, notify: c }),
+            S.jsx(aWe, { data: e, onViewAll: () => o(`expenses`) }),
+            S.jsx(oWe, { history: n }),
           ],
         });
       }
-      function aWe({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
+      function cWe({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
         let [i, a] = d.useState(null);
         return S.jsxs(`div`, {
           className: `page`,
@@ -144270,7 +144285,7 @@ ${a}
           ],
         });
       }
-      function oWe({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
+      function lWe({ data: e, onAdd: t, onEdit: n, onDelete: r }) {
         let [i, a] = d.useState(null),
           o = e.expenses.reduce((e, t) => e + t.amount, 0);
         return S.jsxs(`div`, {
@@ -144369,7 +144384,7 @@ ${a}
           ],
         });
       }
-      function sWe({ orKey: e, orModel: t, notify: n }) {
+      function uWe({ orKey: e, orModel: t, notify: n }) {
         let [r, i] = d.useState([]),
           [a, o] = d.useState(``),
           [s, c] = d.useState(!1),
@@ -144476,7 +144491,7 @@ ${a}
                   ? `Could not reach OpenRouter. Check your internet connection.`
                   : e || `Key test failed.`;
       }
-      function cWe(e, t, n, r) {
+      function dWe(e, t, n, r) {
         let [i, a] = d.useState(``),
           [o, s] = d.useState(null),
           [c, l] = d.useState(!1),
@@ -144554,7 +144569,7 @@ ${a}
           canTestKey: !!i.trim() && !p,
         };
       }
-      function lWe({ profile: e, onRename: t }) {
+      function fWe({ profile: e, onRename: t }) {
         let [n, r] = d.useState(e.name),
           [i, a] = d.useState(null);
         return S.jsxs(`section`, {
@@ -144584,7 +144599,7 @@ ${a}
           ],
         });
       }
-      function uWe({ orKey: e, ai: t }) {
+      function pWe({ orKey: e, ai: t }) {
         return S.jsxs(`section`, {
           className: `card`,
           children: [
@@ -144695,7 +144710,7 @@ ${a}
           ],
         });
       }
-      function dWe({ onChangePassword: e }) {
+      function mWe({ onChangePassword: e }) {
         let [t, n] = d.useState(``),
           [r, i] = d.useState(``),
           [a, o] = d.useState(``),
@@ -144782,7 +144797,7 @@ ${a}
           ],
         });
       }
-      function fWe({ onLock: e, onEraseAll: t }) {
+      function hWe({ onLock: e, onEraseAll: t }) {
         let [n, r] = d.useState(!1);
         return S.jsxs(`section`, {
           className: `card`,
@@ -144829,7 +144844,7 @@ ${a}
           ],
         });
       }
-      function pWe({
+      function gWe({
         profile: e,
         orKey: t,
         orModel: n,
@@ -144840,7 +144855,7 @@ ${a}
         onLock: s,
         onEraseAll: c,
       }) {
-        let l = cWe(t, n, i, a);
+        let l = dWe(t, n, i, a);
         return S.jsxs(`div`, {
           className: `page settings`,
           children: [
@@ -144853,14 +144868,14 @@ ${a}
                 ],
               }),
             }),
-            S.jsx(lWe, { profile: e, onRename: r }),
-            S.jsx(uWe, { orKey: t, ai: l }),
-            S.jsx(dWe, { onChangePassword: o }),
-            S.jsx(fWe, { onLock: s, onEraseAll: c }),
+            S.jsx(fWe, { profile: e, onRename: r }),
+            S.jsx(pWe, { orKey: t, ai: l }),
+            S.jsx(mWe, { onChangePassword: o }),
+            S.jsx(hWe, { onLock: s, onEraseAll: c }),
           ],
         });
       }
-      function mWe({ activeTab: e, data: t, controller: n, onTab: r }) {
+      function _We({ activeTab: e, data: t, controller: n, onTab: r }) {
         let { showToast: i, finance: a, sheets: o, session: s } = n,
           c = (function (e) {
             return Ne(e, ke());
@@ -144870,7 +144885,7 @@ ${a}
         return S.jsxs(S.Fragment, {
           children: [
             e === `home` &&
-              S.jsx(iWe, {
+              S.jsx(sWe, {
                 data: t,
                 statement: c,
                 history: l,
@@ -144882,14 +144897,14 @@ ${a}
                 notify: i,
               }),
             e === `assets` &&
-              S.jsx(aWe, {
+              S.jsx(cWe, {
                 data: t,
                 onAdd: () => o.openAssetSheet(),
                 onEdit: (e) => o.openAssetSheet(e),
                 onDelete: a.deleteAsset,
               }),
             e === `expenses` &&
-              S.jsx(oWe, {
+              S.jsx(lWe, {
                 data: t,
                 onAdd: () => o.openExpenseSheet(),
                 onEdit: (e) => o.openExpenseSheet(e),
@@ -144897,9 +144912,9 @@ ${a}
               }),
             e === `coach` &&
               u &&
-              S.jsx(sWe, { orKey: t.orKey ?? null, orModel: t.orModel ?? null, notify: i }),
+              S.jsx(uWe, { orKey: t.orKey ?? null, orModel: t.orModel ?? null, notify: i }),
             e === `settings` &&
-              S.jsx(pWe, {
+              S.jsx(gWe, {
                 profile: t.profile ?? { name: `` },
                 orKey: t.orKey ?? null,
                 orModel: t.orModel ?? null,
@@ -144913,19 +144928,19 @@ ${a}
           ],
         });
       }
-      var hWe = [
+      var vWe = [
         { id: `home`, label: `Home`, icon: `home` },
         { id: `assets`, label: `Assets`, icon: `wallet` },
         { id: `expenses`, label: `Expenses`, icon: `receipt` },
         { id: `coach`, label: `Coach`, icon: `chat` },
         { id: `settings`, label: `Settings`, icon: `settings` },
       ];
-      function gWe({ activeTab: e, onTab: t, controller: n }) {
+      function yWe({ activeTab: e, onTab: t, controller: n }) {
         let { toast: r, session: i, sheets: a } = n,
           o = i.data;
         if (!o) return null;
         let s = !!o.orKey?.trim(),
-          c = hWe.filter((e) => e.id !== `coach` || s),
+          c = vWe.filter((e) => e.id !== `coach` || s),
           l = e === `coach` && !s ? `home` : e;
         return S.jsxs(`div`, {
           className: `app-shell`,
@@ -144937,7 +144952,7 @@ ${a}
                 S.jsx(Me, { visibleTabs: c, activeTab: l, onTab: t }),
                 S.jsx(`main`, {
                   className: `app-content`,
-                  children: S.jsx(mWe, { activeTab: l, data: o, controller: n, onTab: t }),
+                  children: S.jsx(_We, { activeTab: l, data: o, controller: n, onTab: t }),
                 }),
               ],
             }),
@@ -144959,9 +144974,10 @@ ${a}
           ],
         });
       }
-      function _We(e) {
+      function bWe(e) {
         let [t, n] = d.useState(`loading`),
-          [r, i] = d.useState(null);
+          [r, i] = d.useState(null),
+          a = d.useRef(null);
         return (
           d.useEffect(() => {
             se.exists()
@@ -144973,16 +144989,21 @@ ${a}
           {
             screen: t,
             data: r,
+            dataRef: a,
             setData: i,
             handleAuthenticated: (e) => {
-              (i(e), n(`ready`));
+              ((a.current = e), i(e), n(`ready`));
             },
             handleLock: () => {
-              (se.lock(), i(null), n(`unlock`), e(`Locked. Your vault is encrypted.`));
+              (se.lock(),
+                (a.current = null),
+                i(null),
+                n(`unlock`),
+                e(`Locked. Your vault is encrypted.`));
             },
             handleEraseAll: async () => {
               try {
-                (await se.wipe(), i(null), n(`setup`), e(`All data erased.`));
+                (await se.wipe(), (a.current = null), i(null), n(`setup`), e(`All data erased.`));
               } catch {
                 e(`Could not erase data — try again.`);
               }
@@ -144990,50 +145011,60 @@ ${a}
           }
         );
       }
-      function vWe(e, t, n) {
-        let r = d.useCallback(
-          async (r) => {
-            if (!e) return;
-            let i = r(e);
-            ((i.networthHistory = Pe(i)), t(i));
-            try {
-              await se.save(i);
-            } catch {
-              n(`Could not save — your change is local only.`);
-            }
-          },
-          [e, n],
-        );
+      function xWe(e, t, n, r) {
+        e !== t.current && (t.current = e);
+        let i = d.useRef(Promise.resolve()),
+          a = d.useCallback(
+            async (e) => {
+              let a = t.current;
+              if (!a) return;
+              let o = e(a);
+              ((o.networthHistory = Pe(o)),
+                (t.current = o),
+                n(o),
+                (i.current = i.current
+                  .catch(() => {})
+                  .then(async () => {
+                    try {
+                      await se.save(o);
+                    } catch {
+                      r(`Could not save — your change is local only.`);
+                    }
+                  })),
+                await i.current);
+            },
+            [t, n, r],
+          );
         return {
           addAsset: (e) =>
-            r((t) => ({ ...t, assets: [...t.assets, { ...e, createdAt: e.createdAt || Oe() }] })),
+            a((t) => ({ ...t, assets: [...t.assets, { ...e, createdAt: e.createdAt || Oe() }] })),
           updateAsset: (e) =>
-            r((t) => ({ ...t, assets: t.assets.map((t) => (t.id === e.id ? e : t)) })),
-          deleteAsset: (e) => r((t) => ({ ...t, assets: t.assets.filter((t) => t.id !== e) })),
+            a((t) => ({ ...t, assets: t.assets.map((t) => (t.id === e.id ? e : t)) })),
+          deleteAsset: (e) => a((t) => ({ ...t, assets: t.assets.filter((t) => t.id !== e) })),
           addExpense: (e) =>
-            r((t) => ({
+            a((t) => ({
               ...t,
               expenses: [...t.expenses, { ...e, createdAt: e.createdAt || Oe() }],
             })),
           updateExpense: (e) =>
-            r((t) => ({ ...t, expenses: t.expenses.map((t) => (t.id === e.id ? e : t)) })),
+            a((t) => ({ ...t, expenses: t.expenses.map((t) => (t.id === e.id ? e : t)) })),
           deleteExpense: (e) =>
-            r((t) => ({ ...t, expenses: t.expenses.filter((t) => t.id !== e) })),
+            a((t) => ({ ...t, expenses: t.expenses.filter((t) => t.id !== e) })),
           importRecords: async (e) => {
             e.length !== 0 &&
-              (await r((t) => {
+              (await a((t) => {
                 let n = [...t.assets],
                   r = [...t.expenses];
                 for (let t of e) t.type === `asset` ? n.push(t.data) : r.push(t.data);
                 return { ...t, assets: n, expenses: r };
               }));
           },
-          onRename: (e) => r((t) => ({ ...t, profile: { name: e } })),
-          onSetOrKey: (e) => r((t) => ({ ...t, orKey: e })),
-          onSetOrModel: (e) => r((t) => ({ ...t, orModel: e })),
+          onRename: (e) => a((t) => ({ ...t, profile: { name: e } })),
+          onSetOrKey: (e) => a((t) => ({ ...t, orKey: e })),
+          onSetOrModel: (e) => a((t) => ({ ...t, orModel: e })),
           handleChangePassword: async (e, t) => {
             try {
-              (await se.changePassword(e, t), n(`Password changed. Data re-encrypted.`));
+              (await se.changePassword(e, t), r(`Password changed. Data re-encrypted.`));
             } catch (e) {
               let t = e instanceof Error ? e.message : String(e);
               throw Error(
@@ -145043,7 +145074,7 @@ ${a}
           },
         };
       }
-      function yWe(e, t) {
+      function SWe(e, t) {
         let [n, r] = d.useState({ open: !1, editing: null }),
           [i, a] = d.useState({ open: !1, editing: null });
         return {
@@ -145077,7 +145108,7 @@ ${a}
           },
         };
       }
-      function bWe() {
+      function CWe() {
         let { toast: e, showToast: t } = (function () {
             let [e, t] = d.useState(null);
             return {
@@ -145087,19 +145118,19 @@ ${a}
               }, []),
             };
           })(),
-          n = _We(t),
-          r = vWe(n.data, n.setData, t);
-        return { toast: e, showToast: t, session: n, finance: r, sheets: yWe(r, t) };
+          n = bWe(t),
+          r = xWe(n.data, n.dataRef, n.setData, t);
+        return { toast: e, showToast: t, session: n, finance: r, sheets: SWe(r, t) };
       }
       var $$ = document.getElementById(`root`);
       $$
         ? f.createRoot($$).render(
             S.jsx(function () {
-              let e = bWe(),
+              let e = CWe(),
                 [t, n] = d.useState(`home`);
               return e.session.screen === `ready`
                 ? e.session.data
-                  ? S.jsx(gWe, { activeTab: t, onTab: n, controller: e })
+                  ? S.jsx(yWe, { activeTab: t, onTab: n, controller: e })
                   : null
                 : S.jsx(Se, {
                     screen: e.session.screen,
