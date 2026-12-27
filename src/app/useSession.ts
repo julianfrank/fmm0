@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { storage } from "../utils/storage";
 import type { FinancialData } from "../types";
 import type { Screen } from "./types";
@@ -7,6 +7,9 @@ import type { Screen } from "./types";
 export function useSession(showToast: (message: string) => void) {
   const [screen, setScreen] = useState<Screen>("loading");
   const [data, setData] = useState<FinancialData | null>(null);
+  // Synchronous mirror of `data` shared with useFinancialData so consecutive
+  // commits in one event compose against the latest state.
+  const dataRef = useRef<FinancialData | null>(null);
 
   useEffect(() => {
     storage
@@ -18,12 +21,14 @@ export function useSession(showToast: (message: string) => void) {
   }, []);
 
   const handleAuthenticated = (d: FinancialData) => {
+    dataRef.current = d;
     setData(d);
     setScreen("ready");
   };
 
   const handleLock = () => {
     storage.lock();
+    dataRef.current = null;
     setData(null);
     setScreen("unlock");
     showToast("Locked. Your vault is encrypted.");
@@ -32,6 +37,7 @@ export function useSession(showToast: (message: string) => void) {
   const handleEraseAll = async () => {
     try {
       await storage.wipe();
+      dataRef.current = null;
       setData(null);
       setScreen("setup");
       showToast("All data erased.");
@@ -40,5 +46,5 @@ export function useSession(showToast: (message: string) => void) {
     }
   };
 
-  return { screen, data, setData, handleAuthenticated, handleLock, handleEraseAll };
+  return { screen, data, dataRef, setData, handleAuthenticated, handleLock, handleEraseAll };
 }

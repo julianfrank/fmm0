@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { storage } from "../utils/storage";
 import { recomputeHistory } from "../utils/networth";
@@ -9,22 +9,38 @@ import type { ImportRecord } from "./types";
 /** Persisted financial data, recomputed history, and all record mutations. */
 export function useFinancialData(
   data: FinancialData | null,
+  dataRef: { current: FinancialData | null },
   setData: Dispatch<SetStateAction<FinancialData | null>>,
   showToast: (message: string) => void,
 ) {
+  // `dataRef` mirrors the latest committed state so consecutive commits in one
+  // event (e.g. saving the OpenRouter key and model together) compose instead
+  // of overwriting each other from the same stale render snapshot. Keep it in
+  // sync if `data` ever changes outside `commit`.
+  if (data !== dataRef.current) dataRef.current = data;
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+
   const commit = useCallback(
     async (updater: (d: FinancialData) => FinancialData): Promise<void> => {
-      if (!data) return;
-      const next = updater(data);
+      const current = dataRef.current;
+      if (!current) return;
+      const next = updater(current);
       next.networthHistory = recomputeHistory(next);
+      dataRef.current = next;
       setData(next);
-      try {
-        await storage.save(next);
-      } catch {
-        showToast("Could not save — your change is local only.");
-      }
+      // Serialize writes so an older slow encryption cannot overwrite a newer save.
+      saveQueueRef.current = saveQueueRef.current
+        .catch(() => {})
+        .then(async () => {
+          try {
+            await storage.save(next);
+          } catch {
+            showToast("Could not save — your change is local only.");
+          }
+        });
+      await saveQueueRef.current;
     },
-    [data, showToast],
+    [dataRef, setData, showToast],
   );
 
   const addAsset = (a: Asset) =>

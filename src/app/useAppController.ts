@@ -7,7 +7,7 @@ import { useSheets } from "./useSheets";
 export function useAppController() {
   const { toast, showToast } = useToast();
   const session = useSession(showToast);
-  const finance = useFinancialData(session.data, session.setData, showToast);
+  const finance = useFinancialData(session.data, session.dataRef, session.setData, showToast);
   const sheets = useSheets(finance, showToast);
 
   return { toast, showToast, session, finance, sheets };
