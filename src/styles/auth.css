@@ -1,0 +1,64 @@
+/* ============ Auth screens ============ */
+
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.auth-card {
+  max-width: 420px;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: var(--shadow);
+}
+.auth-card h1 {
+  margin: 0.5rem 0 0;
+  font-size: 1.75rem;
+}
+.auth-lede {
+  color: var(--muted);
+  margin: 0 0 1rem;
+}
+.auth-note {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 1rem;
+}
+.auth-mark {
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Strength meter */
+.strength {
+  display: flex;
+  gap: 4px;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.strength span {
+  height: 4px;
+  flex: 1;
+  border-radius: 2px;
+  background: var(--border);
+}
+.strength[data-level="1"] span:nth-child(-n + 1) {
+  background: #f87171;
+}
+.strength[data-level="2"] span:nth-child(-n + 2) {
+  background: #facc15;
+}
+.strength[data-level="3"] span {
+  background: #a3e467;
+}

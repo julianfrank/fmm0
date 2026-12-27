@@ -11,7 +11,7 @@
 - **Windows + PowerShell.** Use PowerShell syntax (`Remove-Item`, `Copy-Item`, `Get-ChildItem`, `Get-Content`). `&&` works in pwsh 7; chain carefully or use `;`. **Do not use Unix-only commands** (`rm -rf`, `cp`, `ls -la`).
 - **No HTML/CSS/SVG in the repo root.** Vite root is `src/`; entry is `src/index.html`. **Never copy `dist/index.html` to the root.**
 - **All build output goes to `dist/`** (gitignored). `dist/index.html` is the deliverable: JS, CSS, fonts and favicon are all inlined — no external requests.
-- **Source lives in `src/`** (`App.tsx`, `components/`, `utils/`, `types.ts`, `index.css`). Fonts in `assets/fonts/` imported from `src/index.css` so Vite inlines them.
+- **Source lives in `src/`** (`App.tsx`, `components/`, `utils/`, `types.ts`, `index.css`, `styles/`). `src/index.css` is the import entry for modular stylesheets in `src/styles/` (fonts, tokens, base, controls, auth, shell, lists, statement, sheets, chat, toast, import-status, review-modal, responsive, dark). Fonts in `assets/fonts/` are imported from `src/styles/fonts.css` so Vite inlines them.
 - **Checks before finishing:** Run `npx tsc --noEmit` and `npm run build`. Verify the bundle has no external refs (inspect `dist/index.html`).
 - **UI work uses the impeccable skill** (`.opencode/skills/impeccable/`): run `impeccable.cmd context`, read `reference/craft-floor.md` before UI edits, verify renders, run `detect --json --changed` after edits.
 - **Design templates:** generated with `@open-pencil` (OpenPencil `.fig` files via CLI/MCP) and `@impeccable` (craft review). Install via `bun add -g @open-pencil/cli` if `openpencil` CLI is missing.

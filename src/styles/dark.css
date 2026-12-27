@@ -1,0 +1,35 @@
+/* ============ Dark theme component overrides ============ */
+
+@media (prefers-color-scheme: dark) {
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--border);
+  }
+  .statement {
+    border-color: #6a9a3a;
+    background: linear-gradient(180deg, #1c2415, #16171d);
+  }
+  .review-item.is-new.is-selected {
+    background: #1a2114;
+    border-color: #6a9a3a;
+  }
+  .badge-new {
+    background: #243316;
+    color: #c7e89a;
+  }
+  .badge-duplicate {
+    background: #2a2b33;
+    color: #c9c9d1;
+  }
+  .amount-out,
+  .form-error,
+  .form-msg.err,
+  .list-amount.negative,
+  .statement-delta.down {
+    color: #f87171;
+  }
+  .amount-in,
+  .form-msg.ok,
+  .statement-delta.up {
+    color: #4ade80;
+  }
+}

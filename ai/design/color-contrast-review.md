@@ -1,8 +1,8 @@
 # Color scheme review — Design doc
 
 Scope: contrast audit of the Family Money Manager color system
-(root: `src/index.css`, live reference: `DESIGN.md`).
-Updated `DESIGN.md` and `src/index.css` match.
+(root: `src/index.css` + `src/styles/*`, live reference: `DESIGN.md`).
+Updated `DESIGN.md` and the modular stylesheets match.
 
 ## Problem
 

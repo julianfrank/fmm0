@@ -1,0 +1,25 @@
+/* ============ Design tokens ============ */
+
+:root {
+  --ink: #2d2a2e;
+  --paper: #faf9f7;
+  --muted: #6b6375;
+  --accent: #a3e467;
+  --accent-hover: #8fbc59;
+  --on-accent: #2d2a2e;
+  --border: #e5e4e7;
+  --card: #ffffff;
+  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #faf9f7;
+    --paper: #2d2a2e;
+    --muted: #9ca3af;
+    --border: #2e303a;
+    --card: #16171d;
+    --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.15);
+  }
+}
