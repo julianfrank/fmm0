@@ -6,7 +6,7 @@ Updated `DESIGN.md` and the modular stylesheets match.
 
 ## Problem
 
-Asset/expense entry rows, statement card, and Penny chat bubbles had low-contrast
+Asset/expense entry rows, statement card, and Coach Kanaku chat bubbles had low-contrast
 color pairs that fall below WCAG AA (4.5:1) on at least one theme:
 
 - Red/green status text (`#f87171`, `#16a34a`, `#ef4444`) on off-white cards.

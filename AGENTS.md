@@ -2,7 +2,7 @@
 
 ## What this repo is
 
-- Private, offline-first family finance app for teens and their families: track assets and expenses, see a **Monthly Net Worth Statement**, and ask the built-in **Help Bot** ("Penny") about the app or money jargon.
+- Private, offline-first family finance app for teens and their families: track assets and expenses, see a **Monthly Net Worth Statement**, and ask the built-in **Help Bot** ("Coach Kanaku") about the app or money jargon.
 - Stack: **React + TypeScript + Vite 5**, bundled by `vite-plugin-singlefile` into **one self-contained `dist/index.html`** with **zero external dependencies** (no CDN, no `src=`/`href=`/`url(` other than `data:`).
 - AI services (optional): **OpenRouter** free router model with the user's own API key; questions fall back to offline knowledge base.
 
@@ -53,7 +53,7 @@
 ## Product surface
 
 - **Tabs:** Home (monthly net worth statement + recent activity + history), Assets, Expenses, Coach (Help Bot), Settings.
-- **Help Bot ("Penny"):** offline knowledge base covering app how-tos and money jargon (net worth, asset, budget, interest, compound interest, APR, credit score, emergency fund, inflation, needs vs wants, ...). If an OpenRouter key is saved, questions are answered by the AI with the knowledge base as fallback; failures fall back silently.
+- **Help Bot ("Coach Kanaku"):** offline knowledge base covering app how-tos and money jargon (net worth, asset, budget, interest, compound interest, APR, credit score, emergency fund, inflation, needs vs wants, ...). If an OpenRouter key is saved, questions are answered by the AI with the knowledge base as fallback; failures fall back silently.
 - **Settings:** display name, change password (re-encrypts), OpenRouter key, erase all data (full wipe -> back to setup), lock.
 - **Design (see DESIGN.md):** teen-focused, warm ink/paper palette, lime accent, Bricolage Grotesque display + Manrope body (inlined woff2), bottom tab bar on mobile, sidebar on desktop, 44px+ touch targets, light + dark themes.
 

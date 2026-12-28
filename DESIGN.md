@@ -253,4 +253,4 @@ textarea {
 ## History
 
 - **Initial design:** Warm ink/paper palette, lime accent, Bricolage Grotesque + Manrope, embedded woff2 fonts, responsive sidebar/bottom-nav, PBKDF2 key‑derived encryption.
-- **This document:** Captures the current state after restructure to `src/` root, addition of CRUD forms, encrypted storage, Help Bot ("Penny"), and single‑file production build.
+- **This document:** Captures the current state after restructure to `src/` root, addition of CRUD forms, encrypted storage, Help Bot ("Coach Kanaku"), and single‑file production build.

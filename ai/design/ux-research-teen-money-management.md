@@ -20,7 +20,7 @@ Teenagers (roughly 13–19) are just starting to manage their own money — hand
 3. **Simple, age-appropriate dashboards show totals immediately.** The Monthly Net Worth Statement displays total assets, total expenses, net worth, and per-month history right after logging. → Show numbers first, then explain in one sentence (Product Principle #1).
 4. **Chore bonuses and instant feedback encourage saving.** A case study built a UI where kids give themselves bonuses for chores, making saving feel like a reward. → Tie small tasks to visible rewards.
 5. **Accessibility matters even for kids.** Reddit/UX articles stress that physical touch targets (≥44 px), high contrast, keyboard focus rings, and reduced-motion support shape whether a teen actually uses the app. → Meet dark mode (`prefers-color-scheme`), touch targets, and motion reduction.
-6. **Short, plain-language help bot ("Penny").** An offline knowledge base covers net worth, asset types, APR, credit scores, emergency funds, inflation, needs-vs-wants. When an OpenRouter API key exists, AI answers supplement. → Build a fallback Q&A without requiring internet.
+6. **Short, plain-language help bot ("Coach Kanaku").** An offline knowledge base covers net worth, asset types, APR, credit scores, emergency funds, inflation, needs-vs-wants. When an OpenRouter API key exists, AI answers supplement. → Build a fallback Q&A without requiring internet.
 7. **No external dependencies / single-file bundle.** All fonts (Bricolage Grotesque display, Manrope body) and favicon are inlined via `@font-face` woff2 data URIs; no CDN. → Keep the HTML/CSS/SVG out of the repo root entirely.
 
 ---

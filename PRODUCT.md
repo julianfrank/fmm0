@@ -42,7 +42,7 @@ language, offline by default and optionally AI-powered with the user's own OpenR
 - Assets: add, edit, delete. Fields: name, type, value, note.
 - Expenses: add, edit, delete. Fields: description, category, amount, date.
 - Monthly Net Worth Statement: total assets, total expenses, net worth, per-month history.
-- Help Bot ("Penny"): chat that explains the app and money jargon. Built-in offline
+- Help Bot ("Coach Kanaku"): chat that explains the app and money jargon. Built-in offline
   knowledge base; optional OpenRouter-powered answers when an API key is saved.
 - Settings: display name, change password, OpenRouter key, erase all data, lock.
 - Single-file output: `dist/index.html` with zero external dependencies (fonts and
