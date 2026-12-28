@@ -1,6 +1,6 @@
 import type { ProgressCallback } from "../types";
-import { DEFAULT_AI_MODEL } from "../../coach";
-import { requestAIResponse } from "./ask";
+import type { FinancialData } from "../../../types";
+import { chatWithFallback } from "../../ai";
 import { LOG_PREFIX, MAX_TEXT_CHARS } from "./constants";
 import { normalizeItems } from "./normalize-items";
 import { extractJsonArray } from "./parse-response";
@@ -12,10 +12,9 @@ export { normalizeCategory } from "./normalize-category";
 
 export async function extractTransactionsWithAI(
   pdfText: string,
-  orKey: string,
+  data: FinancialData,
   fileName: string,
   onProgress?: ProgressCallback,
-  model: string = DEFAULT_AI_MODEL,
 ): Promise<RawExtracted[]> {
   const clipped = pdfText.length > MAX_TEXT_CHARS ? pdfText.slice(0, MAX_TEXT_CHARS) : pdfText;
   console.info(LOG_PREFIX, "start", {
@@ -32,7 +31,10 @@ export async function extractTransactionsWithAI(
   });
 
   const prompt = buildExtractionPrompt(fileName, clipped);
-  const response = await requestAIResponse(orKey, prompt, model);
+  const result = await chatWithFallback(data, {
+    history: [],
+    question: prompt,
+  });
 
   onProgress?.({
     stage: "ai_extracting",
@@ -41,7 +43,7 @@ export async function extractTransactionsWithAI(
     metrics: { textChars: clipped.length },
   });
 
-  const items = extractJsonArray(response);
+  const items = extractJsonArray(result.text);
   console.info(LOG_PREFIX, "parsed JSON array", { itemCount: items.length });
 
   const out = normalizeItems(items);

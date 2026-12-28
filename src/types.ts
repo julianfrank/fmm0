@@ -70,6 +70,9 @@ export interface FinancialData {
   orKey: string | null;
   profile?: Profile;
   orModel: string | null; // OpenRouter model selection (e.g., "openrouter/free", "openai/gpt-4o")
+  nvidiaKey?: string | null;
+  nvidiaModel?: string | null;
+  primaryProvider?: "openrouter" | "nvidia" | null;
 }
 
 export const uid = (): string =>

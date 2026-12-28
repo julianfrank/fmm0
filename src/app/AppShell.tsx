@@ -1,4 +1,5 @@
 import { AssetSheet } from "../components/AssetSheet";
+import { isAnyProviderConfigured } from "../utils/ai";
 import { ExpenseSheet } from "../components/ExpenseSheet";
 import { Sidebar, TopNav } from "./Navigation";
 import { TabContent } from "./TabContent";
@@ -20,7 +21,7 @@ export function AppShell({
   const data = session.data;
   if (!data) return null;
 
-  const aiConfigured = !!data.orKey?.trim();
+  const aiConfigured = isAnyProviderConfigured(data);
   const visibleTabs = TABS.filter((t) => (t.id === "coach" ? aiConfigured : true));
   const active = activeTab === "coach" && !aiConfigured ? "home" : activeTab;
 

@@ -1,16 +1,16 @@
 // src/components/CoachTab.tsx
-import { COACH_SUGGESTIONS, DEFAULT_AI_MODEL, localAnswer, askAI } from "../utils/coach";
+import type { FinancialData } from "../types";
+import { COACH_SUGGESTIONS, localAnswer } from "../utils/coach";
 import { Icon } from "./Icon";
 import { useRef, useState } from "react";
+import { chatWithFallback, isAnyProviderConfigured } from "../utils/ai";
 
 export function CoachTab({
-  orKey,
-  orModel,
+  data,
   notify: _notify,
 }: {
-  orKey: string | null;
-  orModel: string | null;
-  notify: (msg: string) => void;
+  data: FinancialData;
+  notify: (message: string) => void;
 }) {
   const [messages, setMessages] = useState<{ role: "user" | "assistant"; content: string }[]>([]);
   const [input, setInput] = useState("");
@@ -23,16 +23,21 @@ export function CoachTab({
     setMessages((m) => [...m, { role: "user", content: question }]);
     setInput("");
 
-    if (!orKey) {
+    if (!isAnyProviderConfigured(data)) {
       setMessages((m) => [...m, { role: "assistant", content: localAnswer(question) }]);
       return;
     }
 
     setThinking(true);
     try {
-      const messagesCopy = [...messages]; // capture current state
-      const answer = await askAI(orKey, messagesCopy, question, orModel ?? DEFAULT_AI_MODEL);
-      setMessages((m) => [...m, { role: "assistant", content: answer }]);
+      const messagesCopy = [...messages];
+      const result = await chatWithFallback(data, {
+        history: messagesCopy,
+        question,
+        onProviderSwitch: (from, to) =>
+          _notify(`Penny switched from ${from} to ${to} for this request.`),
+      });
+      setMessages((m) => [...m, { role: "assistant", content: result.text }]);
     } catch {
       // Fall back to offline KB
       const answer = localAnswer(question);
@@ -56,7 +61,6 @@ export function CoachTab({
         <p>Penny is your money coach. Ask me anything about the app or a money word.</p>
       </div>
 
-      {/* Suggestion chips */}
       <div className="suggestion-chips">
         {COACH_SUGGESTIONS.map((s) => (
           <button key={s} className="chip-chip" onClick={() => send(s)}>
@@ -65,7 +69,6 @@ export function CoachTab({
         ))}
       </div>
 
-      {/* Chat log */}
       <div className="chat-log" ref={messagesEndRef}>
         {messages.length === 0 && (
           <div className="bubble assistant">

@@ -3,6 +3,7 @@ import type { ImportProgress } from "../../../utils/pdf-import";
 import { usePdfImport } from "../usePdfImport";
 import { PdfReviewModal } from "../PdfReviewModal";
 import type { Asset, Expense, FinancialData } from "../../../types";
+import { isAnyProviderConfigured } from "../../../utils/ai";
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
@@ -101,7 +102,7 @@ export function PdfImportCard({
   ) => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const aiConfigured = !!data.orKey?.trim();
+  const aiConfigured = isAnyProviderConfigured(data);
   const imp = usePdfImport({ data, onImportRecords, notify });
 
   if (!aiConfigured) {
@@ -109,8 +110,8 @@ export function PdfImportCard({
       <section className="card">
         <h3>Unlock PDF import & Penny</h3>
         <p className="hint">
-          Add an OpenRouter AI key to import PDF statements and chat with Penny. Your key is stored
-          encrypted on this device.
+          Add an AI key (OpenRouter or Nvidia.build) to import PDF statements and chat with Penny.
+          Your key is stored encrypted on this device.
         </p>
         <div className="field">
           <button className="btn btn-primary" onClick={() => onTab("settings")}>

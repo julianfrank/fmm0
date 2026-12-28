@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import type { Asset, Expense, FinancialData } from "../../../types";
 import { analyzePDFStatement } from "../../../utils/pdf-import";
 import type { ImportPreviewItem, ImportProgress } from "../../../utils/pdf-import";
+import { isAnyProviderConfigured } from "../../../utils/ai";
 
 export function usePdfImport(params: {
   data: FinancialData;
@@ -54,9 +55,9 @@ export function usePdfImport(params: {
     setPreviewItems([]);
     setReviewOpen(false);
 
-    if (!data.orKey?.trim()) {
+    if (!isAnyProviderConfigured(data)) {
       console.warn("[PDFImport:HomeTab] blocked: missing AI key");
-      setError("Add an OpenRouter AI key in Settings first.");
+      setError("Add an AI key in Settings first.");
       return;
     }
     if (!file) {
@@ -79,9 +80,7 @@ export function usePdfImport(params: {
       const result = await analyzePDFStatement({
         file,
         password,
-        orKey: data.orKey,
-        orModel: data.orModel ?? null,
-        existingData: data,
+        data,
         onProgress: (p) => {
           console.debug("[PDFImport:HomeTab] progress", p);
           setProgress(p);

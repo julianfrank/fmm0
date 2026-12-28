@@ -2,39 +2,28 @@ import type { FinancialData } from "../../../types";
 import type { ImportPreviewResult, ImportPreviewItem, ProgressCallback } from "../types";
 import { extractPdfText } from "../extract-text";
 import { extractTransactionsWithAI } from "../ai-extract";
+import { LOG_PREFIX } from "./constants";
+import { isAnyProviderConfigured } from "../../ai/resolve";
 import {
   buildExistingKeys,
   classifyAndBuildRecord,
   makeDedupeKey,
   makeLooseDedupeKey,
 } from "../dedupe";
-import { LOG_PREFIX } from "./constants";
 
 export async function analyzePDFStatement(params: {
   file: File;
   password: string;
-  orKey: string | null | undefined;
-  orModel: string | null;
-  existingData: FinancialData;
+  data: FinancialData;
   onProgress?: ProgressCallback;
 }): Promise<ImportPreviewResult> {
-  const { file, password, orKey, orModel, existingData, onProgress } = params;
-  // console.info(LOG_PREFIX, 'analyzePDFStatement called', {
-  //   fileName: file?.name,
-  //   fileType: file?.type,
-  //   fileSize: file?.size,
-  //   hasPassword: !!password,
-  //   passwordLength: password?.length ?? 0,
-  //   hasOrKey: !!orKey?.trim(),
-  //   existingAssets: existingData?.assets?.length ?? 0,
-  //   existingExpenses: existingData?.expenses?.length ?? 0,
-  // })
+  const { file, password, data, onProgress } = params;
 
-  if (!orKey || !orKey.trim()) {
-    console.warn(LOG_PREFIX, "missing OpenRouter key");
+  if (!isAnyProviderConfigured(data)) {
+    console.warn(LOG_PREFIX, "missing AI key");
     return {
       success: false,
-      error: "Add an OpenRouter AI key in Settings to import PDF statements.",
+      error: "Add an AI key in Settings to import PDF statements.",
       errorCode: "NO_AI_KEY",
       items: [],
       summary: { total: 0, newCount: 0, duplicateCount: 0 },
@@ -70,9 +59,8 @@ export async function analyzePDFStatement(params: {
     fileSize: file.size,
     hasPassword: !!password,
     passwordLength: password?.length ?? 0,
-    hasOrKey: !!orKey?.trim(),
-    existingAssets: existingData?.assets?.length ?? 0,
-    existingExpenses: existingData?.expenses?.length ?? 0,
+    existingAssets: data?.assets?.length ?? 0,
+    existingExpenses: data?.expenses?.length ?? 0,
   });
   const extracted = await extractPdfText(file, password, onProgress);
   if (!extracted.ok) {
@@ -94,30 +82,22 @@ export async function analyzePDFStatement(params: {
   }
 
   console.info(LOG_PREFIX, "step 2: AI transaction extraction", {
-    orModel,
     textLength: extracted.text.length,
   });
   let transactions;
   try {
-    transactions = await extractTransactionsWithAI(
-      extracted.text,
-      orKey.trim(),
-      file.name,
-      onProgress,
-      orModel ?? undefined,
-    );
+    transactions = await extractTransactionsWithAI(extracted.text, data, file.name, onProgress);
   } catch (err) {
     const msg = err instanceof Error ? err.message : "AI extraction failed.";
     const isAuth = /401|403|unauthorized|invalid|key/i.test(msg);
     console.error(LOG_PREFIX, "AI extraction failed", {
       msg,
       isAuth,
-      model: orModel,
       errName: err instanceof Error ? err.name : undefined,
       errStack: err instanceof Error ? err.stack?.split("\n").slice(0, 3).join(" | ") : undefined,
     });
     const error = isAuth
-      ? "AI request failed. Check your OpenRouter key in Settings and try again."
+      ? "AI request failed. Check your AI key in Settings and try again."
       : `Could not extract transactions: ${msg}`;
     onProgress?.({ stage: "error", message: error, percent: 100 });
     return {
@@ -152,7 +132,7 @@ export async function analyzePDFStatement(params: {
   });
 
   console.info(LOG_PREFIX, "step 3: dedupe + classify (preview)");
-  const existingKeys = buildExistingKeys(existingData);
+  const existingKeys = buildExistingKeys(data);
   const seen = new Set<string>();
   const items: ImportPreviewItem[] = [];
 

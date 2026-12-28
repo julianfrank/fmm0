@@ -1,4 +1,5 @@
 import { currentStatement } from "../utils/networth";
+import { isAnyProviderConfigured } from "../utils/ai";
 import type { FinancialData } from "../types";
 import { HomeTab } from "../components/HomeTab";
 import { AssetsTab } from "../components/AssetsTab";
@@ -23,7 +24,7 @@ export function TabContent({
   const { showToast, finance, sheets, session } = controller;
   const statement = currentStatement(data);
   const history = data.networthHistory;
-  const aiConfigured = !!data.orKey?.trim();
+  const aiConfigured = isAnyProviderConfigured(data);
 
   return (
     <>
@@ -56,17 +57,22 @@ export function TabContent({
           onDelete={finance.deleteExpense}
         />
       )}
-      {activeTab === "coach" && aiConfigured && (
-        <CoachTab orKey={data.orKey ?? null} orModel={data.orModel ?? null} notify={showToast} />
-      )}
+      {activeTab === "coach" && aiConfigured && <CoachTab data={data} notify={showToast} />}
       {activeTab === "settings" && (
         <SettingsTab
           profile={data.profile ?? { name: "" }}
+          data={data}
+          nvidiaKey={data.nvidiaKey ?? null}
+          nvidiaModel={data.nvidiaModel ?? null}
+          primaryProvider={data.primaryProvider ?? null}
           orKey={data.orKey ?? null}
           orModel={data.orModel ?? null}
           onRename={finance.onRename}
           onSetOrKey={finance.onSetOrKey}
           onSetOrModel={finance.onSetOrModel}
+          onSetNvidiaKey={finance.onSetNvidiaKey}
+          onSetNvidiaModel={finance.onSetNvidiaModel}
+          onSetPrimaryProvider={finance.onSetPrimaryProvider}
           onChangePassword={finance.handleChangePassword}
           onLock={session.handleLock}
           onEraseAll={session.handleEraseAll}
