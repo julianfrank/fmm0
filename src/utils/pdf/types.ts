@@ -5,6 +5,9 @@ export interface ExtractedTransaction {
   transaction_id?: string | null;
   running_balance?: number | null;
   check_number?: string | null;
+  // Family member (discovered on the fly from statement holder / manual tag)
+  memberId?: string | null;
+  memberName?: string | null;
 }
 
 export interface ImportResult {

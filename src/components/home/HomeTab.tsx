@@ -24,6 +24,7 @@ export function HomeTab({
     date: string;
     note?: string;
     account?: string;
+    memberName?: string;
   }) => void;
 }) {
   return (

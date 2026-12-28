@@ -31,6 +31,7 @@ interface StatementEntryCardProps {
     date: string;
     note?: string;
     account?: string;
+    memberName?: string;
   }) => void;
 }
 

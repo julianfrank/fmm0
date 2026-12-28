@@ -4,6 +4,7 @@
 import { deriveKey, encryptJSON, decryptJSON } from "./crypto";
 import { db } from "./db";
 import type { FinancialData } from "../types";
+import { ensureMembersFromData } from "./members";
 
 const STORAGE_KEY = "fmm0_financial_data";
 
@@ -18,6 +19,7 @@ export function emptyFinancialData(): FinancialData {
     extracts: [],
     goals: [],
     budgetLines: [],
+    members: [],
     orKey: null,
     profile: { name: "" },
     orModel: null,
@@ -29,7 +31,7 @@ export function emptyFinancialData(): FinancialData {
 export function normalizeData(d: Partial<FinancialData> | null | undefined): FinancialData {
   const base = emptyFinancialData();
   if (!d) return base;
-  return {
+  const normalized: FinancialData = {
     ...base,
     ...d,
     assets: Array.isArray(d.assets) ? d.assets : [],
@@ -38,11 +40,13 @@ export function normalizeData(d: Partial<FinancialData> | null | undefined): Fin
     extracts: Array.isArray(d.extracts) ? d.extracts : [],
     goals: Array.isArray(d.goals) ? d.goals : [],
     budgetLines: Array.isArray(d.budgetLines) ? d.budgetLines : [],
+    members: Array.isArray((d as any).members) ? (d as any).members : [],
     orKey: d.orKey ?? null,
     profile: d.profile ?? { name: "" },
     orModel: d.orModel ?? null,
     primaryProvider: d.primaryProvider ?? null,
   };
+  return ensureMembersFromData(normalized);
 }
 
 class Storage {

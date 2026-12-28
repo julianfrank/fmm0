@@ -26,6 +26,7 @@ interface ManualEntryProps {
     date: string;
     note?: string;
     account?: string;
+    memberName?: string;
   }) => void;
   notify: (msg: string) => void;
 }
@@ -43,11 +44,13 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
   const [date, setDate] = useState(todayISO());
   const [note, setNote] = useState("");
   const [account, setAccount] = useState("");
+  const [memberName, setMemberName] = useState("");
   const [freeform, setFreeform] = useState("");
   const [parsing, setParsing] = useState(false);
   const freeformRef = useRef<HTMLTextAreaElement>(null);
 
   const aiConfigured = isAnyProviderConfigured(data);
+  const knownMembers = (data.members || []).map((m) => m.name);
 
   const trimmedDesc = description.trim();
   const parsedAmt = Number(amount);
@@ -65,11 +68,13 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
       date,
       note: note.trim() || undefined,
       account: account.trim() || undefined,
+      memberName: memberName.trim() || undefined,
     });
     setDescription("");
     setAmount("");
     setNote("");
     setAccount("");
+    setMemberName("");
     setFreeform("");
   };
 
@@ -80,7 +85,7 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
     try {
       const result = await chatWithFallback(data, {
         history: [],
-        question: `Parse this money entry into JSON. Fields: type (income/expense/asset), amount (number), category (one of: food, transport, education, entertainment, clothes, subscriptions, health, housing, utilities, other, cash, savings, investments, gold, electronics, vehicle, land, building), description (string), date (YYYY-MM-DD, today is ${todayISO()}), note (string or null), account (string or null). Return ONLY JSON. Input: "${text}"`,
+        question: `Parse this money entry into JSON. Fields: type (income/expense/asset), amount (number), category (one of: food, transport, education, entertainment, clothes, subscriptions, health, housing, utilities, other, cash, savings, investments, gold, electronics, vehicle, land, building), description (string), date (YYYY-MM-DD, today is ${todayISO()}), note (string or null), account (string or null), memberName (family member name string or null). Return ONLY JSON. Input: "${text}"`,
       });
       const json = JSON.parse(result.text);
       if (json.amount && json.description) {
@@ -91,6 +96,7 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
         setDate(json.date || todayISO());
         setNote(json.note ?? "");
         setAccount(json.account ?? "");
+        setMemberName(json.memberName ?? "");
         if (json.category) {
           if (json.type === "asset") setAssetType(json.category as AssetType);
           else setCategory(json.category as ExpenseCategory);
@@ -251,6 +257,24 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
             onChange={(e) => setAccount(e.target.value)}
             placeholder="e.g. Savings, Wallet, FD"
           />
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="manual-member">Family member (optional)</label>
+          <input
+            id="manual-member"
+            type="text"
+            list="manual-member-options"
+            value={memberName}
+            onChange={(e) => setMemberName(e.target.value)}
+            placeholder="e.g. Kavya, Aarav, Amma"
+          />
+          <datalist id="manual-member-options">
+            {knownMembers.map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
+          <p className="hint">New names are added automatically.</p>
         </div>
 
         <button type="submit" disabled={!isValid} className="btn-primary" onClick={handleSubmit}>

@@ -7,6 +7,8 @@ import { ProfileCard } from "./ProfileCard";
 import { OpenRouterKeyCard } from "./OpenRouterKeyCard";
 import { BrowserAiCard } from "./BrowserAiCard";
 import { ExportCard } from "./ExportCard";
+import { FamilyMembersCard } from "./FamilyMembersCard";
+import { ImportCard } from "./ImportCard";
 import { PasswordCard } from "./PasswordCard";
 import { SessionCard } from "./SessionCard";
 
@@ -23,6 +25,9 @@ export function SettingsTab({
   onChangePassword,
   onLock,
   onEraseAll,
+  onImportData,
+  onRenameMember,
+  onMergeMembers,
 }: SettingsTabProps) {
   const ai = useOpenRouterKey(orKey, orModel, onSetOrKey, onSetOrModel);
 
@@ -43,6 +48,12 @@ export function SettingsTab({
         onSetPrimaryProvider={onSetPrimaryProvider}
       />
       <ExportCard data={data} />
+      <ImportCard onImportData={onImportData} />
+      <FamilyMembersCard
+        data={data}
+        onRenameMember={onRenameMember}
+        onMergeMembers={onMergeMembers}
+      />
       <PasswordCard onChangePassword={onChangePassword} />
       <SessionCard onLock={onLock} onEraseAll={onEraseAll} />
     </div>

@@ -31,9 +31,11 @@ export function TabContent({
     date: string;
     note?: string;
     account?: string;
+    memberName?: string;
   }) => {
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
     const createdAt = entry.date + "T00:00:00Z";
+    const memberName = entry.memberName?.trim() || null;
     if (entry.type === "asset") {
       void finance
         .addAsset({
@@ -43,6 +45,7 @@ export function TabContent({
           value: entry.amount,
           note: entry.note,
           createdAt,
+          memberName,
         })
         .then(() => showToast("Asset added."));
     } else if (entry.type === "income") {
@@ -55,6 +58,7 @@ export function TabContent({
           value: entry.amount,
           note: entry.note ?? "Income",
           createdAt,
+          memberName,
         })
         .then(() => showToast("Income added."));
     } else {
@@ -66,6 +70,7 @@ export function TabContent({
           description: entry.description,
           date: entry.date,
           createdAt,
+          memberName,
         })
         .then(() => showToast("Expense logged."));
     }
@@ -118,6 +123,9 @@ export function TabContent({
           onChangePassword={finance.handleChangePassword}
           onLock={session.handleLock}
           onEraseAll={session.handleEraseAll}
+          onImportData={finance.importData}
+          onRenameMember={finance.renameMember}
+          onMergeMembers={finance.mergeMembers}
         />
       )}
     </>

@@ -1,11 +1,12 @@
 import { useCallback, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import { storage } from "../utils/storage";
+import { storage, normalizeData } from "../utils/storage";
 import { recomputeHistory } from "../utils/networth";
 import { todayISO } from "../utils/format";
 import type { Asset, Expense, FinancialData, PdfExtract } from "../types";
 import type { ExtractedTransaction } from "../utils/pdf/types";
 import type { ImportRecord } from "./types";
+import { ensureMembersFromData, mergeMembersInData, renameMemberInData } from "../utils/members";
 
 /** Persisted financial data, recomputed history, and all record mutations. */
 export function useFinancialData(
@@ -25,7 +26,8 @@ export function useFinancialData(
     async (updater: (d: FinancialData) => FinancialData): Promise<void> => {
       const current = dataRef.current;
       if (!current) return;
-      const next = updater(current);
+      let next = updater(current);
+      next = ensureMembersFromData(next);
       next.networthHistory = recomputeHistory(next);
       dataRef.current = next;
       setData(next);
@@ -36,7 +38,7 @@ export function useFinancialData(
           try {
             await storage.save(next);
           } catch {
-            showToast("Could not save — your change is local only.");
+            showToast("Could not save - your change is local only.");
           }
         });
       await saveQueueRef.current;
@@ -80,6 +82,7 @@ export function useFinancialData(
   const saveExtract = async (
     fileName: string,
     transactions: ExtractedTransaction[],
+    member?: { memberId?: string | null; memberName?: string | null },
   ): Promise<void> => {
     await commit((d) => {
       const extract: PdfExtract = {
@@ -87,9 +90,24 @@ export function useFinancialData(
         fileName,
         extractedAt: new Date().toISOString(),
         transactions,
+        memberId: member?.memberId ?? null,
+        memberName: member?.memberName ?? null,
       };
       return { ...d, extracts: [...d.extracts, extract] };
     });
+  };
+
+  const importData = async (raw: unknown): Promise<void> => {
+    const normalized = normalizeData(raw as Partial<FinancialData>);
+    await commit(() => normalized);
+  };
+
+  const renameMember = async (memberId: string, friendlyName: string) => {
+    await commit((d) => renameMemberInData(d, memberId, friendlyName));
+  };
+
+  const mergeMembers = async (sourceId: string, targetId: string, friendlyName?: string) => {
+    await commit((d) => mergeMembersInData(d, sourceId, targetId, friendlyName));
   };
 
   const onRename = (name: string) => commit((d) => ({ ...d, profile: { name } }));
@@ -119,6 +137,9 @@ export function useFinancialData(
     deleteExpense,
     importRecords,
     saveExtract,
+    importData,
+    renameMember,
+    mergeMembers,
     onRename,
     onSetOrKey,
     onSetOrModel,

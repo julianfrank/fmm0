@@ -18,4 +18,7 @@ export interface SettingsTabProps {
   onChangePassword: (oldPw: string, newPw: string) => Promise<void>;
   onLock: () => void;
   onEraseAll: () => void;
+  onImportData: (raw: unknown) => Promise<void>;
+  onRenameMember: (memberId: string, friendlyName: string) => Promise<void>;
+  onMergeMembers: (sourceId: string, targetId: string, friendlyName?: string) => Promise<void>;
 }

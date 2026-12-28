@@ -38,6 +38,9 @@ export interface Asset {
   runningBalance?: number | null;
   checkNumber?: string | null;
   sourceFile?: string;
+  // Family member (discovered on the fly)
+  memberId?: string | null;
+  memberName?: string | null;
 }
 
 export interface Expense {
@@ -52,6 +55,9 @@ export interface Expense {
   runningBalance?: number | null;
   checkNumber?: string | null;
   sourceFile?: string;
+  // Family member (discovered on the fly)
+  memberId?: string | null;
+  memberName?: string | null;
 }
 
 export interface MonthlyNetworth {
@@ -65,11 +71,21 @@ export interface Profile {
   name: string;
 }
 
+export interface FamilyMember {
+  id: string;
+  name: string; // friendly/canonical name
+  aliases: string[];
+  createdAt: string;
+  source: "manual" | "import" | "discovered";
+}
+
 export interface PdfExtract {
   id: string;
   fileName: string;
   extractedAt: string; // ISO date
   transactions: ExtractedTransaction[];
+  memberId?: string | null;
+  memberName?: string | null;
 }
 
 export type BudgetCategory = "income" | "fixed-spend" | "variable-spend" | "savings-debt";
@@ -99,6 +115,7 @@ export interface FinancialData {
   extracts: PdfExtract[];
   goals: Goal[];
   budgetLines: BudgetLine[];
+  members: FamilyMember[];
   orKey: string | null;
   profile?: Profile;
   orModel: string | null; // OpenRouter model selection (e.g., "openrouter/free", "openai/gpt-4o")
