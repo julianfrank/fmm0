@@ -1,6 +1,7 @@
 import type { Asset, Expense, FinancialData } from "../../types";
 import { StatementEntryCard } from "./StatementEntryCard";
 import { BalanceStrip } from "./BalanceStrip";
+import { NetWorthChart } from "./NetWorthChart";
 
 export function HomeTab({
   data,
@@ -41,6 +42,8 @@ export function HomeTab({
         notify={notify}
         onManualSave={onManualSave}
       />
+
+      <NetWorthChart data={data} />
 
       <BalanceStrip data={data} />
     </div>

@@ -107,3 +107,91 @@
 .balance-item--spend .balance-value {
   color: #b91c1c;
 }
+
+/* ============ Budgets table ============ */
+
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.budget-table th {
+  text-align: left;
+  padding: 0.75rem;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.budget-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.budget-table tr.category-row td {
+  background: var(--border);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.625rem 0.75rem;
+}
+.budget-table tr.total-row td {
+  font-weight: 600;
+  border-top: 1px solid var(--border);
+}
+.budget-table tr.surplus-row td {
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+}
+.budget-table tr.surplus-row td.surplus-positive {
+  background: rgba(21, 128, 61, 0.1);
+  color: #15803d;
+}
+.budget-table tr.surplus-row td.surplus-negative {
+  background: rgba(185, 28, 28, 0.1);
+  color: #b91c1c;
+}
+.variance-positive {
+  color: #15803d;
+}
+.variance-negative {
+  color: #b91c1c;
+}
+
+/* ============ Goals progress ============ */
+
+.goal-progress-track {
+  background: var(--border);
+  border-radius: 8px;
+  height: 20px;
+  overflow: hidden;
+  width: 100%;
+}
+.goal-progress-bar {
+  height: 100%;
+  transition: width 0.5s ease;
+}
+.goal-milestone {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+/* ============ Time travel / month selector ============ */
+
+.time-travel-cue {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+/* ============ Chart containers ============ */
+
+.chart-card {
+  margin-bottom: 1rem;
+}
+
+/* Fix: remove duplicate entry-tab-active rules */

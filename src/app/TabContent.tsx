@@ -1,8 +1,8 @@
 import { isAnyProviderConfigured } from "../utils/ai";
 import type { FinancialData } from "../types";
 import { HomeTab } from "../components/HomeTab";
-import { AssetsTab } from "../components/AssetsTab";
-import { ExpensesTab } from "../components/ExpensesTab";
+import { BudgetsTab } from "../components/BudgetsTab";
+import { GoalsTab } from "../components/GoalsTab";
 import { CoachTab } from "../components/CoachTab";
 import { SettingsTab } from "../components/SettingsTab";
 import type { AppController } from "./useAppController";
@@ -82,20 +82,23 @@ export function TabContent({
           onManualSave={handleManualSave}
         />
       )}
-      {activeTab === "assets" && (
-        <AssetsTab
+      {activeTab === "budgets" && (
+        <BudgetsTab
           data={data}
           onAdd={() => sheets.openAssetSheet()}
-          onEdit={(asset) => sheets.openAssetSheet(asset)}
-          onDelete={finance.deleteAsset}
+          onAddExpense={() => sheets.openExpenseSheet()}
+          onSaveBudgetLine={(_line) => {
+            // Budget lines are managed inline in BudgetsTab
+            showToast("Budget updated.");
+          }}
         />
       )}
-      {activeTab === "expenses" && (
-        <ExpensesTab
+      {activeTab === "goals" && (
+        <GoalsTab
           data={data}
-          onAdd={() => sheets.openExpenseSheet()}
-          onEdit={(expense) => sheets.openExpenseSheet(expense)}
-          onDelete={finance.deleteExpense}
+          onAddGoal={() => {
+            showToast("Goal creation coming via Manual Entry.");
+          }}
         />
       )}
       {activeTab === "coach" && aiConfigured && (

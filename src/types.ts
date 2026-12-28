@@ -72,11 +72,33 @@ export interface PdfExtract {
   transactions: ExtractedTransaction[];
 }
 
+export type BudgetCategory = "income" | "fixed-spend" | "variable-spend" | "savings-debt";
+
+export interface BudgetLine {
+  id: string;
+  category: BudgetCategory;
+  item: string;
+  budgeted: number; // user's planned amount for the month
+  notes?: string;
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  targetAmount: number;
+  savedSoFar: number;
+  targetDate: string; // YYYY-MM
+  category: string;
+  priority: "high" | "medium" | "low";
+}
+
 export interface FinancialData {
   assets: Asset[];
   expenses: Expense[];
   networthHistory: MonthlyNetworth[];
   extracts: PdfExtract[];
+  goals: Goal[];
+  budgetLines: BudgetLine[];
   orKey: string | null;
   profile?: Profile;
   orModel: string | null; // OpenRouter model selection (e.g., "openrouter/free", "openai/gpt-4o")
