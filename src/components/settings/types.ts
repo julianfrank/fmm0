@@ -10,15 +10,11 @@ export interface SettingsTabProps {
   data: FinancialData;
   orKey: string | null;
   orModel: string | null;
-  nvidiaKey?: string | null;
-  nvidiaModel?: string | null;
-  primaryProvider?: "openrouter" | "nvidia" | null;
+  primaryProvider?: "openrouter" | "browser-ai" | null;
   onRename: (name: string) => void;
   onSetOrKey: (key: string | null) => void;
   onSetOrModel: (model: string | null) => void;
-  onSetNvidiaKey: (key: string | null) => void;
-  onSetNvidiaModel: (model: string | null) => void;
-  onSetPrimaryProvider: (provider: "openrouter" | "nvidia" | null) => void;
+  onSetPrimaryProvider: (provider: "openrouter" | "browser-ai" | null) => void;
   onChangePassword: (oldPw: string, newPw: string) => Promise<void>;
   onLock: () => void;
   onEraseAll: () => void;

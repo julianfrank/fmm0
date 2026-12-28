@@ -18,8 +18,6 @@ export function emptyFinancialData(): FinancialData {
     orKey: null,
     profile: { name: "" },
     orModel: null,
-    nvidiaKey: null,
-    nvidiaModel: null,
     primaryProvider: null,
   };
 }
@@ -37,8 +35,6 @@ export function normalizeData(d: Partial<FinancialData> | null | undefined): Fin
     orKey: d.orKey ?? null,
     profile: d.profile ?? { name: "" },
     orModel: d.orModel ?? null,
-    nvidiaKey: d.nvidiaKey ?? null,
-    nvidiaModel: d.nvidiaModel ?? null,
     primaryProvider: d.primaryProvider ?? null,
   };
 }

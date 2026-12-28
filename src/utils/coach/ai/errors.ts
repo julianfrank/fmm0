@@ -1,6 +1,6 @@
 /** Turn any SDK/HTTP failure into one stable, pattern-matchable message:
  * "AI request failed (401): …", "AI request timed out: …",
- * "Could not reach OpenRouter: …". Settings' key test and the PDF import
+ * "Could not reach OpenRouter: …", "Chrome AI unavailable: …". Settings' key test and the PDF import
  * pipeline both key off these shapes. */
 export function describeAIError(err: unknown): string {
   const anyErr = err as { statusCode?: unknown; body?: unknown; name?: unknown } | null;
@@ -23,7 +23,13 @@ export function describeAIError(err: unknown): string {
     /abort|timed? ?out/i.test(raw)
   )
     return `AI request timed out: ${raw}`;
-  if (name === "ConnectionError" || /failed to fetch|network|load failed/i.test(raw))
+  if (name === "ConnectionError" || /failed to fetch|network|load failed/i.test(raw)) {
+    // Differentiate provider failures so messages name the right service.
+    const isBrowserAi = /chrome|browser|prompt|google/i.test(raw);
+    if (isBrowserAi) {
+      return `Chrome AI is unavailable: ${raw}`;
+    }
     return `Could not reach OpenRouter: ${raw}`;
+  }
   return `AI request failed: ${raw}`;
 }

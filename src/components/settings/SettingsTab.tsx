@@ -5,7 +5,7 @@ import type { SettingsTabProps } from "./types";
 import { useOpenRouterKey } from "./useOpenRouterKey";
 import { ProfileCard } from "./ProfileCard";
 import { OpenRouterKeyCard } from "./OpenRouterKeyCard";
-import { AIProvidersCard } from "./AiProvidersCard";
+import { BrowserAiCard } from "./BrowserAiCard";
 import { ExportCard } from "./ExportCard";
 import { PasswordCard } from "./PasswordCard";
 import { SessionCard } from "./SessionCard";
@@ -15,18 +15,14 @@ export function SettingsTab({
   data,
   orKey,
   orModel,
-  nvidiaKey,
-  nvidiaModel,
   primaryProvider,
   onRename,
   onSetOrKey,
   onSetOrModel,
+  onSetPrimaryProvider,
   onChangePassword,
   onLock,
   onEraseAll,
-  onSetNvidiaKey,
-  onSetNvidiaModel,
-  onSetPrimaryProvider,
 }: SettingsTabProps) {
   const ai = useOpenRouterKey(orKey, orModel, onSetOrKey, onSetOrModel);
 
@@ -41,18 +37,14 @@ export function SettingsTab({
 
       <ProfileCard profile={profile} onRename={onRename} />
       <OpenRouterKeyCard orKey={orKey} ai={ai} />
-      <AIProvidersCard
+      <BrowserAiCard
         data={data}
-        nvidiaKey={nvidiaKey}
-        nvidiaModel={nvidiaModel}
         primaryProvider={primaryProvider}
-        onSetNvidiaKey={onSetNvidiaKey}
-        onSetNvidiaModel={onSetNvidiaModel}
         onSetPrimaryProvider={onSetPrimaryProvider}
       />
+      <ExportCard data={data} />
       <PasswordCard onChangePassword={onChangePassword} />
       <SessionCard onLock={onLock} onEraseAll={onEraseAll} />
-      <ExportCard data={data} />
     </div>
   );
 }

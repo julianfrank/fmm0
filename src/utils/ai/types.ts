@@ -1,5 +1,5 @@
 /** AI provider identifiers. */
-export type AiProvider = "openrouter" | "nvidia";
+export type AiProvider = "openrouter" | "browser-ai";
 
 /** One resolved provider configuration (key + model). */
 export interface ProviderConfig {
@@ -25,8 +25,7 @@ export interface AiChatResult {
 
 export const PROVIDER_LABELS: Record<AiProvider, string> = {
   openrouter: "OpenRouter",
-  nvidia: "Nvidia.build",
+  "browser-ai": "Chrome AI (Prompt API)",
 };
 
 export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";
-export const DEFAULT_NVIDIA_MODEL = "nvidia/llama-3.1-70b";

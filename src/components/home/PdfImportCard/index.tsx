@@ -110,8 +110,8 @@ export function PdfImportCard({
       <section className="card">
         <h3>Unlock PDF import & Penny</h3>
         <p className="hint">
-          Add an AI key (OpenRouter or Nvidia.build) to import PDF statements and chat with Penny.
-          Your key is stored encrypted on this device.
+          Add an AI key (OpenRouter or Chrome Prompt API) to import PDF statements and chat with
+          Penny. Your key is stored encrypted on this device.
         </p>
         <div className="field">
           <button className="btn btn-primary" onClick={() => onTab("settings")}>

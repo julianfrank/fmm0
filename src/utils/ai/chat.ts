@@ -3,7 +3,7 @@ import type { ChatTurn } from "../coach/types";
 import { PROVIDER_LABELS, type AiChatResult, type AiProvider, type ProviderConfig } from "./types";
 import { resolveProviders } from "./resolve";
 import { askOpenRouter } from "./openrouter";
-import { askNvidia } from "./nvidia";
+import { askBrowserAI, checkBrowserAIAvailability, testBrowserAIConfig } from "./browserai";
 
 export interface ChatWithFallbackOptions {
   history: ChatTurn[];
@@ -12,22 +12,17 @@ export interface ChatWithFallbackOptions {
   onProviderSwitch?: (from: AiProvider, to: AiProvider) => void;
 }
 
-async function askProvider(
+export async function askProvider(
   config: ProviderConfig,
   history: ChatTurn[],
   question: string,
 ): Promise<string> {
-  if (config.provider === "nvidia") {
-    return askNvidia(config, history, question);
+  if (config.provider === "openrouter") {
+    return askOpenRouter(config, history, question);
   }
-  return askOpenRouter(config, history, question);
+  return await askBrowserAI(config, history, question);
 }
 
-/**
- * Run one chat request with automatic failover: try the primary provider,
- * and if it fails for any reason, try the fallback. The promise only
- * rejects when EVERY provider fails.
- */
 export async function chatWithFallback(
   data: FinancialData,
   opts: ChatWithFallbackOptions,
@@ -64,7 +59,18 @@ export async function chatWithFallback(
 
 /** Validate a single provider config with a tiny smoke-test prompt. */
 export async function testProviderConfig(config: ProviderConfig): Promise<void> {
-  if (!config.apiKey.trim()) throw new Error("Enter an API key first.");
-  if (!config.model.trim()) throw new Error("Choose a model first.");
-  await askProvider(config, [], "Reply with the single word: ready");
+  if (config.provider === "openrouter") {
+    if (!config.apiKey.trim()) throw new Error("Enter an API key first.");
+    if (!config.model.trim()) throw new Error("Choose a model first.");
+    await askOpenRouter(config, [], "Reply with the single word: ready");
+    return;
+  }
+  // browser-ai
+  const availability = await checkBrowserAIAvailability();
+  if (availability !== "readily") {
+    throw new Error(
+      `Browser AI model is not ready (status: ${availability}). Download it in Settings first.`,
+    );
+  }
+  await testBrowserAIConfig();
 }

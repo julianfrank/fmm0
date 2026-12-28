@@ -62,16 +62,12 @@ export function TabContent({
         <SettingsTab
           profile={data.profile ?? { name: "" }}
           data={data}
-          nvidiaKey={data.nvidiaKey ?? null}
-          nvidiaModel={data.nvidiaModel ?? null}
           primaryProvider={data.primaryProvider ?? null}
           orKey={data.orKey ?? null}
           orModel={data.orModel ?? null}
           onRename={finance.onRename}
           onSetOrKey={finance.onSetOrKey}
           onSetOrModel={finance.onSetOrModel}
-          onSetNvidiaKey={finance.onSetNvidiaKey}
-          onSetNvidiaModel={finance.onSetNvidiaModel}
           onSetPrimaryProvider={finance.onSetPrimaryProvider}
           onChangePassword={finance.handleChangePassword}
           onLock={session.handleLock}

@@ -79,9 +79,7 @@ export function useFinancialData(
   const onRename = (name: string) => commit((d) => ({ ...d, profile: { name } }));
   const onSetOrKey = (key: string | null) => commit((d) => ({ ...d, orKey: key }));
   const onSetOrModel = (model: string | null) => commit((d) => ({ ...d, orModel: model }));
-  const onSetNvidiaKey = (key: string | null) => commit((d) => ({ ...d, nvidiaKey: key }));
-  const onSetNvidiaModel = (model: string | null) => commit((d) => ({ ...d, nvidiaModel: model }));
-  const onSetPrimaryProvider = (provider: "openrouter" | "nvidia" | null) =>
+  const onSetPrimaryProvider = (provider: "openrouter" | "browser-ai" | null) =>
     commit((d) => ({ ...d, primaryProvider: provider }));
 
   const handleChangePassword = async (oldPw: string, newPw: string) => {
@@ -107,8 +105,6 @@ export function useFinancialData(
     onRename,
     onSetOrKey,
     onSetOrModel,
-    onSetNvidiaKey,
-    onSetNvidiaModel,
     onSetPrimaryProvider,
     handleChangePassword,
   };
