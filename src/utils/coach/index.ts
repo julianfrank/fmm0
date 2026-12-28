@@ -1,4 +1,4 @@
-// src/utils/coach — Penny, the in-app Help Bot:
+// src/utils/coach — Coach Kanaku, the in-app Help Bot:
 // offline knowledge base + optional OpenRouter answers.
 
 export type { CoachGroup, CoachEntry, ChatTurn } from "./types";

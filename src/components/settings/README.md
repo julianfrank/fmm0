@@ -8,7 +8,7 @@
 | `ProfileCard.tsx`       | Display name input and save validation                         |
 | `useOpenRouterKey.ts`   | Key/model state, test, model loading, save/clear async flows   |
 | `keyTestError.ts`       | Pure translation of OpenRouter failures into friendly messages |
-| `OpenRouterKeyCard.tsx` | Penny AI key/model UI, renders controller state                |
+| `OpenRouterKeyCard.tsx` | Coach Kanaku key/model UI, renders controller state            |
 | `PasswordCard.tsx`      | Change-password form and re-encryption feedback                |
 | `SessionCard.tsx`       | Lock button and two-step erase confirmation                    |
 | `SettingsTab.tsx`       | Composes the four cards                                        |

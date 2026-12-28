@@ -91,7 +91,7 @@ export function SetupScreen({ onDone }: { onDone: (data: FinancialData) => void 
               autoComplete="given-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="What should Penny call you?"
+              placeholder="What should Coach Kanaku call you?"
             />
           </div>
           <div className="field">

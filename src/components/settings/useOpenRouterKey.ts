@@ -3,7 +3,7 @@ import { askAI, DEFAULT_AI_MODEL, fetchAIModels } from "../../utils/coach";
 import { keyTestError } from "./keyTestError";
 import type { StatusMessage } from "./types";
 
-/** All state and async flows for the Penny AI / OpenRouter key card. */
+/** All state and async flows for the Coach Kanaku OpenRouter key card. */
 export function useOpenRouterKey(
   orKey: string | null,
   orModel: string | null,

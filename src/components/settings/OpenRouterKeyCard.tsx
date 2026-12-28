@@ -11,10 +11,10 @@ export function OpenRouterKeyCard({
 }) {
   return (
     <section className="card">
-      <h3>Penny AI</h3>
+      <h3>Coach Kanaku</h3>
       <p className="hint">
-        Add an OpenRouter key to let Penny answer any question with AI. The key is encrypted with
-        your password and never leaves your browser.
+        Add an OpenRouter key to let Coach Kanaku answer any question with AI. The key is encrypted
+        with your password and never leaves your browser.
       </p>
       {orKey && (
         <p className="form-msg ok">

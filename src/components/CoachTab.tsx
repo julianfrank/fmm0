@@ -35,7 +35,7 @@ export function CoachTab({
         history: messagesCopy,
         question,
         onProviderSwitch: (from, to) =>
-          _notify(`Penny switched from ${from} to ${to} for this request.`),
+          _notify(`Coach Kanaku switched from ${from} to ${to} for this request.`),
       });
       setMessages((m) => [...m, { role: "assistant", content: result.text }]);
     } catch {
@@ -58,7 +58,7 @@ export function CoachTab({
     <div className="page">
       <div className="section-head">
         <h2>Coach</h2>
-        <p>Penny is your money coach. Ask me anything about the app or a money word.</p>
+        <p>Coach Kanaku is your money coach. Ask me anything about the app or a money word.</p>
       </div>
 
       <div className="suggestion-chips">
@@ -72,8 +72,8 @@ export function CoachTab({
       <div className="chat-log" ref={messagesEndRef}>
         {messages.length === 0 && (
           <div className="bubble assistant">
-            I'm Penny, your money coach inside this app. Ask me how the app works or what any money
-            word means — like net worth, budget or compound interest.
+            I'm Coach Kanaku, your money coach inside this app. Ask me how the app works or what any
+            money word means — like net worth, budget or compound interest.
           </div>
         )}
 
@@ -99,9 +99,9 @@ export function CoachTab({
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask Penny…"
-            aria-label="Ask Penny a question"
-            disabled={thinking || !input.trim()}
+            placeholder="Ask Coach Kanaku…"
+            aria-label="Ask Coach Kanaku a question"
+            disabled={thinking}
           />
           <button
             className="btn btn-primary"

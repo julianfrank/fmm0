@@ -13741,7 +13741,7 @@ Error generating stack: ` +
                         autoComplete: `given-name`,
                         value: t,
                         onChange: (e) => n(e.target.value),
-                        placeholder: `What should Penny call you?`,
+                        placeholder: `What should Coach Kanaku call you?`,
                       }),
                     ],
                   }),
@@ -65617,7 +65617,7 @@ ${Jl(this.cause)}`
               : `AI request failed: ${i}`
           : `AI request failed (${n}): ${i}`;
       }
-      var oL = `You are Penny, the friendly money coach inside "Family Money Manager" — a private finance app for teenagers.
+      var oL = `You are Coach Kanaku, the friendly money coach inside "Family Money Manager" — a private finance app for teenagers.
 App facts you can explain (tabs: Home, Assets, Expenses, Coach, Settings):
 - Home shows the Monthly Net Worth Statement: net worth = total assets minus total expenses logged this month, plus a month-by-month history.
 - Assets tab: add, edit, delete things you own (name, type, value, note).
@@ -143616,10 +143616,10 @@ ${t}
           : S.jsxs(`section`, {
               className: `card`,
               children: [
-                S.jsx(`h3`, { children: `Unlock PDF import & Penny` }),
+                S.jsx(`h3`, { children: `Unlock PDF import & Coach Kanaku` }),
                 S.jsx(`p`, {
                   className: `hint`,
-                  children: `Add an AI key (OpenRouter or Chrome Prompt API) to import PDF statements and chat with Penny. Your key is stored encrypted on this device.`,
+                  children: `Add an AI key (OpenRouter or Chrome Prompt API) to import PDF statements and chat with Coach Kanaku. Your key is stored encrypted on this device.`,
                 }),
                 S.jsx(`div`, {
                   className: `field`,
@@ -144156,20 +144156,20 @@ This cannot be undone, so use it only if you really want a clean slate.`,
             title: `Connect an AI key (OpenRouter)`,
             keywords: [`openrouter`, `api key`, `ai coach`, `connect ai`, `ai key`, `enable ai`],
             group: `app`,
-            answer: `Penny works offline with built-in notes. To let her answer wider questions with AI:
+            answer: `Coach Kanaku works offline with built-in notes. To let her answer wider questions with AI:
 
 1. Get a key at openrouter.ai.
-2. Open Settings → Penny AI.
+2. Open Settings → Coach Kanaku.
 3. Paste the key and save.
 
 The key is encrypted with your password and never leaves your browser except to call OpenRouter when you ask a question. Remove it in the same place anytime.`,
           },
           {
-            id: `app-penny`,
-            title: `Who is Penny?`,
-            keywords: [`who are you`, `what are you`, `penny`, `help bot`, `who is this`],
+            id: `app-coach-kanaka`,
+            title: `Who is Coach Kanaku?`,
+            keywords: [`who are you`, `what are you`, `coach kanaku`, `help bot`, `who is this`],
             group: `app`,
-            answer: `I'm Penny, your money coach inside this app. I explain how Family Money Manager works and what money words mean — like net worth, budget or compound interest.
+            answer: `I'm Coach Kanaku, your money coach inside this app. I explain how Family Money Manager works and what money words mean — like net worth, budget or compound interest.
 
 I'm not a financial adviser, so for big decisions also talk to a grown-up you trust.`,
           },
@@ -144527,7 +144527,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let n = e.trim();
         if (!n) return `Ask me anything about the app or a money word — I am listening!`;
         if (bWe.test(n))
-          return `Hey! I'm Penny, your money coach. Ask me how the app works or what any money word means — like net worth, budget or compound interest.`;
+          return `Hey! I'm Coach Kanaku, your money coach. Ask me how the app works or what any money word means — like net worth, budget or compound interest.`;
         if (xWe.test(n))
           return `Anytime! Come back whenever a money word shows up that you want decoded.`;
         let r = yWe(n, t);
@@ -144587,7 +144587,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                     history: [...n],
                     question: i,
                     onProviderSwitch: (e, n) =>
-                      t(`Penny switched from ${e} to ${n} for this request.`),
+                      t(`Coach Kanaku switched from ${e} to ${n} for this request.`),
                   });
                   r((e) => [...e, { role: `assistant`, content: a.text }]);
                 } catch {
@@ -144607,7 +144607,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               children: [
                 S.jsx(`h2`, { children: `Coach` }),
                 S.jsx(`p`, {
-                  children: `Penny is your money coach. Ask me anything about the app or a money word.`,
+                  children: `Coach Kanaku is your money coach. Ask me anything about the app or a money word.`,
                 }),
               ],
             }),
@@ -144624,7 +144624,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 n.length === 0 &&
                   S.jsx(`div`, {
                     className: `bubble assistant`,
-                    children: `I'm Penny, your money coach inside this app. Ask me how the app works or what any money word means — like net worth, budget or compound interest.`,
+                    children: `I'm Coach Kanaku, your money coach inside this app. Ask me how the app works or what any money word means — like net worth, budget or compound interest.`,
                   }),
                 n.map((e, t) =>
                   S.jsx(`div`, { className: `bubble ${e.role}`, children: e.content }, t),
@@ -144651,9 +144651,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                       onKeyDown: (e) => {
                         e.key === `Enter` && !e.shiftKey && (e.preventDefault(), f(i));
                       },
-                      placeholder: `Ask Penny…`,
-                      "aria-label": `Ask Penny a question`,
-                      disabled: o || !i.trim(),
+                      placeholder: `Ask Coach Kanaku…`,
+                      "aria-label": `Ask Coach Kanaku a question`,
+                      disabled: o,
                     }),
                     S.jsxs(`button`, {
                       className: `btn btn-primary`,
@@ -144794,10 +144794,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         return S.jsxs(`section`, {
           className: `card`,
           children: [
-            S.jsx(`h3`, { children: `Penny AI` }),
+            S.jsx(`h3`, { children: `Coach Kanaku` }),
             S.jsx(`p`, {
               className: `hint`,
-              children: `Add an OpenRouter key to let Penny answer any question with AI. The key is encrypted with your password and never leaves your browser.`,
+              children: `Add an OpenRouter key to let Coach Kanaku answer any question with AI. The key is encrypted with your password and never leaves your browser.`,
             }),
             e &&
               S.jsxs(`p`, {

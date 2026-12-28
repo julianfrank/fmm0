@@ -135,14 +135,14 @@ export const APP_HELP_ENTRIES: CoachEntry[] = [
     keywords: ["openrouter", "api key", "ai coach", "connect ai", "ai key", "enable ai"],
     group: "app",
     answer:
-      "Penny works offline with built-in notes. To let her answer wider questions with AI:\n\n1. Get a key at openrouter.ai.\n2. Open Settings → Penny AI.\n3. Paste the key and save.\n\nThe key is encrypted with your password and never leaves your browser except to call OpenRouter when you ask a question. Remove it in the same place anytime.",
+      "Coach Kanaku works offline with built-in notes. To let her answer wider questions with AI:\n\n1. Get a key at openrouter.ai.\n2. Open Settings → Coach Kanaku.\n3. Paste the key and save.\n\nThe key is encrypted with your password and never leaves your browser except to call OpenRouter when you ask a question. Remove it in the same place anytime.",
   },
   {
-    id: "app-penny",
-    title: "Who is Penny?",
-    keywords: ["who are you", "what are you", "penny", "help bot", "who is this"],
+    id: "app-coach-kanaka",
+    title: "Who is Coach Kanaku?",
+    keywords: ["who are you", "what are you", "coach kanaku", "help bot", "who is this"],
     group: "app",
     answer:
-      "I'm Penny, your money coach inside this app. I explain how Family Money Manager works and what money words mean — like net worth, budget or compound interest.\n\nI'm not a financial adviser, so for big decisions also talk to a grown-up you trust.",
+      "I'm Coach Kanaku, your money coach inside this app. I explain how Family Money Manager works and what money words mean — like net worth, budget or compound interest.\n\nI'm not a financial adviser, so for big decisions also talk to a grown-up you trust.",
   },
 ];

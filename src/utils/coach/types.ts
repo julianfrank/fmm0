@@ -1,4 +1,4 @@
-// Shared types for the Penny coach package.
+// Shared types for the Coach Kanaku package.
 
 export type CoachGroup = "app" | "money" | "habit";
 

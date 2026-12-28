@@ -17,7 +17,7 @@ export function localAnswer(question: string, entries?: readonly CoachEntry[]): 
   const t = question.trim();
   if (!t) return "Ask me anything about the app or a money word — I am listening!";
   if (GREETING_RE.test(t)) {
-    return "Hey! I'm Penny, your money coach. Ask me how the app works or what any money word means — like net worth, budget or compound interest.";
+    return "Hey! I'm Coach Kanaku, your money coach. Ask me how the app works or what any money word means — like net worth, budget or compound interest.";
   }
   if (THANKS_RE.test(t)) {
     return "Anytime! Come back whenever a money word shows up that you want decoded.";

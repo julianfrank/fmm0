@@ -108,10 +108,10 @@ export function PdfImportCard({
   if (!aiConfigured) {
     return (
       <section className="card">
-        <h3>Unlock PDF import & Penny</h3>
+        <h3>Unlock PDF import & Coach Kanaku</h3>
         <p className="hint">
           Add an AI key (OpenRouter or Chrome Prompt API) to import PDF statements and chat with
-          Penny. Your key is stored encrypted on this device.
+          Coach Kanaku. Your key is stored encrypted on this device.
         </p>
         <div className="field">
           <button className="btn btn-primary" onClick={() => onTab("settings")}>

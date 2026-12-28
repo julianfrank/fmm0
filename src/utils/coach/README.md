@@ -1,6 +1,6 @@
-# Penny coach (`src/utils/coach/`)
+# Coach Kanaku coach (`src/utils/coach/`)
 
-Penny is the in-app Help Bot: an offline knowledge base plus optional OpenRouter answers. `index.ts` is the public barrel — callers import from `../utils/coach` (or `../coach` inside `utils/`), never from internal files.
+Coach Kanaku is the in-app Help Bot: an offline knowledge base plus optional OpenRouter answers. `index.ts` is the public barrel — callers import from `../utils/coach` (or `../coach` inside `utils/`), never from internal files.
 
 ## Layout
 
@@ -20,7 +20,7 @@ Penny is the in-app Help Bot: an offline knowledge base plus optional OpenRouter
 | `ai/ask.ts`           | `askAI` chat completion                                                                         |
 | `ai/models.ts`        | `fetchAIModels` for the Settings model picker                                                   |
 
-## Extending Penny
+## Extending Coach Kanaku
 
 - **Add a knowledge answer:** append a `CoachEntry` to the relevant `knowledge/<group>.ts` file. Add keywords (whole words score 3, phrases 6, title tokens 1; `MIN_MATCH_SCORE` is 3).
 - **Add a new group:** create `knowledge/<group>.ts` and spread its array into `COACH_ENTRIES` in `knowledge/index.ts`.
