@@ -26,7 +26,7 @@ export function AppShell({
   const active = activeTab === "coach" && !aiConfigured ? "home" : activeTab;
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${active === "coach" ? " shell--coach" : ""}`}>
       <Sidebar visibleTabs={visibleTabs} activeTab={active} onTab={onTab} />
       <div className="app-main">
         <TopNav visibleTabs={visibleTabs} activeTab={active} onTab={onTab} />

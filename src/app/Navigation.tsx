@@ -12,7 +12,7 @@ export function Sidebar({ visibleTabs, activeTab, onTab }: NavProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <span className="brand-mark">$$</span>
+        <span className="brand-mark">₹</span>
         <div>
           <h1 className="brand-name">Family Money Manager</h1>
           <p className="brand-sub">Monthly net worth statement</p>
@@ -39,7 +39,7 @@ export function TopNav({ visibleTabs, activeTab, onTab }: NavProps) {
   return (
     <nav className="top-nav" aria-label="Main">
       <div className="top-nav-brand">
-        <span className="brand-mark">$$</span>
+        <span className="brand-mark">₹</span>
         <span className="top-nav-title">Family Money Manager</span>
       </div>
       <div className="top-nav-tabs">

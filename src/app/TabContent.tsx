@@ -57,7 +57,9 @@ export function TabContent({
           onDelete={finance.deleteExpense}
         />
       )}
-      {activeTab === "coach" && aiConfigured && <CoachTab data={data} notify={showToast} />}
+      {activeTab === "coach" && aiConfigured && (
+        <CoachTab data={data} notify={showToast} className="page-coach" />
+      )}
       {activeTab === "settings" && (
         <SettingsTab
           profile={data.profile ?? { name: "" }}

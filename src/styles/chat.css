@@ -1,56 +1,171 @@
 /* ============ Chat (Coach) ============ */
 
+/* When the Coach tab is active the shell is locked to the viewport height so
+   the composer can pin to the bottom of the screen while the message list
+   scrolls on its own (chat.css loads after shell.css, so these override .page). */
+.shell--coach {
+  height: 100dvh;
+}
+.shell--coach .app-main {
+  height: 100%;
+  min-height: 0;
+}
+.shell--coach .app-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.page-coach {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+.page-coach .chat-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .chat-log {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  min-height: 200px;
-  max-height: 400px;
-  overflow-y: auto;
-  padding: 0.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
 }
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.5rem;
+  gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
 .bubble {
   max-width: 80%;
   padding: 0.75rem;
   border-radius: var(--radius);
   font-size: 0.875rem;
 }
+
 .bubble.user {
   align-self: flex-end;
   background: var(--accent);
-  color: var(--on-accent);
+  color: #fff;
   border: 1px solid var(--accent);
 }
+
 .bubble.assistant {
   align-self: flex-start;
   background: var(--paper);
   border: 1px solid var(--border);
   color: var(--ink);
 }
-.bubble.typing-indicator {
-  display: flex;
-}
+
 .typing-dots {
   display: flex;
   gap: 0.25rem;
+  padding: 0.5rem 0;
 }
+
+.typing-line {
+  margin: 0 0 0.25rem 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-style: italic;
+  text-align: center;
+  animation: typing-fade 1.5s infinite ease-in-out;
+}
+
+@keyframes typing-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 8px;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
 .typing-dots .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: var(--muted);
+  animation: typing-bounce 1.4s infinite ease-in-out both;
 }
+
+.typing-dots .dot:nth-child(1) {
+  animation-delay: -0.32s;
+}
+.typing-dots .dot:nth-child(2) {
+  animation-delay: -0.16s;
+}
+.typing-dots .dot:nth-child(3) {
+  animation-delay: 0s;
+}
+
+@keyframes typing-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing-dots .dot {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
 .composer {
   display: flex;
   gap: 0.5rem;
   align-items: center;
+  flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  padding: 0.5rem;
+  background: var(--card);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
+
 .composer input {
   flex: 1;
+  min-width: 0;
 }
-.typing-indicator .typing-dots {
-  padding: 0.5rem 0;
+
+@media (max-width: 900px) {
+  /* Keep the composer above the fixed bottom-nav on mobile. */
+  .page-coach {
+    padding-bottom: 72px;
+  }
 }
