@@ -4,6 +4,8 @@ import { COACH_SUGGESTIONS, localAnswer } from "../utils/coach";
 import { Icon } from "./Icon";
 import { useRef, useState } from "react";
 import { chatWithFallback, isAnyProviderConfigured } from "../utils/ai";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 export function CoachTab({
   data,
@@ -78,8 +80,23 @@ export function CoachTab({
         )}
 
         {messages.map((msg, i) => (
-          <div key={i} className={`bubble ${msg.role}`}>
-            {msg.content}
+          <div
+            key={i}
+            className={`bubble ${msg.role}`}
+            style={{ maxWidth: "80%", margin: "0.5rem auto" }}
+          >
+            {msg.role === "assistant" ? (
+              <div className="message-bubble">
+                <ReactMarkdown
+                  components={{ code: (props) => <code {...props} className="code-block" /> }}
+                  remarkPlugins={[remarkGfm]}
+                >
+                  {msg.content}
+                </ReactMarkdown>
+              </div>
+            ) : (
+              <span>{msg.content}</span>
+            )}
           </div>
         ))}
 
