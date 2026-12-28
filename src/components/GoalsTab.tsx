@@ -116,21 +116,6 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
     }
   };
 
-  const milestoneColor = (m: GoalProgress["milestone"]): string => {
-    switch (m) {
-      case "done":
-        return "#15803d";
-      case "three-quarter":
-        return "#d97706";
-      case "half":
-        return "#d97706";
-      case "quarter":
-        return "#a3e467";
-      default:
-        return "var(--muted)";
-    }
-  };
-
   const progressBarColor = (p: GoalProgress): string => {
     if (p.reached) return "#15803d";
     if (p.progress >= 0.75) return "#a3e467";
@@ -142,64 +127,67 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
       <div className="section-head">
         <div>
           <h2>Goals</h2>
-          <p>
-            Set savings goals and watch your progress. Month reached is projected from your current
-            saving rate.
-          </p>
+          <p>Set a target, save a little each month, and watch the finish line get closer.</p>
         </div>
         <button className="btn btn-primary btn-block" onClick={handleAddGoal}>
           <Icon name="plus" size={16} /> Add goal
         </button>
       </div>
 
-      {/* Month selector (time travel) */}
-      <div className="field" style={{ marginBottom: "1rem" }}>
-        <label>Month</label>
-        <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} required />
+      <div className="budget-controls card">
+        <label className="budget-month-label" htmlFor="goals-month">
+          Month
+          <input
+            id="goals-month"
+            className="budget-month-input"
+            type="month"
+            value={month}
+            onChange={(e) => setMonth(e.target.value)}
+            required
+          />
+        </label>
         <p className="time-travel-cue">
-          Travel to any month. Past months show actuals; future months show projections based on
-          your current saving rate.
+          Travel to any month. Future months project when you’ll reach each goal at your current
+          pace.
         </p>
       </div>
 
-      {/* Overall progress */}
-      <section className="card" style={{ marginBottom: "1rem" }}>
-        <h3 className="goal-overall-heading">Overall progress</h3>
+      <section className="card goal-overall-card">
+        <div className="goal-overall-top">
+          <h3 className="goal-overall-heading">Overall progress</h3>
+          <span className="goal-overall-pct">{(overallProgress * 100).toFixed(0)}%</span>
+        </div>
         <div className="goal-progress-track">
           <div
-            className="goal-progress-bar"
-            style={{
-              background: "var(--accent)",
-              width: `${Math.min(overallProgress * 100, 100)}%`,
-            }}
+            className="goal-progress-bar goal-progress-bar--accent"
+            style={{ width: `${Math.min(overallProgress * 100, 100)}%` }}
           />
         </div>
         <div className="goal-overall-amounts">
-          <span>
-            {fmtMoney(totalSaved)} saved of {fmtMoney(totalTarget)} target
-          </span>
-          <span>{(overallProgress * 100).toFixed(0)}% to goal</span>
+          <span>{fmtMoney(totalSaved)} saved</span>
+          <span>{fmtMoney(totalTarget)} target</span>
         </div>
       </section>
 
-      {/* Goals list */}
-      <section className="card">
+      <section className="goals-list">
         {goals.length === 0 ? (
-          <div className="empty">
-            No goals yet. Tap “Add goal” to start saving for something you want.
+          <div className="card">
+            <div className="empty">
+              No goals yet. Tap “Add goal” to start saving for something you want.
+            </div>
           </div>
         ) : (
-          <>
-            {progressList.map((p) => {
-              const g = p.goal;
-              const pct = Math.round(p.progress * 100);
-              const isOnTrack =
-                p.monthlySavingNeeded > 0 &&
-                p.monthsRemaining > 0 &&
-                g.savedSoFar + p.monthlySavingNeeded * p.monthsRemaining >= g.targetAmount;
+          progressList.map((p) => {
+            const g = p.goal;
+            const pct = Math.round(p.progress * 100);
+            const isOnTrack =
+              p.monthlySavingNeeded > 0 &&
+              p.monthsRemaining > 0 &&
+              g.savedSoFar + p.monthlySavingNeeded * p.monthsRemaining >= g.targetAmount;
 
-              return (
-                <div key={g.id} className="goal-card">
+            return (
+              <article key={g.id} className="card goal-card">
+                <div className="goal-card-top">
                   <div className="goal-info">
                     <div className="goal-header">
                       <span
@@ -216,65 +204,65 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
                       <span>{p.reached ? "Reached!" : `${p.monthsRemaining} months left`}</span>
                     </div>
                   </div>
+                  <button
+                    className="icon-btn goal-delete-btn"
+                    onClick={() => handleDeleteGoal(g.id)}
+                    aria-label={`Delete ${g.name}`}
+                    type="button"
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                </div>
 
-                  <div className="goal-progress-wrapper">
-                    <div className="goal-progress-track">
-                      <div
-                        className="goal-progress-bar"
-                        style={{
-                          background: progressBarColor(p),
-                          width: `${Math.min(pct, 100)}%`,
-                        }}
-                      />
-                    </div>
-                    <div className="goal-amounts">
-                      <span>
-                        {fmtMoney(g.savedSoFar)} / {fmtMoney(g.targetAmount)}
-                      </span>
-                      <span
-                        className={p.reached ? "goal-meta-value" : "goal-meta-value"}
-                        style={{
-                          fontWeight: 600,
-                          color: p.reached ? "#15803d" : "var(--ink)",
-                        }}
-                      >
-                        {pct}%
-                      </span>
-                    </div>
+                <div className="goal-progress-wrapper">
+                  <div className="goal-progress-track">
+                    <div
+                      className="goal-progress-bar"
+                      style={{
+                        background: progressBarColor(p),
+                        width: `${Math.min(pct, 100)}%`,
+                      }}
+                    />
                   </div>
+                  <div className="goal-amounts">
+                    <span>
+                      {fmtMoney(g.savedSoFar)} / {fmtMoney(g.targetAmount)}
+                    </span>
+                    <span className={`goal-pct ${p.reached ? "goal-pct--reached" : ""}`}>
+                      {pct}%
+                    </span>
+                  </div>
+                </div>
 
-                  <div className="goal-meta-col">
+                <div className="goal-stats">
+                  <div className="goal-stat">
                     <div className="goal-meta-label">Save / month</div>
                     <div className="goal-meta-value">{fmtMoney(p.monthlySavingNeeded)}</div>
                     <div
-                      className={`goal-meta-note ${
-                        isOnTrack ? "goal-meta-note--on-track" : "goal-meta-note--off-track"
-                      }`}
+                      className={`goal-meta-note ${isOnTrack || p.reached ? "goal-meta-note--on-track" : "goal-meta-note--off-track"}`}
                     >
-                      {isOnTrack ? "On track" : "Needs more"}
+                      {p.reached ? "Done" : isOnTrack ? "On track" : "Needs more"}
                     </div>
                   </div>
 
-                  <div className="goal-meta-col">
+                  <div className="goal-stat">
                     <div className="goal-meta-label">Month reached</div>
                     <div
                       className={`goal-month-value ${p.reached ? "goal-month-value--reached" : ""}`}
                     >
                       {monthLabel(p.monthReached)}
                     </div>
-                    <div
-                      className="goal-milestone"
-                      style={{
-                        background: "rgba(0,0,0,0.05)",
-                        color: milestoneColor(p.milestone),
-                      }}
-                    >
-                      {milestoneLabel(p.milestone)}
-                    </div>
+                    {p.milestone !== "none" ? (
+                      <div className={`goal-milestone goal-milestone--${p.milestone}`}>
+                        {milestoneLabel(p.milestone)}
+                      </div>
+                    ) : (
+                      <div className="goal-meta-note">Keep going</div>
+                    )}
                   </div>
 
-                  <div className="goal-saved-input-wrapper">
-                    <label className="goal-saved-label">Saved so far</label>
+                  <label className="goal-stat goal-saved-input-wrapper">
+                    <span className="goal-meta-label">Saved so far</span>
                     <input
                       className="goal-saved-input"
                       type="number"
@@ -283,35 +271,13 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
                       value={g.savedSoFar}
                       onChange={(e) => handleSaveChange(g.id, e.target.value)}
                     />
-                  </div>
-
-                  <div className="goal-actions">
-                    <button
-                      className="icon-btn"
-                      onClick={() => handleDeleteGoal(g.id)}
-                      aria-label="Delete goal"
-                      style={{ padding: "0.25rem" }}
-                    >
-                      <Icon name="trash" size={16} />
-                    </button>
-                  </div>
+                  </label>
                 </div>
-              );
-            })}
-          </>
+              </article>
+            );
+          })
         )}
       </section>
-
-      <div className="btn-row" style={{ marginTop: "0.75rem" }}>
-        <button
-          className="btn btn-secondary"
-          onClick={() => {
-            setGoals(defaultGoals());
-          }}
-        >
-          Reset to examples
-        </button>
-      </div>
     </div>
   );
 }

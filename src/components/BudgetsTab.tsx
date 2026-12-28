@@ -126,12 +126,10 @@ export function BudgetsTab({
 
   const surplusVerdict =
     surplus > 0
-      ? `You're ${fmtMoney(surplus)} under budget this month — great job!`
+      ? `You're ${fmtMoney(surplus)} under budget this month — nice work.`
       : surplus < 0
         ? `You're ${fmtMoney(Math.abs(surplus))} over budget this month.`
         : "You're exactly on budget this month.";
-
-  const surplusClass = surplus > 0 ? "surplus-positive" : surplus < 0 ? "surplus-negative" : "";
 
   return (
     <div className="page">
@@ -139,149 +137,147 @@ export function BudgetsTab({
         <div>
           <h2>Budgets</h2>
           <p>
-            Plan your month across four categories. Budgeted is what you plan; Actual is what
-            happened. Variance = Budgeted − Actual.
+            Plan your month. <strong>Budgeted</strong> is your plan, <strong>Actual</strong> is what
+            happened. Variance shows what’s left.
           </p>
         </div>
-        <div className="btn-row" style={{ margin: 0 }}>
+      </div>
+
+      <div className="budget-controls card">
+        <label className="budget-month-label" htmlFor="budget-month">
+          Month
+          <input
+            id="budget-month"
+            className="budget-month-input"
+            type="month"
+            value={month}
+            onChange={(_e) => setMonth((_e.target as HTMLInputElement).value)}
+            required
+          />
+        </label>
+        <p className="time-travel-cue">
+          Pick any month to compare your plan vs actuals. Future months use your current run-rate.
+        </p>
+      </div>
+
+      <section className="card budget-card">
+        <div className="budget-summary">
+          <div className="budget-summary-item">
+            <span className="budget-summary-label">Budgeted</span>
+            <span className="budget-summary-value">{fmtMoney(totalBudgeted)}</span>
+          </div>
+          <div className="budget-summary-item">
+            <span className="budget-summary-label">Actual</span>
+            <span className="budget-summary-value">{fmtMoney(totalActual)}</span>
+          </div>
+          <div className="budget-summary-item">
+            <span className="budget-summary-label">Surplus</span>
+            <span
+              className={`budget-summary-value ${surplus >= 0 ? "variance-positive" : "variance-negative"}`}
+            >
+              {fmtSigned(surplus)}
+            </span>
+          </div>
+        </div>
+
+        <div className="budget-table-wrap">
+          <table className="budget-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th className="num">Budgeted</th>
+                <th className="num">Actual</th>
+                <th className="num">Variance</th>
+              </tr>
+            </thead>
+            {Object.keys(CATEGORY_ORDER).map((catKey) => {
+              const cat = catKey as BudgetCategory;
+              const catRows = rows.filter((r) => r.category === cat);
+              if (catRows.length === 0) return null;
+              const catVariance = catMap[cat].budgeted - catMap[cat].actual;
+              return (
+                <tbody key={`cat-${cat}`}>
+                  <tr className="category-row">
+                    <td colSpan={4}>
+                      <span className="category-icon">
+                        <Icon name={CATEGORY_ICONS[cat]} size={14} />
+                      </span>
+                      {CATEGORY_LABELS[cat]}
+                    </td>
+                  </tr>
+                  {catRows.map((r) => (
+                    <tr key={r.id}>
+                      <td className="budget-item-cell">
+                        <input
+                          className="budget-item-input"
+                          type="text"
+                          value={r.item}
+                          onChange={(_e) =>
+                            handleItemChange(r.id, (_e.target as HTMLInputElement).value)
+                          }
+                          placeholder="Item name"
+                          aria-label={`${CATEGORY_LABELS[r.category]} item name`}
+                        />
+                        {r.notes ? <span className="budget-note">{r.notes}</span> : null}
+                      </td>
+                      <td className="num">
+                        <input
+                          className="budget-input"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={r.budgeted}
+                          onChange={(_e) =>
+                            handleBudgetedChange(r.id, (_e.target as HTMLInputElement).value)
+                          }
+                          aria-label={`${r.item || CATEGORY_LABELS[r.category]} budgeted amount`}
+                        />
+                      </td>
+                      <td className="num budget-actual-cell budget-actual-cell--muted">—</td>
+                      <td className="num budget-actual-cell--muted">—</td>
+                    </tr>
+                  ))}
+                  <tr className="total-row">
+                    <td>{CATEGORY_LABELS[cat]} total</td>
+                    <td className="num">{fmtMoney(catMap[cat].budgeted)}</td>
+                    <td className="num">{fmtMoney(catMap[cat].actual)}</td>
+                    <td
+                      className={`num ${catVariance >= 0 ? "variance-positive" : "variance-negative"}`}
+                    >
+                      {fmtSigned(catVariance)}
+                    </td>
+                  </tr>
+                </tbody>
+              );
+            })}
+            <tfoot>
+              <tr className="total-row budget-grand-total">
+                <td>Total</td>
+                <td className="num">{fmtMoney(totalBudgeted)}</td>
+                <td className="num">{fmtMoney(totalActual)}</td>
+                <td className={`num ${surplus >= 0 ? "variance-positive" : "variance-negative"}`}>
+                  {fmtSigned(surplus)}
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <p
+          className={`budget-verdict ${surplus >= 0 ? "budget-verdict--ok" : "budget-verdict--warn"}`}
+        >
+          {surplusVerdict}
+        </p>
+
+        <div className="btn-row budget-actions">
           <button className="btn btn-primary btn-expand" onClick={onAdd}>
             <Icon name="wallet" size={16} /> Add income/asset
           </button>
           <button className="btn btn-primary btn-expand" onClick={onAddExpense}>
             <Icon name="receipt" size={16} /> Log expense
           </button>
-        </div>
-      </div>
-
-      {/* Month selector (time travel) */}
-      <div className="field" style={{ marginBottom: "1rem" }}>
-        <label>Month</label>
-        <input
-          type="month"
-          value={month}
-          onChange={(_e) => setMonth((_e.target as HTMLInputElement).value)}
-          required
-        />
-        <p className="time-travel-cue">
-          Pick any month to see its budget vs actuals. Future months show projections based on your
-          current run-rate.
-        </p>
-      </div>
-
-      {/* Budget table */}
-      <section className="card">
-        <table className="budget-table">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Item</th>
-              <th>Budgeted</th>
-              <th>Actual</th>
-              <th>Variance</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          {Object.keys(CATEGORY_ORDER).map((catKey) => {
-            const cat = catKey as BudgetCategory;
-            const catRows = rows.filter((r) => r.category === cat);
-            if (catRows.length === 0) return null;
-            return (
-              <tbody key={`cat-${cat}`}>
-                <tr className="category-row">
-                  <td colSpan={6}>
-                    <span style={{ marginRight: "0.5rem" }}>
-                      <Icon name={CATEGORY_ICONS[cat]} size={14} />
-                    </span>
-                    {CATEGORY_LABELS[cat]}
-                  </td>
-                </tr>
-                {catRows.map((r) => (
-                  <tr key={r.id}>
-                    <td className="budget-category-cell">{CATEGORY_LABELS[r.category]}</td>
-                    <td>
-                      <input
-                        className="budget-item-input"
-                        type="text"
-                        value={r.item}
-                        onChange={(_e) =>
-                          handleItemChange(r.id, (_e.target as HTMLInputElement).value)
-                        }
-                        placeholder="Item name"
-                      />
-                    </td>
-                    <td>
-                      <input
-                        className="budget-input"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={r.budgeted}
-                        onChange={(_e) =>
-                          handleBudgetedChange(r.id, (_e.target as HTMLInputElement).value)
-                        }
-                      />
-                    </td>
-                    <td className="budget-actual-cell">{fmtMoney(r.actual)}</td>
-                    <td
-                      className={
-                        r.budgeted - r.actual >= 0 ? "variance-positive" : "variance-negative"
-                      }
-                    >
-                      {fmtSigned(r.budgeted - r.actual)}
-                    </td>
-                    <td className="budget-notes-cell">{r.notes || "—"}</td>
-                  </tr>
-                ))}
-                <tr key={`cat-total-${cat}`} className="total-row">
-                  <td colSpan={2}>{CATEGORY_LABELS[cat]} total</td>
-                  <td className="budget-actual-cell">{fmtMoney(catMap[cat].budgeted)}</td>
-                  <td className="budget-actual-cell">{fmtMoney(catMap[cat].actual)}</td>
-                  <td
-                    className={
-                      catMap[cat].budgeted - catMap[cat].actual >= 0
-                        ? "variance-positive"
-                        : "variance-negative"
-                    }
-                  >
-                    {fmtSigned(catMap[cat].budgeted - catMap[cat].actual)}
-                  </td>
-                  <td />
-                </tr>
-              </tbody>
-            );
-          })}
-          <tfoot>
-            <tr className="total-row">
-              <td colSpan={2}>Total</td>
-              <td className="budget-actual-cell">{fmtMoney(totalBudgeted)}</td>
-              <td className="budget-actual-cell">{fmtMoney(totalActual)}</td>
-              <td className={surplus >= 0 ? "variance-positive" : "variance-negative"}>
-                {fmtSigned(surplus)}
-              </td>
-              <td />
-            </tr>
-            <tr className={`surplus-row ${surplusClass}`}>
-              <td colSpan={2}>Surplus</td>
-              <td colSpan={2} className="budget-actual-cell">
-                {fmtMoney(surplus)}
-              </td>
-              <td colSpan={2} className="budget-actual-cell">
-                {fmtSigned(surplus)}
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-
-        <p className="hint" style={{ marginTop: "0.5rem" }}>
-          {surplusVerdict}
-        </p>
-
-        <div className="btn-row" style={{ marginTop: "0.75rem" }}>
           <button className="btn btn-secondary" onClick={handleAddLine}>
             <Icon name="plus" size={14} /> Add budget line
-          </button>
-          <button className="btn btn-ghost" onClick={() => setBudgetLines(defaultBudgetLines())}>
-            Reset to defaults
           </button>
         </div>
       </section>
