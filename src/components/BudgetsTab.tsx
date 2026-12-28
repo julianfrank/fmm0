@@ -181,77 +181,75 @@ export function BudgetsTab({
               <th>Notes</th>
             </tr>
           </thead>
-          <tbody>
-            {Object.keys(CATEGORY_ORDER).map((catKey) => {
-              const cat = catKey as BudgetCategory;
-              const catRows = rows.filter((r) => r.category === cat);
-              if (catRows.length === 0) return null;
-              return (
-                <>
-                  <tr key={`cat-${cat}`} className="category-row">
-                    <td colSpan={6}>
-                      <span style={{ marginRight: "0.5rem" }}>
-                        <Icon name={CATEGORY_ICONS[cat]} size={14} />
-                      </span>
-                      {CATEGORY_LABELS[cat]}
-                    </td>
-                  </tr>
-                  {catRows.map((r) => (
-                    <tr key={r.id}>
-                      <td className="budget-category-cell">{CATEGORY_LABELS[r.category]}</td>
-                      <td>
-                        <input
-                          className="budget-item-input"
-                          type="text"
-                          value={r.item}
-                          onChange={(_e) =>
-                            handleItemChange(r.id, (_e.target as HTMLInputElement).value)
-                          }
-                          placeholder="Item name"
-                        />
-                      </td>
-                      <td>
-                        <input
-                          className="budget-input"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={r.budgeted}
-                          onChange={(_e) =>
-                            handleBudgetedChange(r.id, (_e.target as HTMLInputElement).value)
-                          }
-                        />
-                      </td>
-                      <td className="budget-actual-cell">{fmtMoney(r.actual)}</td>
-                      <td
-                        className={
-                          r.budgeted - r.actual >= 0 ? "variance-positive" : "variance-negative"
+          {Object.keys(CATEGORY_ORDER).map((catKey) => {
+            const cat = catKey as BudgetCategory;
+            const catRows = rows.filter((r) => r.category === cat);
+            if (catRows.length === 0) return null;
+            return (
+              <tbody key={`cat-${cat}`}>
+                <tr className="category-row">
+                  <td colSpan={6}>
+                    <span style={{ marginRight: "0.5rem" }}>
+                      <Icon name={CATEGORY_ICONS[cat]} size={14} />
+                    </span>
+                    {CATEGORY_LABELS[cat]}
+                  </td>
+                </tr>
+                {catRows.map((r) => (
+                  <tr key={r.id}>
+                    <td className="budget-category-cell">{CATEGORY_LABELS[r.category]}</td>
+                    <td>
+                      <input
+                        className="budget-item-input"
+                        type="text"
+                        value={r.item}
+                        onChange={(_e) =>
+                          handleItemChange(r.id, (_e.target as HTMLInputElement).value)
                         }
-                      >
-                        {fmtSigned(r.budgeted - r.actual)}
-                      </td>
-                      <td className="budget-notes-cell">{r.notes || "—"}</td>
-                    </tr>
-                  ))}
-                  <tr key={`cat-total-${cat}`} className="total-row">
-                    <td colSpan={2}>{CATEGORY_LABELS[cat]} total</td>
-                    <td className="budget-actual-cell">{fmtMoney(catMap[cat].budgeted)}</td>
-                    <td className="budget-actual-cell">{fmtMoney(catMap[cat].actual)}</td>
+                        placeholder="Item name"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        className="budget-input"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={r.budgeted}
+                        onChange={(_e) =>
+                          handleBudgetedChange(r.id, (_e.target as HTMLInputElement).value)
+                        }
+                      />
+                    </td>
+                    <td className="budget-actual-cell">{fmtMoney(r.actual)}</td>
                     <td
                       className={
-                        catMap[cat].budgeted - catMap[cat].actual >= 0
-                          ? "variance-positive"
-                          : "variance-negative"
+                        r.budgeted - r.actual >= 0 ? "variance-positive" : "variance-negative"
                       }
                     >
-                      {fmtSigned(catMap[cat].budgeted - catMap[cat].actual)}
+                      {fmtSigned(r.budgeted - r.actual)}
                     </td>
-                    <td />
+                    <td className="budget-notes-cell">{r.notes || "—"}</td>
                   </tr>
-                </>
-              );
-            })}
-          </tbody>
+                ))}
+                <tr key={`cat-total-${cat}`} className="total-row">
+                  <td colSpan={2}>{CATEGORY_LABELS[cat]} total</td>
+                  <td className="budget-actual-cell">{fmtMoney(catMap[cat].budgeted)}</td>
+                  <td className="budget-actual-cell">{fmtMoney(catMap[cat].actual)}</td>
+                  <td
+                    className={
+                      catMap[cat].budgeted - catMap[cat].actual >= 0
+                        ? "variance-positive"
+                        : "variance-negative"
+                    }
+                  >
+                    {fmtSigned(catMap[cat].budgeted - catMap[cat].actual)}
+                  </td>
+                  <td />
+                </tr>
+              </tbody>
+            );
+          })}
           <tfoot>
             <tr className="total-row">
               <td colSpan={2}>Total</td>

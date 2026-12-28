@@ -144845,31 +144845,28 @@ ${t}
                         ],
                       }),
                     }),
-                    S.jsx(`tbody`, {
-                      children: Object.keys(eX).map((e) => {
-                        let t = e,
-                          n = c.filter((e) => e.category === t);
-                        return n.length === 0
-                          ? null
-                          : S.jsxs(S.Fragment, {
+                    Object.keys(eX).map((e) => {
+                      let t = e,
+                        n = c.filter((e) => e.category === t);
+                      return n.length === 0
+                        ? null
+                        : S.jsxs(
+                            `tbody`,
+                            {
                               children: [
-                                S.jsx(
-                                  `tr`,
-                                  {
-                                    className: `category-row`,
-                                    children: S.jsxs(`td`, {
-                                      colSpan: 6,
-                                      children: [
-                                        S.jsx(`span`, {
-                                          style: { marginRight: `0.5rem` },
-                                          children: S.jsx(be, { name: AJe[t], size: 14 }),
-                                        }),
-                                        $Y[t],
-                                      ],
-                                    }),
-                                  },
-                                  `cat-${t}`,
-                                ),
+                                S.jsx(`tr`, {
+                                  className: `category-row`,
+                                  children: S.jsxs(`td`, {
+                                    colSpan: 6,
+                                    children: [
+                                      S.jsx(`span`, {
+                                        style: { marginRight: `0.5rem` },
+                                        children: S.jsx(be, { name: AJe[t], size: 14 }),
+                                      }),
+                                      $Y[t],
+                                    ],
+                                  }),
+                                }),
                                 n.map((e) =>
                                   S.jsxs(
                                     `tr`,
@@ -144945,8 +144942,9 @@ ${t}
                                   `cat-total-${t}`,
                                 ),
                               ],
-                            });
-                      }),
+                            },
+                            `cat-${t}`,
+                          );
                     }),
                     S.jsxs(`tfoot`, {
                       children: [
