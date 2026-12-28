@@ -154978,41 +154978,41 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         });
       }
       function UQe({ activeTab: e, data: t, controller: n, onTab: r }) {
-        let { toast: i, showToast: a, finance: o, sheets: s, session: c } = n,
-          l = (function (e) {
+        let { showToast: i, finance: a, sheets: o, session: s } = n,
+          c = (function (e) {
             return kN(e, ON());
           })(t),
-          u = t.networthHistory,
-          d = Ne(t);
+          l = t.networthHistory,
+          u = Ne(t);
         return S.jsxs(S.Fragment, {
           children: [
             e === `home` &&
               S.jsx(lJe, {
                 data: t,
-                statement: l,
-                history: u,
-                onAddAsset: () => s.openAssetSheet(),
-                onAddExpense: () => s.openExpenseSheet(),
-                onAddAllowance: s.openAllowanceSheet,
+                statement: c,
+                history: l,
+                onAddAsset: () => o.openAssetSheet(),
+                onAddExpense: () => o.openExpenseSheet(),
+                onAddAllowance: o.openAllowanceSheet,
                 onTab: (e) => r(e),
-                onImportRecords: o.importRecords,
-                notify: a,
+                onImportRecords: a.importRecords,
+                notify: i,
               }),
             e === `assets` &&
               S.jsx(uJe, {
                 data: t,
-                onAdd: () => s.openAssetSheet(),
-                onEdit: (e) => s.openAssetSheet(e),
-                onDelete: o.deleteAsset,
+                onAdd: () => o.openAssetSheet(),
+                onEdit: (e) => o.openAssetSheet(e),
+                onDelete: a.deleteAsset,
               }),
             e === `expenses` &&
               S.jsx(dJe, {
                 data: t,
-                onAdd: () => s.openExpenseSheet(),
-                onEdit: (e) => s.openExpenseSheet(e),
-                onDelete: o.deleteExpense,
+                onAdd: () => o.openExpenseSheet(),
+                onEdit: (e) => o.openExpenseSheet(e),
+                onDelete: a.deleteExpense,
               }),
-            e === `coach` && d && S.jsx(PQe, { data: t, notify: a, className: `page-coach` }),
+            e === `coach` && u && S.jsx(PQe, { data: t, notify: i, className: `page-coach` }),
             e === `settings` &&
               S.jsx(HQe, {
                 profile: t.profile ?? { name: `` },
@@ -155020,13 +155020,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 primaryProvider: t.primaryProvider ?? null,
                 orKey: t.orKey ?? null,
                 orModel: t.orModel ?? null,
-                onRename: o.onRename,
-                onSetOrKey: o.onSetOrKey,
-                onSetOrModel: o.onSetOrModel,
-                onSetPrimaryProvider: o.onSetPrimaryProvider,
-                onChangePassword: o.handleChangePassword,
-                onLock: c.handleLock,
-                onEraseAll: c.handleEraseAll,
+                onRename: a.onRename,
+                onSetOrKey: a.onSetOrKey,
+                onSetOrModel: a.onSetOrModel,
+                onSetPrimaryProvider: a.onSetPrimaryProvider,
+                onChangePassword: a.handleChangePassword,
+                onLock: s.handleLock,
+                onEraseAll: s.handleEraseAll,
               }),
           ],
         });

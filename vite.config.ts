@@ -20,7 +20,7 @@ export default defineConfig({
     react(),
     viteSingleFile({
       removeViteModuleLoader: true,
-      inlinePattern: ["**/*.js", "**/*.css", "**/*.svg", "**/*.png"],
+      inlinePattern: ["**/*.js", "**/*.css", "**/*.svg", "**/*.png", "**/*.woff2", "**/*.woff"],
     }),
   ]),
   build: {
