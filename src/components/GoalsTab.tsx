@@ -24,10 +24,10 @@ const PRIORITY_LABELS: Record<string, string> = {
   low: "Low priority",
 };
 
-const PRIORITY_COLORS: Record<string, string> = {
-  high: "#b91c1c",
-  medium: "#d97706",
-  low: "#6b6375",
+const PRIORITY_CLASSES: Record<string, string> = {
+  high: "goal-priority--high",
+  medium: "goal-priority--medium",
+  low: "goal-priority--low",
 };
 
 export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: () => void }) {
@@ -131,6 +131,12 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
     }
   };
 
+  const progressBarColor = (p: GoalProgress): string => {
+    if (p.reached) return "#15803d";
+    if (p.progress >= 0.75) return "#a3e467";
+    return "var(--accent)";
+  };
+
   return (
     <div className="page">
       <div className="section-head">
@@ -150,7 +156,7 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
       <div className="field" style={{ marginBottom: "1rem" }}>
         <label>Month</label>
         <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} required />
-        <p className="hint">
+        <p className="time-travel-cue">
           Travel to any month. Past months show actuals; future months show projections based on
           your current saving rate.
         </p>
@@ -158,33 +164,17 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
 
       {/* Overall progress */}
       <section className="card" style={{ marginBottom: "1rem" }}>
-        <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1rem" }}>Overall progress</h3>
-        <div
-          style={{
-            background: "var(--border)",
-            borderRadius: "8px",
-            height: "24px",
-            overflow: "hidden",
-            marginBottom: "0.5rem",
-          }}
-        >
+        <h3 className="goal-overall-heading">Overall progress</h3>
+        <div className="goal-progress-track">
           <div
+            className="goal-progress-bar"
             style={{
               background: "var(--accent)",
               width: `${Math.min(overallProgress * 100, 100)}%`,
-              height: "100%",
-              transition: "width 0.5s ease",
             }}
           />
         </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            fontSize: "0.875rem",
-            color: "var(--muted)",
-          }}
-        >
+        <div className="goal-overall-amounts">
           <span>
             {fmtMoney(totalSaved)} saved of {fmtMoney(totalTarget)} target
           </span>
@@ -209,148 +199,72 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
                 g.savedSoFar + p.monthlySavingNeeded * p.monthsRemaining >= g.targetAmount;
 
               return (
-                <div key={g.id} className="list-item card-row" style={{ gap: "0.5rem" }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "baseline",
-                        gap: "0.5rem",
-                      }}
-                    >
+                <div key={g.id} className="goal-card">
+                  <div className="goal-info">
+                    <div className="goal-header">
                       <span
-                        style={{
-                          fontWeight: 600,
-                          fontSize: "0.9375rem",
-                          color: g.priority === "high" ? PRIORITY_COLORS.high : "var(--ink)",
-                        }}
+                        className={`goal-name ${g.priority === "high" ? "goal-name--high" : ""}`}
                       >
                         {g.name}
                       </span>
-                      <span
-                        style={{
-                          fontSize: "0.75rem",
-                          padding: "0.125rem 0.5rem",
-                          borderRadius: "12px",
-                          background: "rgba(0,0,0,0.05)",
-                          color: PRIORITY_COLORS[g.priority],
-                        }}
-                      >
+                      <span className={`goal-priority ${PRIORITY_CLASSES[g.priority]}`}>
                         {PRIORITY_LABELS[g.priority]}
                       </span>
                     </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        fontSize: "0.8125rem",
-                        color: "var(--muted)",
-                        marginTop: "0.25rem",
-                      }}
-                    >
+                    <div className="goal-meta">
                       <span>Target: {monthLabel(g.targetDate)}</span>
                       <span>{p.reached ? "Reached!" : `${p.monthsRemaining} months left`}</span>
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.5rem",
-                      minWidth: "140px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: "var(--border)",
-                        borderRadius: "8px",
-                        height: "20px",
-                        overflow: "hidden",
-                        width: "100%",
-                      }}
-                    >
+                  <div className="goal-progress-wrapper">
+                    <div className="goal-progress-track">
                       <div
+                        className="goal-progress-bar"
                         style={{
-                          background: p.reached
-                            ? "#15803d"
-                            : p.progress >= 0.75
-                              ? "#a3e467"
-                              : "var(--accent)",
+                          background: progressBarColor(p),
                           width: `${Math.min(pct, 100)}%`,
-                          height: "100%",
-                          transition: "width 0.5s ease",
                         }}
                       />
                     </div>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        fontSize: "0.8125rem",
-                        marginTop: "0.125rem",
-                      }}
-                    >
+                    <div className="goal-amounts">
                       <span>
                         {fmtMoney(g.savedSoFar)} / {fmtMoney(g.targetAmount)}
                       </span>
                       <span
-                        style={{ fontWeight: 600, color: p.reached ? "#15803d" : "var(--ink)" }}
+                        className={p.reached ? "goal-meta-value" : "goal-meta-value"}
+                        style={{
+                          fontWeight: 600,
+                          color: p.reached ? "#15803d" : "var(--ink)",
+                        }}
                       >
                         {pct}%
                       </span>
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.25rem",
-                      minWidth: "150px",
-                      alignItems: "flex-end",
-                    }}
-                  >
-                    <div style={{ fontSize: "0.8125rem", color: "var(--muted)" }}>Save / month</div>
-                    <div style={{ fontWeight: 700, fontSize: "1rem", color: "var(--ink)" }}>
-                      {fmtMoney(p.monthlySavingNeeded)}
-                    </div>
-                    <div style={{ fontSize: "0.75rem", color: isOnTrack ? "#15803d" : "#b91c1c" }}>
+                  <div className="goal-meta-col">
+                    <div className="goal-meta-label">Save / month</div>
+                    <div className="goal-meta-value">{fmtMoney(p.monthlySavingNeeded)}</div>
+                    <div
+                      className={`goal-meta-note ${
+                        isOnTrack ? "goal-meta-note--on-track" : "goal-meta-note--off-track"
+                      }`}
+                    >
                       {isOnTrack ? "On track" : "Needs more"}
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.25rem",
-                      minWidth: "150px",
-                      alignItems: "flex-end",
-                    }}
-                  >
-                    <div style={{ fontSize: "0.8125rem", color: "var(--muted)" }}>
-                      Month reached
-                    </div>
+                  <div className="goal-meta-col">
+                    <div className="goal-meta-label">Month reached</div>
                     <div
-                      style={{
-                        fontWeight: 800,
-                        fontSize: "1.125rem",
-                        color: p.reached ? "#15803d" : "var(--ink)",
-                        background: p.reached ? "rgba(21, 128, 61, 0.15)" : "transparent",
-                        padding: "0.25rem 0.5rem",
-                        borderRadius: "6px",
-                        display: "inline-block",
-                      }}
+                      className={`goal-month-value ${p.reached ? "goal-month-value--reached" : ""}`}
                     >
                       {monthLabel(p.monthReached)}
                     </div>
                     <div
+                      className="goal-milestone"
                       style={{
-                        fontSize: "0.7rem",
-                        padding: "0.125rem 0.5rem",
-                        borderRadius: "12px",
                         background: "rgba(0,0,0,0.05)",
                         color: milestoneColor(p.milestone),
                       }}
@@ -359,48 +273,28 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
                     </div>
                   </div>
 
-                  <div
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "0.25rem",
-                      alignItems: "flex-end",
-                    }}
-                  >
-                    <label
-                      style={{
-                        fontSize: "0.8125rem",
-                        color: "var(--muted)",
-                        marginBottom: "0.125rem",
-                      }}
-                    >
-                      Saved so far
-                    </label>
+                  <div className="goal-saved-input-wrapper">
+                    <label className="goal-saved-label">Saved so far</label>
                     <input
+                      className="goal-saved-input"
                       type="number"
                       min="0"
                       step="0.01"
                       value={g.savedSoFar}
                       onChange={(e) => handleSaveChange(g.id, e.target.value)}
-                      style={{
-                        width: "100%",
-                        textAlign: "right",
-                        border: "1px solid var(--border)",
-                        borderRadius: "6px",
-                        padding: "0.25rem 0.5rem",
-                        fontSize: "0.875rem",
-                      }}
                     />
                   </div>
 
-                  <button
-                    className="icon-btn"
-                    onClick={() => handleDeleteGoal(g.id)}
-                    aria-label="Delete goal"
-                    style={{ padding: "0.25rem" }}
-                  >
-                    <Icon name="trash" size={16} />
-                  </button>
+                  <div className="goal-actions">
+                    <button
+                      className="icon-btn"
+                      onClick={() => handleDeleteGoal(g.id)}
+                      aria-label="Delete goal"
+                      style={{ padding: "0.25rem" }}
+                    >
+                      <Icon name="trash" size={16} />
+                    </button>
+                  </div>
                 </div>
               );
             })}

@@ -108,6 +108,10 @@ export function BudgetsTab({
     }
   };
 
+  const handleItemChange = (id: string, value: string) => {
+    setBudgetLines((prev) => prev.map((l) => (l.id === id ? { ...l, item: value.trim() } : l)));
+  };
+
   const handleAddLine = () => {
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
     const newLine: BudgetLine = {
@@ -126,6 +130,8 @@ export function BudgetsTab({
       : surplus < 0
         ? `You're ${fmtMoney(Math.abs(surplus))} over budget this month.`
         : "You're exactly on budget this month.";
+
+  const surplusClass = surplus > 0 ? "surplus-positive" : surplus < 0 ? "surplus-negative" : "";
 
   return (
     <div className="page">
@@ -156,7 +162,7 @@ export function BudgetsTab({
           onChange={(_e) => setMonth((_e.target as HTMLInputElement).value)}
           required
         />
-        <p className="hint">
+        <p className="time-travel-cue">
           Pick any month to see its budget vs actuals. Future months show projections based on your
           current run-rate.
         </p>
@@ -164,84 +170,26 @@ export function BudgetsTab({
 
       {/* Budget table */}
       <section className="card">
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <table className="budget-table">
           <thead>
             <tr>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "0.75rem",
-                  borderBottom: "2px solid var(--border)",
-                }}
-              >
-                Category
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "0.75rem",
-                  borderBottom: "2px solid var(--border)",
-                }}
-              >
-                Item
-              </th>
-              <th
-                style={{
-                  textAlign: "right",
-                  padding: "0.75rem",
-                  borderBottom: "2px solid var(--border)",
-                }}
-              >
-                Budgeted
-              </th>
-              <th
-                style={{
-                  textAlign: "right",
-                  padding: "0.75rem",
-                  borderBottom: "2px solid var(--border)",
-                }}
-              >
-                Actual
-              </th>
-              <th
-                style={{
-                  textAlign: "right",
-                  padding: "0.75rem",
-                  borderBottom: "2px solid var(--border)",
-                }}
-              >
-                Variance
-              </th>
-              <th
-                style={{
-                  textAlign: "left",
-                  padding: "0.75rem",
-                  borderBottom: "2px solid var(--border)",
-                }}
-              >
-                Notes
-              </th>
+              <th>Category</th>
+              <th>Item</th>
+              <th>Budgeted</th>
+              <th>Actual</th>
+              <th>Variance</th>
+              <th>Notes</th>
             </tr>
           </thead>
           <tbody>
-            {Object.values(CATEGORY_ORDER).map((_order, idx) => {
-              const cat = Object.keys(CATEGORY_ORDER)[idx] as BudgetCategory;
+            {Object.keys(CATEGORY_ORDER).map((catKey) => {
+              const cat = catKey as BudgetCategory;
               const catRows = rows.filter((r) => r.category === cat);
               if (catRows.length === 0) return null;
               return (
                 <>
-                  <tr key={`cat-${cat}`}>
-                    <td
-                      colSpan={6}
-                      style={{
-                        padding: "0.625rem 0.75rem",
-                        background: "var(--border)",
-                        fontWeight: 600,
-                        fontSize: "0.875rem",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                      }}
-                    >
+                  <tr key={`cat-${cat}`} className="category-row">
+                    <td colSpan={6}>
                       <span style={{ marginRight: "0.5rem" }}>
                         <Icon name={CATEGORY_ICONS[cat]} size={14} />
                       </span>
@@ -250,32 +198,21 @@ export function BudgetsTab({
                   </tr>
                   {catRows.map((r) => (
                     <tr key={r.id}>
-                      <td
-                        style={{
-                          padding: "0.5rem 0.75rem",
-                          fontSize: "0.875rem",
-                          color: "var(--muted)",
-                        }}
-                      >
-                        {CATEGORY_LABELS[r.category]}
-                      </td>
-                      <td style={{ padding: "0.5rem 0.75rem" }}>
+                      <td className="budget-category-cell">{CATEGORY_LABELS[r.category]}</td>
+                      <td>
                         <input
+                          className="budget-item-input"
                           type="text"
                           value={r.item}
-                          onChange={(_e) => {}}
-                          disabled
-                          style={{
-                            width: "100%",
-                            border: "none",
-                            background: "transparent",
-                            fontFamily: "inherit",
-                            fontSize: "0.9375rem",
-                          }}
+                          onChange={(_e) =>
+                            handleItemChange(r.id, (_e.target as HTMLInputElement).value)
+                          }
+                          placeholder="Item name"
                         />
                       </td>
-                      <td style={{ padding: "0.5rem 0.75rem", textAlign: "right" }}>
+                      <td>
                         <input
+                          className="budget-input"
                           type="number"
                           min="0"
                           step="0.01"
@@ -283,169 +220,54 @@ export function BudgetsTab({
                           onChange={(_e) =>
                             handleBudgetedChange(r.id, (_e.target as HTMLInputElement).value)
                           }
-                          style={{
-                            width: "100%",
-                            textAlign: "right",
-                            border: "1px solid var(--border)",
-                            borderRadius: "6px",
-                            padding: "0.25rem 0.5rem",
-                            fontSize: "0.875rem",
-                          }}
                         />
                       </td>
+                      <td className="budget-actual-cell">{fmtMoney(r.actual)}</td>
                       <td
-                        style={{ padding: "0.5rem 0.75rem", textAlign: "right", fontWeight: 500 }}
-                      >
-                        {fmtMoney(r.actual)}
-                      </td>
-                      <td
-                        style={{
-                          padding: "0.5rem 0.75rem",
-                          textAlign: "right",
-                          fontWeight: 500,
-                          color: r.budgeted - r.actual >= 0 ? "#15803d" : "#b91c1c",
-                        }}
+                        className={
+                          r.budgeted - r.actual >= 0 ? "variance-positive" : "variance-negative"
+                        }
                       >
                         {fmtSigned(r.budgeted - r.actual)}
                       </td>
-                      <td
-                        style={{
-                          padding: "0.5rem 0.75rem",
-                          fontSize: "0.8125rem",
-                          color: "var(--muted)",
-                        }}
-                      >
-                        {r.notes || "—"}
-                      </td>
+                      <td className="budget-notes-cell">{r.notes || "—"}</td>
                     </tr>
                   ))}
-                  <tr key={`cat-total-${cat}`}>
+                  <tr key={`cat-total-${cat}`} className="total-row">
+                    <td colSpan={2}>{CATEGORY_LABELS[cat]} total</td>
+                    <td className="budget-actual-cell">{fmtMoney(catMap[cat].budgeted)}</td>
+                    <td className="budget-actual-cell">{fmtMoney(catMap[cat].actual)}</td>
                     <td
-                      colSpan={2}
-                      style={{
-                        padding: "0.5rem 0.75rem",
-                        fontWeight: 600,
-                        borderTop: "1px solid var(--border)",
-                      }}
-                    >
-                      {CATEGORY_LABELS[cat]} total
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.5rem 0.75rem",
-                        textAlign: "right",
-                        fontWeight: 600,
-                        borderTop: "1px solid var(--border)",
-                      }}
-                    >
-                      {fmtMoney(catMap[cat].budgeted)}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.5rem 0.75rem",
-                        textAlign: "right",
-                        fontWeight: 600,
-                        borderTop: "1px solid var(--border)",
-                      }}
-                    >
-                      {fmtMoney(catMap[cat].actual)}
-                    </td>
-                    <td
-                      style={{
-                        padding: "0.5rem 0.75rem",
-                        textAlign: "right",
-                        fontWeight: 600,
-                        borderTop: "1px solid var(--border)",
-                        color:
-                          catMap[cat].budgeted - catMap[cat].actual >= 0 ? "#15803d" : "#b91c1c",
-                      }}
+                      className={
+                        catMap[cat].budgeted - catMap[cat].actual >= 0
+                          ? "variance-positive"
+                          : "variance-negative"
+                      }
                     >
                       {fmtSigned(catMap[cat].budgeted - catMap[cat].actual)}
                     </td>
-                    <td
-                      style={{ padding: "0.5rem 0.75rem", borderTop: "1px solid var(--border)" }}
-                    />
+                    <td />
                   </tr>
                 </>
               );
             })}
           </tbody>
           <tfoot>
-            <tr>
-              <td
-                colSpan={2}
-                style={{
-                  padding: "0.75rem",
-                  fontWeight: 700,
-                  borderTop: "2px solid var(--border)",
-                }}
-              >
-                Total
-              </td>
-              <td
-                style={{
-                  padding: "0.75rem",
-                  textAlign: "right",
-                  fontWeight: 700,
-                  borderTop: "2px solid var(--border)",
-                }}
-              >
-                {fmtMoney(totalBudgeted)}
-              </td>
-              <td
-                style={{
-                  padding: "0.75rem",
-                  textAlign: "right",
-                  fontWeight: 700,
-                  borderTop: "2px solid var(--border)",
-                }}
-              >
-                {fmtMoney(totalActual)}
-              </td>
-              <td
-                style={{
-                  padding: "0.75rem",
-                  textAlign: "right",
-                  fontWeight: 700,
-                  borderTop: "2px solid var(--border)",
-                  color: surplus >= 0 ? "#15803d" : "#b91c1c",
-                }}
-              >
+            <tr className="total-row">
+              <td colSpan={2}>Total</td>
+              <td className="budget-actual-cell">{fmtMoney(totalBudgeted)}</td>
+              <td className="budget-actual-cell">{fmtMoney(totalActual)}</td>
+              <td className={surplus >= 0 ? "variance-positive" : "variance-negative"}>
                 {fmtSigned(surplus)}
               </td>
-              <td style={{ padding: "0.75rem", borderTop: "2px solid var(--border)" }} />
+              <td />
             </tr>
-            <tr>
-              <td
-                colSpan={2}
-                style={{
-                  padding: "0.75rem",
-                  fontWeight: 700,
-                  background: surplus >= 0 ? "rgba(21, 128, 61, 0.1)" : "rgba(185, 28, 28, 0.1)",
-                }}
-              >
-                Surplus
-              </td>
-              <td
-                colSpan={2}
-                style={{
-                  padding: "0.75rem",
-                  textAlign: "right",
-                  fontWeight: 700,
-                  background: surplus >= 0 ? "rgba(21, 128, 61, 0.1)" : "rgba(185, 28, 28, 0.1)",
-                }}
-              >
+            <tr className={`surplus-row ${surplusClass}`}>
+              <td colSpan={2}>Surplus</td>
+              <td colSpan={2} className="budget-actual-cell">
                 {fmtMoney(surplus)}
               </td>
-              <td
-                colSpan={2}
-                style={{
-                  padding: "0.75rem",
-                  textAlign: "right",
-                  fontWeight: 700,
-                  background: surplus >= 0 ? "rgba(21, 128, 61, 0.1)" : "rgba(185, 28, 28, 0.1)",
-                }}
-              >
+              <td colSpan={2} className="budget-actual-cell">
                 {fmtSigned(surplus)}
               </td>
             </tr>

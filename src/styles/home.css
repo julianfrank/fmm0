@@ -158,6 +158,36 @@
 .variance-negative {
   color: #b91c1c;
 }
+.budget-input {
+  width: 100%;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  background: var(--card);
+  color: var(--ink);
+}
+.budget-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+.budget-item-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+.budget-item-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  background: var(--card);
+}
 
 /* ============ Goals progress ============ */
 
@@ -178,6 +208,160 @@
   border-radius: 12px;
   font-size: 0.7rem;
   font-weight: 600;
+}
+
+/* ============ Goal card ============ */
+
+.goal-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  margin-bottom: 0.5rem;
+}
+.goal-card:last-child {
+  margin-bottom: 0;
+}
+.goal-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.goal-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--ink);
+}
+.goal-name--high {
+  color: #b91c1c;
+}
+.goal-priority {
+  font-size: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 12px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.05);
+}
+.goal-priority--high {
+  color: #b91c1c;
+}
+.goal-priority--medium {
+  color: #d97706;
+}
+.goal-priority--low {
+  color: var(--muted);
+}
+.goal-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-top: 0.125rem;
+}
+.goal-progress-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 140px;
+}
+.goal-amounts {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  margin-top: 0.125rem;
+}
+.goal-meta-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 150px;
+  align-items: flex-end;
+}
+.goal-meta-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.goal-meta-value {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.goal-meta-note {
+  font-size: 0.75rem;
+}
+.goal-meta-note--on-track {
+  color: #15803d;
+}
+.goal-meta-note--off-track {
+  color: #b91c1c;
+}
+.goal-saved-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: flex-end;
+}
+.goal-saved-label {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin-bottom: 0.125rem;
+}
+.goal-saved-input {
+  width: 100%;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  background: var(--card);
+  color: var(--ink);
+}
+.goal-saved-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+.goal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: flex-end;
+}
+.goal-month-value {
+  font-weight: 800;
+  font-size: 1.125rem;
+  color: var(--ink);
+  background: transparent;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  display: inline-block;
+}
+.goal-month-value--reached {
+  color: #15803d;
+  background: rgba(21, 128, 61, 0.15);
+}
+
+/* Overall progress */
+.goal-overall-heading {
+  margin: 0 0 0.5rem 0;
+  font-size: 1rem;
+}
+.goal-overall-amounts {
+  display: flex;
+  justifycontent: space-between;
+  font-size: 0.875rem;
+  color: var(--muted);
 }
 
 /* ============ Time travel / month selector ============ */
