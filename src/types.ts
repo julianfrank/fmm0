@@ -1,6 +1,8 @@
 // src/types.ts
 // Data model for the Family Money Manager
 
+import type { ExtractedTransaction } from "./utils/pdf/types";
+
 export type AssetType =
   | "cash"
   | "savings"
@@ -63,10 +65,18 @@ export interface Profile {
   name: string;
 }
 
+export interface PdfExtract {
+  id: string;
+  fileName: string;
+  extractedAt: string; // ISO date
+  transactions: ExtractedTransaction[];
+}
+
 export interface FinancialData {
   assets: Asset[];
   expenses: Expense[];
   networthHistory: MonthlyNetworth[];
+  extracts: PdfExtract[];
   orKey: string | null;
   profile?: Profile;
   orModel: string | null; // OpenRouter model selection (e.g., "openrouter/free", "openai/gpt-4o")

@@ -3,7 +3,8 @@ import type { Dispatch, SetStateAction } from "react";
 import { storage } from "../utils/storage";
 import { recomputeHistory } from "../utils/networth";
 import { todayISO } from "../utils/format";
-import type { Asset, Expense, FinancialData } from "../types";
+import type { Asset, Expense, FinancialData, PdfExtract } from "../types";
+import type { ExtractedTransaction } from "../utils/pdf/types";
 import type { ImportRecord } from "./types";
 
 /** Persisted financial data, recomputed history, and all record mutations. */
@@ -76,6 +77,21 @@ export function useFinancialData(
     });
   };
 
+  const saveExtract = async (
+    fileName: string,
+    transactions: ExtractedTransaction[],
+  ): Promise<void> => {
+    await commit((d) => {
+      const extract: PdfExtract = {
+        id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
+        fileName,
+        extractedAt: new Date().toISOString(),
+        transactions,
+      };
+      return { ...d, extracts: [...d.extracts, extract] };
+    });
+  };
+
   const onRename = (name: string) => commit((d) => ({ ...d, profile: { name } }));
   const onSetOrKey = (key: string | null) => commit((d) => ({ ...d, orKey: key }));
   const onSetOrModel = (model: string | null) => commit((d) => ({ ...d, orModel: model }));
@@ -102,6 +118,7 @@ export function useFinancialData(
     updateExpense,
     deleteExpense,
     importRecords,
+    saveExtract,
     onRename,
     onSetOrKey,
     onSetOrModel,

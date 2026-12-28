@@ -2,6 +2,16 @@ import { useState } from "react";
 import type { Asset, Expense } from "../types";
 import type { SheetState } from "./types";
 
+export interface ManualEntry {
+  type: "income" | "expense" | "asset";
+  amount: number;
+  category: string;
+  description: string;
+  date: string;
+  note?: string;
+  account?: string;
+}
+
 /** State and save/open/close handlers for the asset and expense bottom sheets. */
 export function useSheets(
   actions: {
@@ -20,6 +30,10 @@ export function useSheets(
     open: false,
     editing: null,
   });
+  const [manualEntrySheet, setManualEntrySheet] = useState<{
+    open: boolean;
+    initial: ManualEntry | null;
+  }>({ open: false, initial: null });
 
   const openAssetSheet = (editing?: Asset) =>
     setAssetSheet({ open: true, editing: editing ?? null });
@@ -27,11 +41,10 @@ export function useSheets(
     setExpenseSheet({ open: true, editing: editing ?? null });
   const closeAssetSheet = () => setAssetSheet({ open: false, editing: null });
   const closeExpenseSheet = () => setExpenseSheet({ open: false, editing: null });
-  const openAllowanceSheet = () =>
-    setAssetSheet({
-      open: true,
-      editing: { id: "", name: "Allowance", type: "cash", value: 0, note: "", createdAt: "" },
-    });
+
+  const openManualEntrySheet = (initial?: ManualEntry) =>
+    setManualEntrySheet({ open: true, initial: initial ?? null });
+  const closeManualEntrySheet = () => setManualEntrySheet({ open: false, initial: null });
 
   const handleAssetSave = (a: Asset) => {
     if (assetSheet.editing?.id) {
@@ -55,11 +68,13 @@ export function useSheets(
   return {
     assetSheet,
     expenseSheet,
+    manualEntrySheet,
     openAssetSheet,
     openExpenseSheet,
+    openManualEntrySheet,
     closeAssetSheet,
     closeExpenseSheet,
-    openAllowanceSheet,
+    closeManualEntrySheet,
     handleAssetSave,
     handleExpenseSave,
   };

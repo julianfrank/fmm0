@@ -1,4 +1,3 @@
-import { currentStatement } from "../utils/networth";
 import { isAnyProviderConfigured } from "../utils/ai";
 import type { FinancialData } from "../types";
 import { HomeTab } from "../components/HomeTab";
@@ -22,23 +21,65 @@ export function TabContent({
   onTab: (tab: Tab) => void;
 }) {
   const { showToast, finance, sheets, session } = controller;
-  const statement = currentStatement(data);
-  const history = data.networthHistory;
   const aiConfigured = isAnyProviderConfigured(data);
+
+  const handleManualSave = (entry: {
+    type: "income" | "expense" | "asset";
+    amount: number;
+    category: string;
+    description: string;
+    date: string;
+    note?: string;
+    account?: string;
+  }) => {
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+    const createdAt = entry.date + "T00:00:00Z";
+    if (entry.type === "asset") {
+      void finance
+        .addAsset({
+          id,
+          name: entry.description,
+          type: entry.category as any,
+          value: entry.amount,
+          note: entry.note,
+          createdAt,
+        })
+        .then(() => showToast("Asset added."));
+    } else if (entry.type === "income") {
+      // Income increases what you own — track as a cash/savings asset.
+      void finance
+        .addAsset({
+          id,
+          name: entry.description,
+          type: "cash",
+          value: entry.amount,
+          note: entry.note ?? "Income",
+          createdAt,
+        })
+        .then(() => showToast("Income added."));
+    } else {
+      void finance
+        .addExpense({
+          id,
+          category: entry.category as any,
+          amount: entry.amount,
+          description: entry.description,
+          date: entry.date,
+          createdAt,
+        })
+        .then(() => showToast("Expense logged."));
+    }
+  };
 
   return (
     <>
       {activeTab === "home" && (
         <HomeTab
           data={data}
-          statement={statement}
-          history={history}
-          onAddAsset={() => sheets.openAssetSheet()}
-          onAddExpense={() => sheets.openExpenseSheet()}
-          onAddAllowance={sheets.openAllowanceSheet}
           onTab={(t) => onTab(t as Tab)}
           onImportRecords={finance.importRecords}
           notify={showToast}
+          onManualSave={handleManualSave}
         />
       )}
       {activeTab === "assets" && (

@@ -1,0 +1,109 @@
+/* ============ Home: tabbed entry card ============ */
+
+.entry-card {
+  margin-top: 0.5rem;
+}
+
+.entry-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1rem;
+}
+
+.entry-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  padding: 0.625rem 0.5rem;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    border-color 0.2s;
+}
+.entry-tab:hover {
+  color: var(--ink);
+}
+.entry-tab.active,
+.entry-tab-entry-tab-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+.entry-tab-entry-tab-active {
+  color: var(--ink);
+}
+.entry-tab-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.entry-tab-lock {
+  font-size: 0.625rem;
+  opacity: 0.6;
+  margin-left: 0.25rem;
+}
+
+.entry-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ============ Balance strip ============ */
+
+.balance-strip {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-top: 1rem;
+}
+
+.balance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1;
+}
+
+.balance-item--networth {
+  flex: 1.5;
+}
+
+.balance-item--spend {
+  flex: 1;
+}
+
+.balance-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.balance-value {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.balance-item--networth .balance-value {
+  color: #15803d;
+}
+
+.balance-item--spend .balance-value {
+  color: #b91c1c;
+}
