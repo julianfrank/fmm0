@@ -13650,8 +13650,9 @@ Error generating stack: ` +
         let t = e;
         if (`version` in t) {
           let e = t.version;
-          if (typeof e != `string` || e !== `1.0`)
-            throw Error(`Schema version mismatch: expected "1.0", got "${e}".`);
+          if (typeof e != `string`)
+            throw Error(`Schema version mismatch: expected "1.0", got "${String(e)}".`);
+          if (e !== `1.0`) throw Error(`Schema version mismatch: expected "1.0", got "${e}".`);
         }
         let n = {};
         for (let e of Te) {
@@ -145003,9 +145004,9 @@ ${t}
         JJe = new Set([`savings`, `investments`]),
         tX = { income: 0, "fixed-spend": 1, "variable-spend": 2, "savings-debt": 3 };
       function YJe({ data: e, onAdd: t, onAddExpense: n, onSaveBudgetLine: r }) {
-        let [i, a] = v.useState(e.budgetLines.length > 0 ? [...e.budgetLines] : XJe()),
+        let [i, a] = v.useState(e.budgetLines.length > 0 ? [...e.budgetLines] : []),
           [o, s] = v.useState(new Date().toISOString().slice(0, 7)),
-          c = ZJe(e, i, o),
+          c = XJe(e, i, o),
           l = c.reduce((e, t) => e + t.budgeted, 0),
           u = c.reduce((e, t) => e + t.actual, 0),
           d = l - u,
@@ -145268,53 +145269,7 @@ ${t}
           ],
         });
       }
-      function XJe() {
-        return [
-          {
-            id: `b1`,
-            category: `income`,
-            item: `Allowance / part-time job`,
-            budgeted: 0,
-            notes: `Money coming in this month`,
-          },
-          {
-            id: `b2`,
-            category: `fixed-spend`,
-            item: `Phone bill`,
-            budgeted: 0,
-            notes: `Monthly fixed cost`,
-          },
-          {
-            id: `b3`,
-            category: `fixed-spend`,
-            item: `Transport / fuel`,
-            budgeted: 0,
-            notes: `Getting around`,
-          },
-          {
-            id: `b4`,
-            category: `variable-spend`,
-            item: `Food & snacks`,
-            budgeted: 0,
-            notes: `Groceries and treats`,
-          },
-          {
-            id: `b5`,
-            category: `variable-spend`,
-            item: `Fun & entertainment`,
-            budgeted: 0,
-            notes: `Games, movies, outings`,
-          },
-          {
-            id: `b6`,
-            category: `savings-debt`,
-            item: `Savings goal`,
-            budgeted: 0,
-            notes: `Pay yourself first`,
-          },
-        ];
-      }
-      function ZJe(e, t, n) {
+      function XJe(e, t, n) {
         let r = [];
         for (let i of t) {
           let t = 0;
@@ -145359,14 +145314,14 @@ ${t}
         }
         return r.sort((e, t) => tX[e.category] - tX[t.category] || e.item.localeCompare(t.item));
       }
-      var QJe = { high: `High priority`, medium: `Medium`, low: `Low priority` },
-        $Je = {
+      var ZJe = { high: `High priority`, medium: `Medium`, low: `Low priority` },
+        QJe = {
           high: `goal-priority--high`,
           medium: `goal-priority--medium`,
           low: `goal-priority--low`,
         };
-      function eYe({ data: e, onAddGoal: t }) {
-        let [n, r] = v.useState(e.goals.length > 0 ? [...e.goals] : tYe()),
+      function $Je({ data: e, onAddGoal: t }) {
+        let [n, r] = v.useState(e.goals.length > 0 ? [...e.goals] : []),
           [i, a] = v.useState(yN()),
           o = i,
           [s, c] = o.split(`-`).map(Number),
@@ -145560,8 +145515,8 @@ ${t}
                                           children: t.name,
                                         }),
                                         S.jsx(`span`, {
-                                          className: `goal-priority ${$Je[t.priority]}`,
-                                          children: QJe[t.priority],
+                                          className: `goal-priority ${QJe[t.priority]}`,
+                                          children: ZJe[t.priority],
                                         }),
                                       ],
                                     }),
@@ -145683,41 +145638,7 @@ ${t}
           ],
         });
       }
-      function tYe() {
-        let e = new Date(),
-          t = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, `0`)}`,
-          n = `${e.getFullYear() + 1}-${String(e.getMonth() + 1).padStart(2, `0`)}`;
-        return [
-          {
-            id: `g1`,
-            name: `New phone`,
-            targetAmount: 6e4,
-            savedSoFar: 15e3,
-            targetDate: n,
-            category: `electronics`,
-            priority: `high`,
-          },
-          {
-            id: `g2`,
-            name: `Gaming console`,
-            targetAmount: 45e3,
-            savedSoFar: 5e3,
-            targetDate: n,
-            category: `entertainment`,
-            priority: `medium`,
-          },
-          {
-            id: `g3`,
-            name: `Emergency fund`,
-            targetAmount: 3e4,
-            savedSoFar: 3e4,
-            targetDate: t,
-            category: `savings`,
-            priority: `high`,
-          },
-        ];
-      }
-      var nYe = [
+      var eYe = [
           {
             id: `app-add-asset`,
             title: `Add an asset`,
@@ -145891,7 +145812,7 @@ The key is encrypted with your password and never leaves your browser except to 
 I'm not a financial adviser, so for big decisions also talk to a grown-up you trust.`,
           },
         ],
-        rYe = [
+        tYe = [
           {
             id: `net-worth`,
             title: `Net worth`,
@@ -146135,7 +146056,7 @@ Spending 200 on new headphones has an opportunity cost: that 200 could have been
 A real bank or service will never ask for your password by message.`,
           },
         ],
-        iYe = [
+        nYe = [
           {
             id: `how-much-save`,
             title: `How much should I save?`,
@@ -146192,7 +146113,7 @@ Most people are surprised by one small category — snacks, rides, subscriptions
 One month never decides your money story.`,
           },
         ],
-        aYe = [...nYe, ...rYe, ...iYe],
+        rYe = [...eYe, ...tYe, ...nYe],
         nX = [
           `What is net worth?`,
           `How do I add an asset?`,
@@ -146200,21 +146121,21 @@ One month never decides your money story.`,
           `How do I keep my data safe?`,
           `How should I budget my allowance?`,
         ],
-        oYe = new Set(
+        iYe = new Set(
           `the.a.an.is.are.was.were.be.been.being.what.how.do.does.did.i.my.me.to.of.in.on.for.and.or.can.you.with.about.it.this.that.should.why.when.which.if.get.have.has.will.got.at.by.from.as.am.not.no.so.too.please.tell.explain.meaning.means.much.many`.split(
             `.`,
           ),
         ),
-        sYe = (e) => e.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`);
-      function cYe(e, t) {
+        aYe = (e) => e.replace(/[.*+?^${}()|[\]\\]/g, `\\$&`);
+      function oYe(e, t) {
         let n = 0;
         for (let r of e.keywords)
-          RegExp(`(^|\\s)${sYe(r)}(?=\\s|$)`).test(t) && (n += r.includes(` `) ? 6 : 3);
+          RegExp(`(^|\\s)${aYe(r)}(?=\\s|$)`).test(t) && (n += r.includes(` `) ? 6 : 3);
         for (let r of e.title.toLowerCase().split(/[^a-z']+/))
-          r.length > 2 && !oYe.has(r) && t.includes(` ${r} `) && (n += 1);
+          r.length > 2 && !iYe.has(r) && t.includes(` ${r} `) && (n += 1);
         return n;
       }
-      function lYe(e, t = aYe) {
+      function sYe(e, t = rYe) {
         let n = (function (e) {
             return ` ${e
               .toLowerCase()
@@ -146224,14 +146145,14 @@ One month never decides your money story.`,
           })(e),
           r = null;
         for (let e of t) {
-          let t = cYe(e, n);
+          let t = oYe(e, n);
           t > 0 && (r === null || t > r.score) && (r = { entry: e, score: t });
         }
         return r && r.score >= 3 ? r.entry : null;
       }
-      var uYe = /^(hi|hey|hello|yo|hiya|sup|hi there|good (morning|afternoon|evening))\b/i,
-        dYe = /(thanks|thank you|thx|cheers)\b/i,
-        fYe =
+      var cYe = /^(hi|hey|hello|yo|hiya|sup|hi there|good (morning|afternoon|evening))\b/i,
+        lYe = /(thanks|thank you|thx|cheers)\b/i,
+        uYe =
           `I don't have a note on that one yet. Try one of these:
 
 ` +
@@ -146243,14 +146164,14 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function rX(e, t) {
         let n = e.trim();
         if (!n) return `Ask me anything about the app or a money word — I am listening!`;
-        if (uYe.test(n))
+        if (cYe.test(n))
           return `Hey! I'm Coach Kanaku, your money coach. Ask me how the app works or what any money word means — like net worth, budget or compound interest.`;
-        if (dYe.test(n))
+        if (lYe.test(n))
           return `Anytime! Come back whenever a money word shows up that you want decoded.`;
-        let r = lYe(n, t);
-        return r ? r.answer : fYe;
+        let r = sYe(n, t);
+        return r ? r.answer : uYe;
       }
-      async function pYe(e) {
+      async function dYe(e) {
         console.info(eN, `models.list start`);
         let t;
         try {
@@ -146287,21 +146208,21 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             .slice(0, 200)
         );
       }
-      function mYe(e, t) {
+      function fYe(e, t) {
         let n = t || {};
         return (e[e.length - 1] === `` ? [...e, ``] : e)
           .join((n.padRight ? ` ` : ``) + `,` + (n.padLeft === !1 ? `` : ` `))
           .trim();
       }
-      var hYe = /^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,
-        gYe = /^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,
-        _Ye = {};
+      var pYe = /^[$_\p{ID_Start}][$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,
+        mYe = /^[$_\p{ID_Start}][-$_\u{200C}\u{200D}\p{ID_Continue}]*$/u,
+        hYe = {};
       function iX(e, t) {
-        return ((t || _Ye).jsx ? gYe : hYe).test(e);
+        return ((t || hYe).jsx ? mYe : pYe).test(e);
       }
-      var vYe = /[ \t\n\f\r]/g;
+      var gYe = /[ \t\n\f\r]/g;
       function aX(e) {
-        return e.replace(vYe, ``) === ``;
+        return e.replace(gYe, ``) === ``;
       }
       var oX = class {
         constructor(e, t, n) {
@@ -146344,7 +146265,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           overloadedBoolean: () => pX,
           spaceSeparated: () => hX,
         }),
-        yYe = 0,
+        _Ye = 0,
         dX = vX(),
         fX = vX(),
         pX = vX(),
@@ -146353,7 +146274,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         gX = vX(),
         _X = vX();
       function vX() {
-        return 2 ** ++yYe;
+        return 2 ** ++_Ye;
       }
       var yX = Object.keys(uX),
         bX = class extends lX {
@@ -146444,7 +146365,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function TX(e, t) {
         return wX(e, t.toLowerCase());
       }
-      var bYe = SX({
+      var vYe = SX({
           attributes: {
             acceptcharset: `accept-charset`,
             classname: `class`,
@@ -146759,7 +146680,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           space: `html`,
           transform: TX,
         }),
-        xYe = SX({
+        yYe = SX({
           attributes: {
             accentHeight: `accent-height`,
             alignmentBaseline: `alignment-baseline`,
@@ -147345,7 +147266,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             return `xml:` + t.slice(3).toLowerCase();
           },
         }),
-        SYe = {
+        bYe = {
           classId: `classID`,
           dataType: `datatype`,
           itemId: `itemID`,
@@ -147364,22 +147285,22 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           xLinkType: `xlinkType`,
           xmlnsXLink: `xmlnsXlink`,
         },
-        CYe = /[A-Z]/g,
+        xYe = /[A-Z]/g,
         kX = /-[a-z]/g,
-        wYe = /^data[-\w.:]+$/i;
-      function TYe(e, t) {
+        SYe = /^data[-\w.:]+$/i;
+      function CYe(e, t) {
         let n = cX(t),
           r = t,
           i = lX;
         if (n in e.normal) return e.property[e.normal[n]];
-        if (n.length > 4 && n.slice(0, 4) === `data` && wYe.test(t)) {
+        if (n.length > 4 && n.slice(0, 4) === `data` && SYe.test(t)) {
           if (t.charAt(4) === `-`) {
-            let e = t.slice(5).replace(kX, DYe);
+            let e = t.slice(5).replace(kX, TYe);
             r = `data` + e.charAt(0).toUpperCase() + e.slice(1);
           } else {
             let e = t.slice(4);
             if (!kX.test(e)) {
-              let n = e.replace(CYe, EYe);
+              let n = e.replace(xYe, wYe);
               (n.charAt(0) !== `-` && (n = `-` + n), (t = `data` + n));
             }
           }
@@ -147387,43 +147308,43 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return new i(r, t);
       }
-      function EYe(e) {
+      function wYe(e) {
         return `-` + e.toLowerCase();
       }
-      function DYe(e) {
+      function TYe(e) {
         return e.charAt(1).toUpperCase();
       }
-      var OYe = sX([CX, bYe, EX, DX, OX], `html`),
-        AX = sX([CX, xYe, EX, DX, OX], `svg`),
+      var EYe = sX([CX, vYe, EX, DX, OX], `html`),
+        AX = sX([CX, yYe, EX, DX, OX], `svg`),
         jX = /\/\*(?:[^*]|\*(?!\/))*\*\//g,
-        kYe = /\n/g,
-        AYe = /^\s*/,
-        jYe = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/,
-        MYe = /^:\s*/,
-        NYe =
+        DYe = /\n/g,
+        OYe = /^\s*/,
+        kYe = /^(\*?[-#/*\\\w]+(\[[0-9a-z_-]+\])?)\s*/,
+        AYe = /^:\s*/,
+        jYe =
           /^((?:'(?:\\.|[^'\\])*'?|"(?:\\.|[^"\\])*"?|url\((?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^)]*)\)|[^};])+)/,
-        PYe = RegExp(
+        MYe = RegExp(
           `(\\\\[\\s\\S]|'(?:\\\\[\\s\\S]|[^'\\\\])*'|"(?:\\\\[\\s\\S]|[^"\\\\])*")|` + jX.source,
           `g`,
         ),
-        FYe = /^[;\s]*/,
-        IYe = `
+        NYe = /^[;\s]*/,
+        PYe = `
 `,
         MX = `/`,
         NX = `*`,
         PX = ``,
-        LYe = `comment`,
-        RYe = `declaration`;
-      function zYe(e, t) {
+        FYe = `comment`,
+        IYe = `declaration`;
+      function LYe(e, t) {
         if (typeof e != `string`) throw TypeError(`First argument must be a string`);
         if (!e) return [];
         t ||= {};
         var n = 1,
           r = 1;
         function i(e) {
-          var t = e.match(kYe);
+          var t = e.match(DYe);
           t && (n += t.length);
-          var i = e.lastIndexOf(IYe);
+          var i = e.lastIndexOf(PYe);
           r = ~i ? e.length - i : r + e.length;
         }
         function a() {
@@ -147456,7 +147377,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         }
         function l() {
-          c(AYe);
+          c(OYe);
         }
         function u(e) {
           for (var t; (t = d());) e.push(t);
@@ -147468,27 +147389,27 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             for (var n = 2; PX != e.charAt(n) && (NX != e.charAt(n) || MX != e.charAt(n + 1));) ++n;
             if (((n += 2), PX === e.charAt(n - 1))) return s(`End of comment missing`);
             var o = e.slice(2, n - 2);
-            return ((r += 2), i(o), (e = e.slice(n)), (r += 2), t({ type: LYe, comment: o }));
+            return ((r += 2), i(o), (e = e.slice(n)), (r += 2), t({ type: FYe, comment: o }));
           }
         }
         function f() {
           var e = a(),
-            t = c(jYe);
+            t = c(kYe);
           if (t) {
-            if ((d(), !c(MYe))) return s(`property missing ':'`);
-            var n = c(NYe),
+            if ((d(), !c(AYe))) return s(`property missing ':'`);
+            var n = c(jYe),
               r = e({
-                type: RYe,
+                type: IYe,
                 property: t[0].replace(jX, PX).trim(),
                 value: n
                   ? n[0]
-                      .replace(PYe, function (e, t) {
+                      .replace(MYe, function (e, t) {
                         return t || PX;
                       })
                       .trim()
                   : PX,
               });
-            return (c(FYe), r);
+            return (c(NYe), r);
           }
         }
         return (
@@ -147501,10 +147422,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           })()
         );
       }
-      function BYe(e, t) {
+      function RYe(e, t) {
         let n = null;
         if (!e || typeof e != `string`) return n;
-        let r = zYe(e),
+        let r = LYe(e),
           i = typeof t == `function`;
         return (
           r.forEach((e) => {
@@ -147615,13 +147536,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         source: { configurable: !0, enumerable: !0, writable: !0 },
       });
       var UX = {}.hasOwnProperty,
-        VYe = new Map(),
-        HYe = /[A-Z]/g,
-        UYe = /-([a-z])/g,
-        WYe = new Set([`table`, `tbody`, `thead`, `tfoot`, `tr`]),
-        GYe = new Set([`td`, `th`]),
+        zYe = new Map(),
+        BYe = /[A-Z]/g,
+        VYe = /-([a-z])/g,
+        HYe = new Set([`table`, `tbody`, `thead`, `tfoot`, `tr`]),
+        UYe = new Set([`td`, `th`]),
         WX = `https://github.com/syntax-tree/hast-util-to-jsx-runtime`;
-      function KYe(e, t) {
+      function WYe(e, t) {
         if (!t || t.Fragment === void 0) throw TypeError("Expected `Fragment` in options");
         let n = t.filePath || void 0,
           r;
@@ -147667,7 +147588,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             ignoreInvalidStyle: t.ignoreInvalidStyle || !1,
             passKeys: t.passKeys !== !1,
             passNode: t.passNode || !1,
-            schema: t.space === `svg` ? AX : OYe,
+            schema: t.space === `svg` ? AX : EYe,
             stylePropertyNameCase: t.stylePropertyNameCase || `dom`,
             tableCellAlignToStyle: t.tableCellAlignToStyle !== !1,
           },
@@ -147677,9 +147598,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           : i.create(e, i.Fragment, { children: a || void 0 }, void 0);
       }
       function GX(e, t, n) {
-        if (t.type === `element`) return qYe(e, t, n);
-        if (t.type === `mdxFlowExpression` || t.type === `mdxTextExpression`) return JYe(e, t);
-        if (t.type === `mdxJsxFlowElement` || t.type === `mdxJsxTextElement`) return YYe(e, t, n);
+        if (t.type === `element`) return GYe(e, t, n);
+        if (t.type === `mdxFlowExpression` || t.type === `mdxTextExpression`) return KYe(e, t);
+        if (t.type === `mdxJsxFlowElement` || t.type === `mdxJsxTextElement`) return qYe(e, t, n);
         if (t.type === `mdxjsEsm`)
           return (function (e, t) {
             if (t.data && t.data.estree && e.evaluater)
@@ -147693,16 +147614,16 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           })(e, t, n);
         if (t.type === `text`) return t.value;
       }
-      function qYe(e, t, n) {
+      function GYe(e, t, n) {
         let r = e.schema,
           i = r;
         (t.tagName.toLowerCase() === `svg` && r.space === `html` && ((i = AX), (e.schema = i)),
           e.ancestors.push(t));
         let a = YX(e, t.tagName, !1),
-          o = XYe(e, t),
+          o = JYe(e, t),
           s = JX(e, t);
         return (
-          WYe.has(t.tagName) &&
+          HYe.has(t.tagName) &&
             (s = s.filter(function (e) {
               return (
                 typeof e != `string` ||
@@ -147716,19 +147637,19 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           e.create(t, a, o, n)
         );
       }
-      function JYe(e, t) {
+      function KYe(e, t) {
         if (t.data && t.data.estree && e.evaluater) {
           let n = t.data.estree.body[0];
           return (n.type, e.evaluater.evaluateExpression(n.expression));
         }
         XX(e, t.position);
       }
-      function YYe(e, t, n) {
+      function qYe(e, t, n) {
         let r = e.schema,
           i = r;
         (t.name === `svg` && r.space === `html` && ((i = AX), (e.schema = i)), e.ancestors.push(t));
         let a = t.name === null ? e.Fragment : YX(e, t.name, !0),
-          o = ZYe(e, t),
+          o = YYe(e, t),
           s = JX(e, t);
         return (KX(e, o, a, t), qX(o, s), e.ancestors.pop(), (e.schema = r), e.create(t, a, o, n));
       }
@@ -147741,16 +147662,16 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           n && (e.children = n);
         }
       }
-      function XYe(e, t) {
+      function JYe(e, t) {
         let n = {},
           r,
           i;
         for (i in t.properties)
           if (i !== `children` && UX.call(t.properties, i)) {
-            let a = QYe(e, i, t.properties[i]);
+            let a = XYe(e, i, t.properties[i]);
             if (a) {
               let [i, o] = a;
-              e.tableCellAlignToStyle && i === `align` && typeof o == `string` && GYe.has(t.tagName)
+              e.tableCellAlignToStyle && i === `align` && typeof o == `string` && UYe.has(t.tagName)
                 ? (r = o)
                 : (n[i] = o);
             }
@@ -147761,7 +147682,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return n;
       }
-      function ZYe(e, t) {
+      function YYe(e, t) {
         let n = {};
         for (let r of t.attributes)
           if (r.type === `mdxJsxExpressionAttribute`) {
@@ -147789,7 +147710,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function JX(e, t) {
         let n = [],
           r = -1,
-          i = e.passKeys ? new Map() : VYe;
+          i = e.passKeys ? new Map() : zYe;
         for (; ++r < t.children.length;) {
           let a = t.children[r],
             o;
@@ -147810,38 +147731,38 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return n;
       }
-      function QYe(e, t, n) {
+      function XYe(e, t, n) {
         if (n == null || (typeof n == `number` && Number.isNaN(n))) return;
-        let r = TYe(e.schema, t);
+        let r = CYe(e.schema, t);
         return (
-          Array.isArray(n) && (n = r.commaSeparated ? mYe(n) : n.join(` `).trim()),
+          Array.isArray(n) && (n = r.commaSeparated ? fYe(n) : n.join(` `).trim()),
           r.property === `style`
             ? [
                 `style`,
                 typeof n == `object`
                   ? e.stylePropertyNameCase === `dom`
                     ? n
-                    : eXe(n)
-                  : $Ye(e, String(n)),
+                    : QYe(n)
+                  : ZYe(e, String(n)),
               ]
             : [
                 e.elementAttributeNameCase === `react` && r.space
-                  ? SYe[r.property] || r.property
+                  ? bYe[r.property] || r.property
                   : r.attribute,
                 n,
               ]
         );
       }
-      function $Ye(e, t) {
+      function ZYe(e, t) {
         let n = {};
         try {
-          BYe(t, function (t, r) {
+          RYe(t, function (t, r) {
             if (t && r) {
               let i = t;
               (i.slice(0, 2) !== `--` &&
                 ((i = i.toLowerCase()),
                 e.stylePropertyNameCase === `dom` &&
-                  (i.slice(0, 4) === `-ms-` && (i = i.slice(1)), (i = i.replace(UYe, rXe)))),
+                  (i.slice(0, 4) === `-ms-` && (i = i.slice(1)), (i = i.replace(VYe, tXe)))),
                 (n[i] = r));
             }
           });
@@ -147907,21 +147828,21 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           n
         );
       }
-      function eXe(e) {
+      function QYe(e) {
         let t = {},
           n;
-        for (n in e) UX.call(e, n) && (t[tXe(n)] = e[n]);
+        for (n in e) UX.call(e, n) && (t[$Ye(n)] = e[n]);
         return t;
       }
-      function tXe(e) {
+      function $Ye(e) {
         if (e.slice(0, 2) === `--`) return e;
-        let t = e.replace(HYe, nXe);
+        let t = e.replace(BYe, eXe);
         return (t.slice(0, 3) === `ms-` && (t = `-` + t), t);
       }
-      function nXe(e) {
+      function eXe(e) {
         return `-` + e.toLowerCase();
       }
-      function rXe(e, t) {
+      function tXe(e, t) {
         return t.toUpperCase();
       }
       var ZX = {
@@ -147937,9 +147858,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           poster: [`video`],
           src: [`audio`, `embed`, `iframe`, `img`, `input`, `script`, `source`, `track`, `video`],
         },
-        iXe = {};
+        nXe = {};
       function QX(e, t) {
-        let n = t || iXe;
+        let n = t || nXe;
         return $X(
           e,
           typeof n.includeImageAlt != `boolean` || n.includeImageAlt,
@@ -147986,10 +147907,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function oZ(e) {
         let t = {},
           n = -1;
-        for (; ++n < e.length;) aXe(t, e[n]);
+        for (; ++n < e.length;) rXe(t, e[n]);
         return t;
       }
-      function aXe(e, t) {
+      function rXe(e, t) {
         let n;
         for (n in t) {
           let r = (aZ.call(e, n) ? e[n] : void 0) || (e[n] = {}),
@@ -147999,11 +147920,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             for (a in i) {
               aZ.call(r, a) || (r[a] = []);
               let e = i[a];
-              oXe(r[a], Array.isArray(e) ? e : e ? [e] : []);
+              iXe(r[a], Array.isArray(e) ? e : e ? [e] : []);
             }
         }
       }
-      function oXe(e, t) {
+      function iXe(e, t) {
         let n = -1,
           r = [];
         for (; ++n < t.length;) (t[n].add === `after` ? e : r).push(t[n]);
@@ -148032,12 +147953,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       }
       var lZ = yZ(/[A-Za-z]/),
         uZ = yZ(/[\dA-Za-z]/),
-        sXe = yZ(/[#-'*+\--9=?A-Z^-~]/);
+        aXe = yZ(/[#-'*+\--9=?A-Z^-~]/);
       function dZ(e) {
         return e !== null && (e < 32 || e === 127);
       }
       var fZ = yZ(/\d/),
-        cXe = yZ(/[\dA-Fa-f]/),
+        oXe = yZ(/[\dA-Fa-f]/),
         pZ = yZ(/[!-/:-@[-`{-~]/);
       function mZ(e) {
         return e !== null && e < -2;
@@ -148099,7 +148020,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return o >= i ? t(e) : n(e);
         }
       }
-      var lXe = {
+      var sXe = {
           tokenize: function (e) {
             let t = e.attempt(
                 this.parser.constructs.contentInitial,
@@ -148172,7 +148093,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let o = [t, n, r];
         (e.map.push(o), e.index.set(t, o));
       }
-      var uXe = {
+      var cXe = {
           tokenize: function (e) {
             let t = this,
               n = [],
@@ -148434,7 +148355,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function kZ(e, t) {
         ((e.column += t), (e.offset += t), (e._bufferIndex += t));
       }
-      var dXe = {
+      var lXe = {
           name: `autolink`,
           tokenize: function (e, t, n) {
             let r = 0;
@@ -148474,7 +148395,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   : (e.consume(r), s);
             }
             function c(t) {
-              return t === 64 ? (e.consume(t), l) : sXe(t) ? (e.consume(t), c) : n(t);
+              return t === 64 ? (e.consume(t), l) : aXe(t) ? (e.consume(t), c) : n(t);
             }
             function l(e) {
               return uZ(e) ? u(e) : n(e);
@@ -148615,7 +148536,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   e.exit(`characterReferenceMarkerHexadecimal`),
                   e.enter(`characterReferenceValue`),
                   (a = 6),
-                  (o = cXe),
+                  (o = oXe),
                   l)
                 : (e.enter(`characterReferenceValue`), (a = 7), (o = fZ), l(t));
             }
@@ -148775,7 +148696,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               return t === null
                 ? a(t)
                 : mZ(t)
-                  ? e.attempt(fXe, r, a)(t)
+                  ? e.attempt(uXe, r, a)(t)
                   : (e.enter(`codeFlowValue`), i(t));
             }
             function i(t) {
@@ -148786,7 +148707,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        fXe = {
+        uXe = {
           partial: !0,
           tokenize: function (e, t, n) {
             let r = this;
@@ -148803,7 +148724,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        pXe = {
+        dXe = {
           name: `codeText`,
           previous: function (e) {
             return e !== 96 || this.events[this.events.length - 1][1].type === `characterEscape`;
@@ -148874,7 +148795,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        mXe = class {
+        fXe = class {
           constructor(e) {
             ((this.left = e ? [...e] : []), (this.right = []));
           }
@@ -148964,7 +148885,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           s,
           c,
           l,
-          u = new mXe(e);
+          u = new fXe(e);
         for (; ++n < u.length;) {
           for (; n in t;) n = t[n];
           if (
@@ -148979,7 +148900,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             for (; ++a < c.length && c[a][1].type !== `content`;)
               c[a][1].type === `chunkText` && ((c[a][1]._isInFirstContentOfListItem = !0), a++);
           if (r[0] === `enter`)
-            r[1].contentType && (Object.assign(t, hXe(u, n)), (n = t[n]), (l = !0));
+            r[1].contentType && (Object.assign(t, pXe(u, n)), (n = t[n]), (l = !0));
           else if (r[1]._container) {
             for (a = n, i = void 0; a--;)
               if ((o = u.get(a))[1].type === `lineEnding` || o[1].type === `lineEndingBlank`)
@@ -148996,7 +148917,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return (rZ(e, 0, 1 / 0, u.slice(0)), !l);
       }
-      function hXe(e, t) {
+      function pXe(e, t) {
         let n = e.get(t)[1],
           r = e.get(t)[2],
           i = t - 1,
@@ -149048,7 +148969,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ((l[m + c[f][0]] = m + c[f][1]), (m += c[f][1] - c[f][0] - 1));
         return l;
       }
-      var gXe = {
+      var mXe = {
           resolve: function (e) {
             return (RZ(e), e);
           },
@@ -149060,7 +148981,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               );
             };
             function r(t) {
-              return t === null ? i(t) : mZ(t) ? e.check(_Xe, a, i)(t) : (e.consume(t), r);
+              return t === null ? i(t) : mZ(t) ? e.check(hXe, a, i)(t) : (e.consume(t), r);
             }
             function i(n) {
               return (e.exit(`chunkContent`), e.exit(`content`), t(n));
@@ -149076,7 +148997,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        _Xe = {
+        hXe = {
           partial: !0,
           tokenize: function (e, t, n) {
             let r = this;
@@ -149216,7 +149137,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               : t(i);
         }
       }
-      var vXe = {
+      var gXe = {
           name: `definition`,
           tokenize: function (e, t, n) {
             let r = this,
@@ -149261,7 +149182,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               )(t);
             }
             function c(t) {
-              return e.attempt(yXe, l, l)(t);
+              return e.attempt(_Xe, l, l)(t);
             }
             function l(t) {
               return gZ(t) ? xZ(e, u, `whitespace`)(t) : u(t);
@@ -149273,7 +149194,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        yXe = {
+        _Xe = {
           partial: !0,
           tokenize: function (e, t, n) {
             return function (t) {
@@ -149297,7 +149218,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        bXe = {
+        vXe = {
           name: `hardBreakEscape`,
           tokenize: function (e, t, n) {
             return function (t) {
@@ -149308,7 +149229,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        xXe = {
+        yXe = {
           name: `headingAtx`,
           resolve: function (e, t) {
             let n = e.length - 2,
@@ -149378,7 +149299,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             `.`,
           ),
         WZ = [`pre`, `script`, `style`, `textarea`],
-        SXe = {
+        bXe = {
           concrete: !0,
           name: `htmlFlow`,
           resolveTo: function (e) {
@@ -149522,7 +149443,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                       : t === 93 && i === 5
                         ? (e.consume(t), de)
                         : mZ(t) && (i === 6 || i === 7)
-                          ? (e.exit(`htmlFlowData`), e.check(CXe, me, ae)(t))
+                          ? (e.exit(`htmlFlowData`), e.check(xXe, me, ae)(t))
                           : t === null || mZ(t)
                             ? (e.exit(`htmlFlowData`), ae(t))
                             : (e.consume(t), ie);
@@ -149569,7 +149490,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        CXe = {
+        xXe = {
           partial: !0,
           tokenize: function (e, t, n) {
             return function (r) {
@@ -149579,7 +149500,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             };
           },
         },
-        wXe = {
+        SXe = {
           name: `htmlText`,
           tokenize: function (e, t, n) {
             let r = this,
@@ -149852,15 +149773,15 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             };
             function s(t) {
               return t === 40
-                ? e.attempt(TXe, l, o ? l : u)(t)
+                ? e.attempt(CXe, l, o ? l : u)(t)
                 : t === 91
-                  ? e.attempt(EXe, l, o ? c : u)(t)
+                  ? e.attempt(wXe, l, o ? c : u)(t)
                   : o
                     ? l(t)
                     : u(t);
             }
             function c(t) {
-              return e.attempt(DXe, l, u)(t);
+              return e.attempt(TXe, l, u)(t);
             }
             function l(e) {
               return (i.pop(), t(e));
@@ -149870,7 +149791,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        TXe = {
+        CXe = {
           tokenize: function (e, t, n) {
             return function (t) {
               return (
@@ -149924,7 +149845,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        EXe = {
+        wXe = {
           tokenize: function (e, t, n) {
             let r = this;
             return function (t) {
@@ -149942,7 +149863,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        DXe = {
+        TXe = {
           tokenize: function (e, t, n) {
             return function (t) {
               return (
@@ -149964,7 +149885,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        OXe = {
+        EXe = {
           name: `labelStartImage`,
           resolveAll: GZ.resolveAll,
           tokenize: function (e, t, n) {
@@ -149995,7 +149916,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        kXe = {
+        DXe = {
           name: `labelStartLink`,
           resolveAll: GZ.resolveAll,
           tokenize: function (e, t, n) {
@@ -150072,7 +149993,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                         i(n))
                       : ((r.containerState.furtherBlankLines = void 0),
                         (r.containerState.initialBlankLine = void 0),
-                        e.attempt(jXe, t, i)(n));
+                        e.attempt(kXe, t, i)(n));
                   },
                 )
               );
@@ -150135,7 +150056,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 e.consume(t),
                 e.exit(`listItemMarker`),
                 (r.containerState.marker = r.containerState.marker || t),
-                e.check(AZ, r.interrupt ? n : l, e.attempt(AXe, d, u))
+                e.check(AZ, r.interrupt ? n : l, e.attempt(OXe, d, u))
               );
             }
             function l(e) {
@@ -150157,7 +150078,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        AXe = {
+        OXe = {
           partial: !0,
           tokenize: function (e, t, n) {
             let r = this;
@@ -150172,7 +150093,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             );
           },
         },
-        jXe = {
+        kXe = {
           partial: !0,
           tokenize: function (e, t, n) {
             let r = this;
@@ -150259,7 +150180,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        MXe = {
+        AXe = {
           tokenize: function (e) {
             let t = this,
               n = e.attempt(
@@ -150278,7 +150199,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 e.attempt(
                   this.parser.constructs.flowInitial,
                   r,
-                  xZ(e, e.attempt(this.parser.constructs.flow, r, e.attempt(gXe, r)), `linePrefix`),
+                  xZ(e, e.attempt(this.parser.constructs.flow, r, e.attempt(mXe, r)), `linePrefix`),
                 ),
               );
             return n;
@@ -150295,12 +150216,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             }
           },
         },
-        NXe = { resolveAll: ZZ() },
-        PXe = XZ(`string`),
-        FXe = XZ(`text`);
+        jXe = { resolveAll: ZZ() },
+        MXe = XZ(`string`),
+        NXe = XZ(`text`);
       function XZ(e) {
         return {
-          resolveAll: ZZ(e === `text` ? IXe : void 0),
+          resolveAll: ZZ(e === `text` ? PXe : void 0),
           tokenize: function (t) {
             let n = this,
               r = this.parser.constructs[e],
@@ -150344,7 +150265,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return e ? e(t, n) : t;
         };
       }
-      function IXe(e, t) {
+      function PXe(e, t) {
         let n = new CZ(),
           r = 0;
         for (; ++r <= e.length;)
@@ -150391,18 +150312,18 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         return (n.consume(e), e);
       }
-      var LXe = s({
-          attentionMarkers: () => GXe,
-          contentInitial: () => zXe,
-          disable: () => KXe,
-          document: () => RXe,
-          flow: () => VXe,
-          flowInitial: () => BXe,
-          insideSpan: () => WXe,
-          string: () => HXe,
-          text: () => UXe,
+      var FXe = s({
+          attentionMarkers: () => UXe,
+          contentInitial: () => LXe,
+          disable: () => WXe,
+          document: () => IXe,
+          flow: () => zXe,
+          flowInitial: () => RXe,
+          insideSpan: () => HXe,
+          string: () => BXe,
+          text: () => VXe,
         }),
-        RXe = {
+        IXe = {
           42: JZ,
           43: JZ,
           45: JZ,
@@ -150418,28 +150339,28 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           57: JZ,
           62: jZ,
         },
-        zXe = { 91: vXe },
-        BXe = { [-2]: IZ, [-1]: IZ, 32: IZ },
-        VXe = { 35: xXe, 42: qZ, 45: [YZ, qZ], 60: SXe, 61: YZ, 95: qZ, 96: FZ, 126: FZ },
-        HXe = { 38: NZ, 92: MZ },
-        UXe = {
+        LXe = { 91: gXe },
+        RXe = { [-2]: IZ, [-1]: IZ, 32: IZ },
+        zXe = { 35: yXe, 42: qZ, 45: [YZ, qZ], 60: bXe, 61: YZ, 95: qZ, 96: FZ, 126: FZ },
+        BXe = { 38: NZ, 92: MZ },
+        VXe = {
           [-5]: KZ,
           [-4]: KZ,
           [-3]: KZ,
-          33: OXe,
+          33: EXe,
           38: NZ,
           42: OZ,
-          60: [dXe, wXe],
-          91: kXe,
-          92: [bXe, MZ],
+          60: [lXe, SXe],
+          91: DXe,
+          92: [vXe, MZ],
           93: GZ,
           95: OZ,
-          96: pXe,
+          96: dXe,
         },
-        WXe = { null: [OZ, NXe] },
-        GXe = { null: [42, 95] },
-        KXe = { null: [] };
-      function qXe(e, t, n) {
+        HXe = { null: [OZ, jXe] },
+        UXe = { null: [42, 95] },
+        WXe = { null: [] };
+      function GXe(e, t, n) {
         let r = {
             _bufferIndex: -1,
             _index: 0,
@@ -150487,7 +150408,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             parser: e,
             previous: null,
             sliceSerialize: function (e, t) {
-              return YXe(d(e), t);
+              return qXe(d(e), t);
             },
             sliceStream: d,
             write: function (e) {
@@ -150501,7 +150422,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           u = t.tokenize.call(l, c);
         return (t.resolveAll && a.push(t), l);
         function d(e) {
-          return JXe(o, e);
+          return KXe(o, e);
         }
         function f() {
           let { _bufferIndex: e, _index: t, line: n, column: i, offset: a } = r;
@@ -150592,7 +150513,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           r.line in i && r.column < 2 && ((r.column = i[r.line]), (r.offset += i[r.line] - 1));
         }
       }
-      function JXe(e, t) {
+      function KXe(e, t) {
         let n = t.start._index,
           r = t.start._bufferIndex,
           i = t.end._index,
@@ -150608,7 +150529,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return o;
       }
-      function YXe(e, t) {
+      function qXe(e, t) {
         let n = -1,
           r = [],
           i;
@@ -150643,26 +150564,26 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return r.join(``);
       }
-      function XXe(e) {
+      function JXe(e) {
         let t = {
-          constructs: oZ([LXe, ...((e || {}).extensions || [])]),
-          content: n(lXe),
+          constructs: oZ([FXe, ...((e || {}).extensions || [])]),
+          content: n(sXe),
           defined: [],
-          document: n(uXe),
-          flow: n(MXe),
+          document: n(cXe),
+          flow: n(AXe),
           lazy: {},
-          string: n(PXe),
-          text: n(FXe),
+          string: n(MXe),
+          text: n(NXe),
         };
         return t;
         function n(e) {
           return function (n) {
-            return qXe(t, e, n);
+            return GXe(t, e, n);
           };
         }
       }
       var QZ = /[\0\t\n\r]/g;
-      function ZXe() {
+      function YXe() {
         let e = 1,
           t = ``,
           n = !0,
@@ -150704,8 +150625,8 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return (o && (r && s.push(-5), t && s.push(t), s.push(null)), s);
         };
       }
-      var QXe = /\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;
-      function $Xe(e, t, n) {
+      var XXe = /\\([!-/:-@[-`{-~])|&(#(?:\d{1,7}|x[\da-f]{1,6})|[\da-z]{1,31});/gi;
+      function ZXe(e, t, n) {
         if (t) return t;
         if (n.charCodeAt(0) === 35) {
           let e = n.charCodeAt(1),
@@ -150715,22 +150636,22 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         return nZ(n) || e;
       }
       var $Z = {}.hasOwnProperty;
-      function eZe(e, t, n) {
+      function QXe(e, t, n) {
         return (
           t && typeof t == `object` && ((n = t), (t = void 0)),
-          tZe(n)(
+          $Xe(n)(
             (function (e) {
               for (; !RZ(e););
               return e;
             })(
-              XXe(n)
+              JXe(n)
                 .document()
-                .write(ZXe()(e, t, !0)),
+                .write(YXe()(e, t, !0)),
             ),
           )
         );
       }
-      function tZe(e) {
+      function $Xe(e) {
         let t = {
           afterExit: [],
           beforeEnter: [],
@@ -150937,7 +150858,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             labelText: function (e) {
               let t = this.sliceSerialize(e),
                 n = this.stack[this.stack.length - 2];
-              ((n.label = t.replace(QXe, $Xe)), (n.identifier = cZ(t).toLowerCase()));
+              ((n.label = t.replace(XXe, ZXe)), (n.identifier = cZ(t).toLowerCase()));
             },
             lineEnding: function (e) {
               let n = this.stack[this.stack.length - 1];
@@ -151211,10 +151132,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let n = -1;
         for (; ++n < t.length;) {
           let r = t[n];
-          Array.isArray(r) ? tQ(e, r) : nZe(e, r);
+          Array.isArray(r) ? tQ(e, r) : eZe(e, r);
         }
       }
-      function nZe(e, t) {
+      function eZe(e, t) {
         let n;
         for (n in t)
           if ($Z.call(t, n))
@@ -151257,10 +151178,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 `) is still open`,
         );
       }
-      function rZe(e) {
+      function tZe(e) {
         let t = this;
         t.parser = function (n) {
-          return eZe(n, {
+          return QXe(n, {
             ...t.data(`settings`),
             ...e,
             extensions: t.data(`micromarkExtensions`) || [],
@@ -151286,7 +151207,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let o = i[i.length - 1];
         return (o && o.type === `text` ? (o.value += r) : i.push({ type: `text`, value: r }), i);
       }
-      function iZe(e) {
+      function nZe(e) {
         let t = !1;
         if (e.type === `list`) {
           t = e.spread || !1;
@@ -151302,7 +151223,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       }
       var aQ = 9,
         oQ = 32;
-      function aZe(e) {
+      function rZe(e) {
         let t = String(e),
           n = /\r?\n|\r/g,
           r = n.exec(t),
@@ -151327,7 +151248,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return i > r ? e.slice(r, i) : ``;
       }
-      var oZe = {
+      var iZe = {
         blockquote: function (e, t) {
           let n = {
             type: `element`,
@@ -151463,7 +151384,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         },
         listItem: function (e, t, n) {
           let r = e.all(t),
-            i = n ? iZe(n) : iQ(t),
+            i = n ? nZe(n) : iQ(t),
             a = {},
             o = [];
           if (typeof t.checked == `boolean`) {
@@ -151589,7 +151510,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return (e.patch(t, l), e.applyData(t, l));
         },
         text: function (e, t) {
-          let n = { type: `text`, value: aZe(String(t.value)) };
+          let n = { type: `text`, value: rZe(String(t.value)) };
           return (e.patch(t, n), e.applyData(t, n));
         },
         thematicBreak: function (e, t) {
@@ -151603,7 +151524,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       };
       function cQ() {}
       var { defineProperty: lQ } = Object,
-        { hasOwnProperty: sZe } = Object.prototype,
+        { hasOwnProperty: aZe } = Object.prototype,
         uQ = typeof self == `object` ? self : globalThis,
         dQ = (e, t) => {
           switch (e) {
@@ -151619,7 +151540,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
           return new uQ[e](t);
         },
-        cZe = (e, t) => {
+        oZe = (e, t) => {
           let n = (t, n) => (e.set(n, t), t),
             r = (i) => {
               if (e.has(i)) return e.get(i);
@@ -151664,7 +151585,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   let { name: e, message: t } = o,
                     a = n(typeof uQ[e] == `function` ? dQ(e, t) : Error(t), i);
                   return (
-                    sZe.call(o, `cause`) &&
+                    aZe.call(o, `cause`) &&
                       lQ(a, `cause`, { value: r(o.cause), configurable: !0, writable: !0 }),
                     a
                   );
@@ -151686,14 +151607,14 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             };
           return r;
         },
-        fQ = (e) => cZe(new Map(), e)(0),
+        fQ = (e) => oZe(new Map(), e)(0),
         pQ = ``,
-        { toString: lZe } = {},
-        { keys: uZe, is: dZe, getOwnPropertyDescriptor: fZe } = Object,
+        { toString: sZe } = {},
+        { keys: cZe, is: lZe, getOwnPropertyDescriptor: uZe } = Object,
         mQ = (e) => {
           let t = typeof e;
           if (t !== `object` || !e) return [0, t];
-          let n = lZe.call(e).slice(8, -1);
+          let n = sZe.call(e).slice(8, -1);
           switch (n) {
             case `Array`:
               return [1, pQ];
@@ -151717,7 +151638,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               : [2, n];
         },
         hQ = ([e, t]) => e === 0 && (t === `function` || t === `symbol`),
-        pZe = (e, t, n, r) => {
+        dZe = (e, t, n, r) => {
           let i = (e, t) => {
               let i = r.push(e) - 1;
               return (n.set(t, i), i);
@@ -151733,7 +151654,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                       ((s = 8), (t = o.toString()));
                       break;
                     case `number`:
-                      if (!o && dZe(o, -0)) return r.push([`-0`]) - 1;
+                      if (!o && lZe(o, -0)) return r.push([`-0`]) - 1;
                       break;
                     case `function`:
                     case `symbol`:
@@ -151773,7 +151694,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   if (t && `toJSON` in o) return a(o.toJSON());
                   let n = [],
                     r = i([s, n], o);
-                  for (let t of uZe(o)) (e || !hQ(mQ(o[t]))) && n.push([a(t), a(o[t])]);
+                  for (let t of cZe(o)) (e || !hQ(mQ(o[t]))) && n.push([a(t), a(o[t])]);
                   return r;
                 }
                 case 3:
@@ -151798,7 +151719,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               let { message: l } = o,
                 u = { name: c, message: l },
                 d = i([s, u], o),
-                f = fZe(o, `cause`);
+                f = uZe(o, `cause`);
               if (f && `value` in f) {
                 let t = f.value;
                 (e || !hQ(mQ(t))) && (u.cause = a(t));
@@ -151809,13 +151730,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         },
         gQ = (e, { json: t, lossy: n } = {}) => {
           let r = [];
-          return (pZe(!(t || n), !!t, new Map(), r)(e), r);
+          return (dZe(!(t || n), !!t, new Map(), r)(e), r);
         },
         _Q =
           typeof structuredClone == `function`
             ? (e, t) => (t && (`json` in t || `lossy` in t) ? fQ(gQ(e, t)) : structuredClone(e))
             : (e, t) => fQ(gQ(e, t));
-      function mZe(e, t) {
+      function fZe(e, t) {
         let n = [{ type: `text`, value: `↩` }];
         return (
           t > 1 &&
@@ -151828,14 +151749,14 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           n
         );
       }
-      function hZe(e, t) {
+      function pZe(e, t) {
         return `Back to reference ` + (e + 1) + (t > 1 ? `-` + t : ``);
       }
-      function gZe(e) {
+      function mZe(e) {
         let t =
             typeof e.options.clobberPrefix == `string` ? e.options.clobberPrefix : `user-content-`,
-          n = e.options.footnoteBackContent || mZe,
-          r = e.options.footnoteBackLabel || hZe,
+          n = e.options.footnoteBackContent || fZe,
+          r = e.options.footnoteBackLabel || pZe,
           i = e.options.footnoteLabel || `Footnotes`,
           a = e.options.footnoteLabelTagName || `h2`,
           o = e.options.footnoteLabelProperties || { className: [`sr-only`] },
@@ -151914,9 +151835,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           };
       }
       var vQ = function (e) {
-        if (e == null) return yZe;
+        if (e == null) return _Ze;
         if (typeof e == `function`) return yQ(e);
-        if (typeof e == `object`) return Array.isArray(e) ? _Ze(e) : vZe(e);
+        if (typeof e == `object`) return Array.isArray(e) ? hZe(e) : gZe(e);
         if (typeof e == `string`)
           return (function (e) {
             return yQ(function (t) {
@@ -151925,7 +151846,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           })(e);
         throw Error(`Expected function, string, or object as test`);
       };
-      function _Ze(e) {
+      function hZe(e) {
         let t = [],
           n = -1;
         for (; ++n < e.length;) t[n] = vQ(e[n]);
@@ -151935,7 +151856,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return !1;
         });
       }
-      function vZe(e) {
+      function gZe(e) {
         let t = e;
         return yQ(function (n) {
           let r = n,
@@ -151954,11 +151875,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         };
       }
-      function yZe() {
+      function _Ze() {
         return !0;
       }
       var bQ = [],
-        bZe = `skip`;
+        vZe = `skip`;
       function xQ(e, t, n, r) {
         if (!e || typeof e != `object`)
           throw Error("Unexpected value `" + e + "` for `tree`, expected node");
@@ -152052,9 +151973,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         (typeof n == `function` || (n && typeof n == `object`)
           ? ((i = t), (a = n), (o = r))
           : ((a = t), (o = n)),
-          typeof a == `function` ? xQ(e, i, wQ(a), o) : xQ(e, i, xZe(a), o));
+          typeof a == `function` ? xQ(e, i, wQ(a), o) : xQ(e, i, yZe(a), o));
       }
-      function xZe(e) {
+      function yZe(e) {
         return !e || typeof e != `object`
           ? e
           : {
@@ -152068,9 +151989,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         };
       }
       var TQ = {}.hasOwnProperty,
-        SZe = {};
-      function CZe(e, t) {
-        let n = t || SZe,
+        bZe = {};
+      function xZe(e, t) {
+        let n = t || bZe,
           r = new Map(),
           i = new Map(),
           a = {
@@ -152097,12 +152018,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               }
               return t;
             },
-            applyData: TZe,
+            applyData: CZe,
             definitionById: r,
             footnoteById: i,
             footnoteCounts: new Map(),
             footnoteOrder: [],
-            handlers: { ...oZe, ...n.handlers },
+            handlers: { ...iZe, ...n.handlers },
             one: function (e, t) {
               let { type: n } = e,
                 r = a.handlers[n];
@@ -152114,11 +152035,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 }
                 return _Q(e);
               }
-              return (a.options.unknownHandler || EZe)(a, e, t);
+              return (a.options.unknownHandler || wZe)(a, e, t);
             },
             options: n,
-            patch: wZe,
-            wrap: DZe,
+            patch: SZe,
+            wrap: TZe,
           };
         return (
           CQ(e, function (e) {
@@ -152130,7 +152051,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           a
         );
       }
-      function wZe(e, t) {
+      function SZe(e, t) {
         e.position &&
           (t.position = (function (e) {
             let t = IX(e),
@@ -152138,7 +152059,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             if (t && n) return { start: t, end: n };
           })(e));
       }
-      function TZe(e, t) {
+      function CZe(e, t) {
         let n = t;
         if (e && e.data) {
           let { hChildren: t, hName: r, hProperties: i } = e.data;
@@ -152156,7 +152077,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return n;
       }
-      function EZe(e, t) {
+      function wZe(e, t) {
         let n = t.data || {},
           r =
             `value` in t && !(TQ.call(n, `hProperties`) || TQ.call(n, `hChildren`))
@@ -152164,7 +152085,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               : { type: `element`, tagName: `div`, properties: {}, children: e.all(t) };
         return (e.patch(t, r), e.applyData(t, r));
       }
-      function DZe(e, t) {
+      function TZe(e, t) {
         let n = [],
           r = -1;
         for (
@@ -152201,9 +152122,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         return e.slice(t);
       }
       function DQ(e, t) {
-        let n = CZe(e, t),
+        let n = xZe(e, t),
           r = n.one(e, void 0),
-          i = gZe(n),
+          i = mZe(n),
           a = Array.isArray(r)
             ? { type: `root`, children: r }
             : r || { type: `root`, children: [] };
@@ -152221,7 +152142,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           a
         );
       }
-      function OZe(e, t) {
+      function EZe(e, t) {
         return e && `run` in e
           ? async function (n, r) {
               let i = DQ(n, { file: r, ...t });
@@ -152234,7 +152155,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function OQ(e) {
         if (e) throw e;
       }
-      var kZe = o((e, t) => {
+      var DZe = o((e, t) => {
         var n = Object.prototype.hasOwnProperty,
           r = Object.prototype.toString,
           i = Object.defineProperty,
@@ -152305,7 +152226,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           !(Symbol.iterator in e)
         );
       }
-      function AZe() {
+      function OZe() {
         let e = [],
           t = {
             run: function (...t) {
@@ -152320,7 +152241,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 if (a) r(a);
                 else {
                   for (; ++c < t.length;) (o[c] === null || o[c] === void 0) && (o[c] = t[c]);
-                  ((t = o), s ? jZe(s, i)(...o) : r(null, ...o));
+                  ((t = o), s ? kZe(s, i)(...o) : r(null, ...o));
                 }
               }
             },
@@ -152332,7 +152253,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           };
         return t;
       }
-      function jZe(e, t) {
+      function kZe(e, t) {
         let n;
         return function (...t) {
           let a = e.length > t.length,
@@ -152442,21 +152363,21 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           let t = -1,
             n;
           for (; ++t < e.length;) (jQ(e[t]), e[t] && (n = n === void 0 ? e[t] : n + `/` + e[t]));
-          return n === void 0 ? `.` : MZe(n);
+          return n === void 0 ? `.` : AZe(n);
         },
         sep: `/`,
       };
-      function MZe(e) {
+      function AZe(e) {
         jQ(e);
         let t = e.codePointAt(0) === 47,
-          n = NZe(e, !t);
+          n = jZe(e, !t);
         return (
           n.length === 0 && !t && (n = `.`),
           n.length > 0 && e.codePointAt(e.length - 1) === 47 && (n += `/`),
           t ? `/` + n : n
         );
       }
-      function NZe(e, t) {
+      function jZe(e, t) {
         let n = ``,
           r = 0,
           i = -1,
@@ -152505,7 +152426,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         if (typeof e != `string`)
           throw TypeError(`Path must be a string. Received ` + JSON.stringify(e));
       }
-      var PZe = {
+      var MZe = {
         cwd: function () {
           return `/`;
         },
@@ -152521,7 +152442,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           e.auth === void 0
         );
       }
-      function FZe(e) {
+      function NZe(e) {
         if (typeof e == `string`) e = new URL(e);
         else if (!MQ(e)) {
           let t = TypeError(
@@ -152535,9 +152456,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           let e = TypeError(`The URL must be of scheme file`);
           throw ((e.code = `ERR_INVALID_URL_SCHEME`), e);
         }
-        return IZe(e);
+        return PZe(e);
       }
-      function IZe(e) {
+      function PZe(e) {
         if (e.hostname !== ``) {
           let e = TypeError(`File URL host must be "localhost" or empty on darwin`);
           throw ((e.code = `ERR_INVALID_FILE_URL_HOST`), e);
@@ -152561,11 +152482,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             ((t = e
               ? MQ(e)
                 ? { path: e }
-                : typeof e == `string` || LZe(e)
+                : typeof e == `string` || FZe(e)
                   ? { value: e }
                   : e
               : {}),
-              (this.cwd = `cwd` in t ? `` : PZe.cwd()),
+              (this.cwd = `cwd` in t ? `` : MZe.cwd()),
               (this.data = {}),
               (this.history = []),
               (this.messages = []),
@@ -152610,7 +152531,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             return this.history[this.history.length - 1];
           }
           set path(e) {
-            (MQ(e) && (e = FZe(e)), IQ(e, `path`), this.path !== e && this.history.push(e));
+            (MQ(e) && (e = NZe(e)), IQ(e, `path`), this.path !== e && this.history.push(e));
           }
           get stem() {
             return typeof this.path == `string` ? AQ.basename(this.path, this.extname) : void 0;
@@ -152655,10 +152576,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function LQ(e, t) {
         if (!e) throw Error("Setting `" + t + "` requires `path` to be set too");
       }
-      function LZe(e) {
+      function FZe(e) {
         return !!(e && typeof e == `object` && `byteLength` in e && `byteOffset` in e);
       }
-      var RZe = function (e) {
+      var IZe = function (e) {
           let t = this.constructor.prototype,
             n = t[e],
             r = function () {
@@ -152666,9 +152587,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             };
           return (Object.setPrototypeOf(r, t), r);
         },
-        RQ = l(kZe(), 1),
-        zZe = {}.hasOwnProperty,
-        BZe = new (class e extends RZe {
+        RQ = l(DZe(), 1),
+        LZe = {}.hasOwnProperty,
+        RZe = new (class e extends IZe {
           constructor() {
             (super(`copy`),
               (this.Compiler = void 0),
@@ -152679,7 +152600,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               (this.frozen = void 0),
               (this.namespace = {}),
               (this.parser = void 0),
-              (this.transformers = AZe()));
+              (this.transformers = OZe()));
           }
           copy() {
             let t = new e(),
@@ -152694,7 +152615,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             return typeof e == `string`
               ? arguments.length === 2
                 ? (VQ(`data`, this.frozen), (this.namespace[e] = t), this)
-                : (zZe.call(this.namespace, e) && this.namespace[e]) || void 0
+                : (LZe.call(this.namespace, e) && this.namespace[e]) || void 0
               : e
                 ? (VQ(`data`, this.frozen), (this.namespace = e), this)
                 : this.namespace;
@@ -152732,7 +152653,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 if (e || !t || !r) return s(e);
                 let i = t,
                   a = n.stringify(i, r);
-                (VZe(a) ? (r.value = a) : (r.result = a), s(e, r));
+                (zZe(a) ? (r.value = a) : (r.result = a), s(e, r));
               });
               function s(e, n) {
                 e || !n ? i(e) : r ? r(n) : t(void 0, n);
@@ -152858,7 +152779,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function WQ(e) {
         return e && typeof e == `object` && `message` in e && `messages` in e ? e : new PQ(e);
       }
-      function VZe(e) {
+      function zZe(e) {
         return (
           typeof e == `string` ||
           !!(e && typeof e == `object` && `byteLength` in e && `byteOffset` in e)
@@ -152866,8 +152787,8 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       }
       var GQ = [],
         KQ = { allowDangerousHtml: !0 },
-        HZe = /^(https?|ircs?|mailto|xmpp)$/i,
-        UZe = [
+        BZe = /^(https?|ircs?|mailto|xmpp)$/i,
+        VZe = [
           { from: `astPlugins`, id: `remove-buggy-html-in-markdown-parser` },
           { from: `allowDangerousHtml`, id: `remove-buggy-html-in-markdown-parser` },
           {
@@ -152898,29 +152819,29 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           { from: `transformImageUri`, id: `#add-urltransform`, to: `urlTransform` },
           { from: `transformLinkUri`, id: `#add-urltransform`, to: `urlTransform` },
         ];
-      function WZe(e) {
+      function HZe(e) {
         let t = (function (e) {
             let t = e.rehypePlugins || GQ,
               n = e.remarkPlugins || GQ,
               r = e.remarkRehypeOptions ? { ...e.remarkRehypeOptions, ...KQ } : KQ;
-            return BZe().use(rZe).use(n).use(OZe, r).use(t);
+            return RZe().use(tZe).use(n).use(EZe, r).use(t);
           })(e),
           n = (function (e) {
             let t = e.children || ``,
               n = new PQ();
             return (typeof t == `string` ? (n.value = t) : `` + t, n);
           })(e);
-        return GZe(t.runSync(t.parse(n), n), e);
+        return UZe(t.runSync(t.parse(n), n), e);
       }
-      function GZe(e, t) {
+      function UZe(e, t) {
         let n = t.allowedElements,
           r = t.allowElement,
           i = t.components,
           a = t.disallowedElements,
           o = t.skipHtml,
           s = t.unwrapDisallowed,
-          c = t.urlTransform || KZe;
-        for (let e of UZe)
+          c = t.urlTransform || WZe;
+        for (let e of VZe)
           Object.hasOwn(t, e.from) &&
             `` + e.from + (e.to ? "use `" + e.to + "` instead" : `remove it`) + e.id;
         return (
@@ -152953,7 +152874,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 );
             }
           }),
-          KYe(e, {
+          WYe(e, {
             Fragment: S.Fragment,
             components: i,
             ignoreInvalidStyle: !0,
@@ -152964,7 +152885,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           })
         );
       }
-      function KZe(e) {
+      function WZe(e) {
         let t = e.indexOf(`:`),
           n = e.indexOf(`?`),
           r = e.indexOf(`#`),
@@ -152973,7 +152894,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           (i !== -1 && t > i) ||
           (n !== -1 && t > n) ||
           (r !== -1 && t > r) ||
-          HZe.test(e.slice(0, t))
+          BZe.test(e.slice(0, t))
           ? e
           : ``;
       }
@@ -152985,14 +152906,14 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         for (; i !== -1;) (r++, (i = n.indexOf(t, i + t.length)));
         return r;
       }
-      function qZe(e, t, n) {
+      function GZe(e, t, n) {
         let r = vQ((n || {}).ignore || []),
-          i = JZe(t),
+          i = KZe(t),
           a = -1;
         for (; ++a < i.length;) xQ(e, o);
         function o(e, t, n) {
           if (e.type === `text` && typeof n == `number`) return s(e, t, n);
-          if (r(e, n, t[t.length - 1])) return bZe;
+          if (r(e, n, t[t.length - 1])) return vZe;
         }
         function s(e, t, n) {
           let r = t[t.length - 1],
@@ -153036,18 +152957,18 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         }
       }
-      function JZe(e) {
+      function KZe(e) {
         if (!Array.isArray(e)) throw TypeError(`Expected find and replace tuple or list of tuples`);
         let t = [],
           n = !e[0] || Array.isArray(e[0]) ? e : [e],
           r = -1;
         for (; ++r < n.length;) {
           let e = n[r];
-          t.push([YZe(e[0]), XZe(e[1])]);
+          t.push([qZe(e[0]), JZe(e[1])]);
         }
         return t;
       }
-      function YZe(e) {
+      function qZe(e) {
         return typeof e == `string`
           ? new RegExp(
               (function (e) {
@@ -153058,7 +152979,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             )
           : e;
       }
-      function XZe(e) {
+      function JZe(e) {
         return typeof e == `function`
           ? e
           : function () {
@@ -153067,45 +152988,45 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       }
       var JQ = `phrasing`,
         YQ = [`autolink`, `link`, `image`, `label`];
-      function ZZe(e) {
+      function YZe(e) {
         this.enter({ type: `link`, title: null, url: ``, children: [], position: void 0 }, e);
       }
       function XQ(e) {
         this.config.enter.autolinkProtocol.call(this, e);
       }
-      function QZe(e) {
+      function XZe(e) {
         this.config.exit.autolinkProtocol.call(this, e);
       }
-      function $Ze(e) {
+      function ZZe(e) {
         this.config.exit.data.call(this, e);
         let t = this.stack[this.stack.length - 1];
         (t.type, (t.url = `http://` + this.sliceSerialize(e)));
       }
-      function eQe(e) {
+      function QZe(e) {
         this.config.exit.autolinkEmail.call(this, e);
       }
-      function tQe(e) {
+      function $Ze(e) {
         this.exit(e);
       }
-      function nQe(e) {
-        qZe(
+      function eQe(e) {
+        GZe(
           e,
           [
-            [/(?<![\da-z])(https?:\/\/|www(?=\.))([\w-]*\.[\w\-.]*)([^\t\n\r ]*)/gi, rQe],
+            [/(?<![\da-z])(https?:\/\/|www(?=\.))([\w-]*\.[\w\-.]*)([^\t\n\r ]*)/gi, tQe],
             [
               /(?<![\w+\-.@])xmpp:([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)(\/(?:[\w\-/]|\.(?=[\dA-Za-z]))*)?/g,
-              oQe,
+              iQe,
             ],
-            [/(?<![\w+\-.@])mailto:([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)/g, aQe],
+            [/(?<![\w+\-.@])mailto:([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)/g, rQe],
             [
               /(?<![\w+\-.]|(?:^|[^\d@A-Za-z])(?:mailto|xmpp):)([\w+\-.]+)@([\w-]+(?:\.[\w-]+)+)/g,
-              iQe,
+              nQe,
             ],
           ],
           { ignore: [`link`, `linkReference`] },
         );
       }
-      function rQe(e, t, n, r, i) {
+      function tQe(e, t, n, r, i) {
         if (
           !(function (e) {
             let t = e.input.charCodeAt(e.index - 1);
@@ -153116,10 +153037,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let a = ``;
         if (
           (/^w/i.test(t) && ((n = t + n), (t = ``), (a = `http://`)),
-          _Z(n.charCodeAt(0)) || !sQe(n))
+          _Z(n.charCodeAt(0)) || !aQe(n))
         )
           return !1;
-        let o = cQe(n + r),
+        let o = oQe(n + r),
           s = {
             type: `link`,
             title: null,
@@ -153129,7 +153050,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           };
         return o[1] ? [s, { type: `text`, value: o[1], position: void 0 }] : s;
       }
-      function iQe(e, t, n) {
+      function nQe(e, t, n) {
         return (
           !/[\d\-_]$/.test(n) && {
             type: `link`,
@@ -153140,7 +153061,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         );
       }
-      function aQe(e, t, n) {
+      function rQe(e, t, n) {
         if (/[\d\-_]$/.test(n)) return !1;
         let r = `mailto:` + t + `@` + n;
         return {
@@ -153151,7 +153072,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           position: void 0,
         };
       }
-      function oQe(e, t, n, r, i) {
+      function iQe(e, t, n, r, i) {
         if (
           /[\d\-_]$/.test(n) ||
           (r && (!/[A-Za-z]$/.test(r) || i.input.charAt(i.index + e.length) === `@`))
@@ -153166,7 +153087,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           position: void 0,
         };
       }
-      function sQe(e) {
+      function aQe(e) {
         let t = e.split(`.`);
         return !(
           t.length < 2 ||
@@ -153174,7 +153095,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           (t[t.length - 2] && (/_/.test(t[t.length - 2]) || !/[\dA-Za-z]/.test(t[t.length - 2])))
         );
       }
-      function cQe(e) {
+      function oQe(e) {
         let t = e.length;
         for (; t > 0;) {
           let n = e.charCodeAt(t - 1);
@@ -153210,17 +153131,25 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       ZQ.peek = function () {
         return `[`;
       };
+      function sQe() {
+        this.buffer();
+      }
+      function cQe(e) {
+        this.enter({ type: `footnoteReference`, identifier: ``, label: `` }, e);
+      }
       function lQe() {
         this.buffer();
       }
       function uQe(e) {
-        this.enter({ type: `footnoteReference`, identifier: ``, label: `` }, e);
+        this.enter({ type: `footnoteDefinition`, identifier: ``, label: ``, children: [] }, e);
       }
-      function dQe() {
-        this.buffer();
+      function dQe(e) {
+        let t = this.resume(),
+          n = this.stack[this.stack.length - 1];
+        (n.type, (n.identifier = cZ(this.sliceSerialize(e)).toLowerCase()), (n.label = t));
       }
       function fQe(e) {
-        this.enter({ type: `footnoteDefinition`, identifier: ``, label: ``, children: [] }, e);
+        this.exit(e);
       }
       function pQe(e) {
         let t = this.resume(),
@@ -153228,14 +153157,6 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         (n.type, (n.identifier = cZ(this.sliceSerialize(e)).toLowerCase()), (n.label = t));
       }
       function mQe(e) {
-        this.exit(e);
-      }
-      function hQe(e) {
-        let t = this.resume(),
-          n = this.stack[this.stack.length - 1];
-        (n.type, (n.identifier = cZ(this.sliceSerialize(e)).toLowerCase()), (n.label = t));
-      }
-      function gQe(e) {
         this.exit(e);
       }
       function ZQ(e, t, n, r) {
@@ -153250,7 +153171,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           (a += i.move(`]`))
         );
       }
-      function _Qe(e) {
+      function hQe(e) {
         let t = !1;
         return (
           e && e.firstLineBlank && (t = !0),
@@ -153272,7 +153193,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                       (t
                         ? `
 `
-                        : ` `) + r.indentLines(r.containerFlow(e, a.current()), t ? QQ : vQe),
+                        : ` `) + r.indentLines(r.containerFlow(e, a.current()), t ? QQ : gQe),
                     ))),
                   s(),
                   o
@@ -153284,13 +153205,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         );
       }
-      function vQe(e, t, n) {
+      function gQe(e, t, n) {
         return t === 0 ? e : QQ(e, t, n);
       }
       function QQ(e, t, n) {
         return (n ? `` : `    `) + e;
       }
-      var yQe = [
+      var _Qe = [
         `autolink`,
         `destinationLiteral`,
         `destinationRaw`,
@@ -153304,10 +153225,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         ($Q.peek = function () {
           return `~`;
         }));
-      function bQe(e) {
+      function vQe(e) {
         this.enter({ type: `delete`, children: [], position: void 0 }, e);
       }
-      function xQe(e) {
+      function yQe(e) {
         this.exit(e);
       }
       function $Q(e, t, n, r) {
@@ -153322,13 +153243,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           s
         );
       }
-      function SQe(e) {
+      function bQe(e) {
         return e.length;
       }
-      function CQe(e, t) {
+      function xQe(e, t) {
         let n = t || {},
           r = (n.align || []).concat(),
-          i = n.stringLength || SQe,
+          i = n.stringLength || bQe,
           a = [],
           o = [],
           s = [],
@@ -153340,7 +153261,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             r = [],
             a = -1;
           for (e[u].length > l && (l = e[u].length); ++a < e[u].length;) {
-            let o = wQe(e[u][a]);
+            let o = SQe(e[u][a]);
             if (n.alignDelimiters !== !1) {
               let e = i(o);
               ((r[a] = e), (c[a] === void 0 || e > c[a]) && (c[a] = e));
@@ -153408,7 +153329,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         return m.join(`
 `);
       }
-      function wQe(e) {
+      function SQe(e) {
         return e == null ? `` : String(e);
       }
       function e$(e) {
@@ -153421,7 +153342,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               ? 114
               : 0;
       }
-      var TQe = vQ([
+      var CQe = vQ([
         `break`,
         `delete`,
         `emphasis`,
@@ -153439,10 +153360,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         `text`,
         `textDirective`,
       ]);
-      function EQe(e, t, n) {
+      function wQe(e, t, n) {
         return `>` + (n ? `` : ` `) + e;
       }
-      function DQe(e, t) {
+      function TQe(e, t) {
         return t$(e, t.inConstruct, !0) && !t$(e, t.notInConstruct, !1);
       }
       function t$(e, t, n) {
@@ -153461,14 +153382,14 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
 ` &&
             !e.before &&
             !e.after &&
-            DQe(n.stack, e)
+            TQe(n.stack, e)
           )
             return /[\t ]/.test(r.before) ? `` : ` `;
         }
         return `\\
 `;
       }
-      function OQe(e, t) {
+      function EQe(e, t) {
         let n = String(e),
           r = n.indexOf(t),
           i = r,
@@ -153479,7 +153400,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           (r === i ? ++a > o && (o = a) : (a = 1), (i = r + t.length), (r = n.indexOf(t, i)));
         return o;
       }
-      function kQe(e) {
+      function DQe(e) {
         let t = e.options.fence || "`";
         if (t !== "`" && t !== `~`)
           throw Error(
@@ -153487,7 +153408,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         return t;
       }
-      function AQe(e, t, n) {
+      function OQe(e, t, n) {
         return (n ? `` : `    `) + e;
       }
       function r$(e) {
@@ -153498,7 +153419,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         return t;
       }
-      function jQe(e) {
+      function kQe(e) {
         let t = e.options.emphasis || `*`;
         if (t !== `*` && t !== `_`)
           throw Error(
@@ -153542,7 +153463,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 ? { inside: !0, outside: !1 }
                 : { inside: !1, outside: !1 };
       }
-      function MQe(e) {
+      function AQe(e) {
         let t = 0,
           n = e.charCodeAt(t);
         for (; n === 9 || n === 32;) n = e.charCodeAt(++t);
@@ -153561,7 +153482,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         [`*`, !1],
         [`_`, !0],
       ]);
-      function NQe(e, t, n) {
+      function jQe(e, t, n) {
         let r = new Set();
         for (let i of e) {
           let e = n.get(i);
@@ -153607,9 +153528,9 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
           ((h.end = h.markers.length), r.push(h), (o = l));
         }
-        for (FQe(r, i), o = -1; ++o < e.length;) {
+        for (NQe(r, i), o = -1; ++o < e.length;) {
           let t = i.get(e[o]);
-          if (t) return { attention: NQe(e, t, a), index: o };
+          if (t) return { attention: jQe(e, t, a), index: o };
         }
       }
       function u$(e, t) {
@@ -153625,7 +153546,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           (t % 2 && (e += `\\`), (n.value = e + i));
         }
       }
-      function PQe(e, t, n, r, i) {
+      function MQe(e, t, n, r, i) {
         for (let a of n.attention) {
           let o = t.get(a) || a.sequences[0];
           for (let s of a.sequences) {
@@ -153638,7 +153559,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         }
       }
-      function FQe(e, t) {
+      function NQe(e, t) {
         let n = new Map();
         for (let r of e) {
           let e = r.tokens[0].value.charAt(0),
@@ -153680,7 +153601,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           r.open && r.start < r.end && i.push(r);
         }
       }
-      function IQe(e, t, n) {
+      function PQe(e, t, n) {
         if (t.length === 0)
           throw Error(
             "Cannot serialize `" +
@@ -153722,7 +153643,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return r;
       }
-      function LQe(e, t, n) {
+      function FQe(e, t, n) {
         let r = t.indexStack,
           i = e.children || [],
           a = [],
@@ -153745,7 +153666,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 `
 `) &&
             l.type === `html` &&
-            MQe(l.value) !== 7 &&
+            AQe(l.value) !== 7 &&
             ((a[a.length - 1] = d.replace(/(\r?\n|\r)$/, ` `)),
             (s = ` `),
             (c = t.createTracker(n)).move(h$(a, n.before, n.after)));
@@ -153764,12 +153685,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       }
       function d$(e, t, n, r) {
         let { construct: i, markers: a, sizes: o } = t(e, n),
-          s = IQe(e.type, a, o),
+          s = PQe(e.type, a, o),
           c = s[0],
           l = n.enter(i),
           u = n.createTracker(r.current());
         u.move(c);
-        let d = LQe(e, n, { ...u.current(), before: c, after: c });
+        let d = FQe(e, n, { ...u.current(), before: c, after: c });
         if ((l(), d.length !== 0))
           return (r.move(c), r.move(h$(d, c, c)), r.move(c), { children: d, sequences: s });
       }
@@ -153777,7 +153698,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let i = m$(e, t, n, r),
           a = l$(i, n, r);
         for (; a;) {
-          let o = PQe(e, t, a, n, r);
+          let o = MQe(e, t, a, n, r);
           if (!o) return;
           ((t = o.chosen), (i = o.tokens), (a = o.mistake));
         }
@@ -153887,11 +153808,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function _$(e, t) {
         return {
           construct: `emphasis`,
-          markers: jQe(t) === `*` ? [`*`, `_`] : [`_`, `*`],
+          markers: kQe(t) === `*` ? [`*`, `_`] : [`_`, `*`],
           sizes: [1],
         };
       }
-      function RQe(e, t) {
+      function IQe(e, t) {
         let n = !1;
         return (
           CQ(e, function (e) {
@@ -154118,7 +154039,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         return t;
       }
-      function zQe(e) {
+      function LQe(e) {
         let t = T$(e),
           n = e.options.bulletOther;
         if (!n) return t === `*` ? `-` : `*`;
@@ -154134,7 +154055,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         return n;
       }
-      function BQe(e) {
+      function RQe(e) {
         let t = e.options.bulletOrdered || `.`;
         if (t !== `.` && t !== `)`)
           throw Error(
@@ -154152,7 +154073,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         return t;
       }
-      function VQe(e) {
+      function zQe(e) {
         let t = e.options.listItemIndent || `one`;
         if (t !== `tab` && t !== `one` && t !== `mixed`)
           throw Error(
@@ -154162,7 +154083,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           );
         return t;
       }
-      function HQe(e) {
+      function BQe(e) {
         let t = e.options.strong || `*`;
         if (t !== `*` && t !== `_`)
           throw Error(
@@ -154183,11 +154104,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function O$(e, t) {
         return {
           construct: `strong`,
-          markers: HQe(t) === `*` ? [`*`, `_`] : [`_`, `*`],
+          markers: BQe(t) === `*` ? [`*`, `_`] : [`_`, `*`],
           sizes: [2],
         };
       }
-      function UQe(e) {
+      function VQe(e) {
         let t = e.options.ruleRepetition || 3;
         if (t < 3)
           throw Error(
@@ -154202,12 +154123,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           let i = n.enter(`blockquote`),
             a = n.createTracker(r);
           (a.move(`> `), a.shift(2));
-          let o = n.indentLines(n.containerFlow(e, a.current()), EQe);
+          let o = n.indentLines(n.containerFlow(e, a.current()), wQe);
           return (i(), o);
         },
         break: n$,
         code: function (e, t, n, r) {
-          let i = kQe(n),
+          let i = DQe(n),
             a = e.value || ``;
           if (
             (function (e, t) {
@@ -154221,11 +154142,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             })(e, n)
           ) {
             let e = n.enter(`codeIndented`),
-              t = n.indentLines(a, AQe);
+              t = n.indentLines(a, OQe);
             return (e(), t);
           }
           let o = n.createTracker(r),
-            s = i.repeat(Math.max(OQe(a, i) + 1, 3)),
+            s = i.repeat(Math.max(EQe(a, i) + 1, 3)),
             c = n.enter(`codeFenced`),
             l = i === "`" ? `GraveAccent` : `Tilde`,
             u = o.move(s);
@@ -154307,7 +154228,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         heading: function (e, t, n, r) {
           let i = Math.max(Math.min(6, e.depth || 1), 1),
             a = n.createTracker(r);
-          if (RQe(e, n)) {
+          if (IQe(e, n)) {
             let t = n.enter(`headingSetext`),
               r = n.enter(`phrasing`),
               o = n.containerPhrasing(e, {
@@ -154363,8 +154284,8 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         list: function (e, t, n, r) {
           let i = n.enter(`list`),
             a = n.bulletCurrent,
-            o = e.ordered ? BQe(n) : T$(n),
-            s = e.ordered ? (o === `.` ? `)` : `.`) : zQe(n),
+            o = e.ordered ? RQe(n) : T$(n),
+            s = e.ordered ? (o === `.` ? `)` : `.`) : LQe(n),
             c = t && n.bulletLastUsed ? o === n.bulletLastUsed : !1;
           if (!e.ordered) {
             let t = e.children ? e.children[0] : void 0;
@@ -154403,7 +154324,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return ((n.bulletLastUsed = o), (n.bulletCurrent = a), i(), l);
         },
         listItem: function (e, t, n, r) {
-          let i = VQe(n),
+          let i = zQe(n),
             a = n.bulletCurrent || T$(n);
           t &&
             t.type === `list` &&
@@ -154432,7 +154353,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         root: function (e, t, n, r) {
           if (
             !e.children.some(function (e) {
-              return TQe(e);
+              return CQe(e);
             })
           )
             return n.containerFlow(e, r);
@@ -154447,11 +154368,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return n.safe(e.value, { ...r, afterNode: i[a + 1], beforeNode: i[a - 1] });
         },
         thematicBreak: function (e, t, n) {
-          let r = (E$(n) + (n.options.ruleSpaces ? ` ` : ``)).repeat(UQe(n));
+          let r = (E$(n) + (n.options.ruleSpaces ? ` ` : ``)).repeat(VQe(n));
           return n.options.ruleSpaces ? r.slice(0, -1) : r;
         },
       };
-      function WQe(e) {
+      function HQe(e) {
         let t = e._align;
         (this.enter(
           {
@@ -154466,10 +154387,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         ),
           (this.data.inTable = !0));
       }
-      function GQe(e) {
+      function UQe(e) {
         (this.exit(e), (this.data.inTable = void 0));
       }
-      function KQe(e) {
+      function WQe(e) {
         this.enter({ type: `tableRow`, children: [], position: void 0 }, e);
       }
       function A$(e) {
@@ -154478,16 +154399,16 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
       function j$(e) {
         this.enter({ type: `tableCell`, children: [], position: void 0 }, e);
       }
-      function qQe(e) {
+      function GQe(e) {
         let t = this.resume();
-        this.data.inTable && (t = t.replace(/\\([\\|])/g, JQe));
+        this.data.inTable && (t = t.replace(/\\([\\|])/g, KQe));
         let n = this.stack[this.stack.length - 1];
         (n.type, (n.value = t), this.exit(e));
       }
-      function JQe(e, t) {
+      function KQe(e, t) {
         return t === `|` ? t : e;
       }
-      function YQe(e) {
+      function qQe(e) {
         let { tableCellPadding: t, tablePipeAlign: n, stringLength: r } = e || {},
           i = t ? ` ` : `|`;
         return {
@@ -154529,7 +154450,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               );
             },
           },
-          join: [XQe],
+          join: [JQe],
           unsafe: [
             { character: `\r`, inConstruct: `tableCell` },
             {
@@ -154550,7 +154471,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return (o(), a(), s);
         }
         function o(e, i) {
-          return CQe(e, {
+          return xQe(e, {
             align: i,
             alignDelimiters: n,
             fillRows: !1,
@@ -154575,19 +154496,19 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return (s(), o);
         }
       }
-      function XQe(e, t, n, r) {
+      function JQe(e, t, n, r) {
         if (
           e.type === `table` &&
           n.type === `listItem` &&
           n.spread === !1 &&
           (t.type === `definition` ||
-            (t.type === `heading` && ZQe(t, r)) ||
+            (t.type === `heading` && YQe(t, r)) ||
             t.type === `paragraph` ||
             t.type === `table`)
         )
           return 1;
       }
-      function ZQe(e, t) {
+      function YQe(e, t) {
         let n = !1;
         return (
           CQ(e, function (e) {
@@ -154601,7 +154522,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let t = this.stack[this.stack.length - 2];
         (t.type, (t.checked = e.type === `taskListCheckValueChecked`));
       }
-      function QQe(e) {
+      function XQe(e) {
         let t = this.stack[this.stack.length - 2];
         if (t && t.type === `listItem` && typeof t.checked == `boolean`) {
           let e = this.stack[this.stack.length - 1];
@@ -154632,7 +154553,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         this.exit(e);
       }
-      function $Qe(e, t, n, r) {
+      function ZQe(e, t, n, r) {
         if (!t || t.type !== `listItem` || N$(t) !== e) return k$.paragraph(e, t, n, r);
         let i = `[` + (t.checked ? `x` : ` `) + `] `,
           a = n.createTracker(r);
@@ -154649,7 +154570,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             )
         );
       }
-      function e$e(e, t, n) {
+      function QQe(e, t, n) {
         if (e.type !== `definition` || n.type !== `listItem`) return;
         let r = N$(n);
         if (r && n.children.indexOf(e) < n.children.indexOf(r)) return 0;
@@ -154661,56 +154582,56 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             if (t.type !== `definition`) return;
           }
       }
-      function t$e() {
+      function P$() {
         return [
           {
-            transforms: [nQe],
+            transforms: [eQe],
             enter: {
-              literalAutolink: ZZe,
+              literalAutolink: YZe,
               literalAutolinkEmail: XQ,
               literalAutolinkHttp: XQ,
               literalAutolinkWww: XQ,
             },
             exit: {
-              literalAutolink: tQe,
-              literalAutolinkEmail: eQe,
-              literalAutolinkHttp: QZe,
-              literalAutolinkWww: $Ze,
+              literalAutolink: $Ze,
+              literalAutolinkEmail: QZe,
+              literalAutolinkHttp: XZe,
+              literalAutolinkWww: ZZe,
             },
           },
           {
             enter: {
-              gfmFootnoteCallString: lQe,
-              gfmFootnoteCall: uQe,
-              gfmFootnoteDefinitionLabelString: dQe,
-              gfmFootnoteDefinition: fQe,
+              gfmFootnoteCallString: sQe,
+              gfmFootnoteCall: cQe,
+              gfmFootnoteDefinitionLabelString: lQe,
+              gfmFootnoteDefinition: uQe,
             },
             exit: {
-              gfmFootnoteCallString: pQe,
-              gfmFootnoteCall: mQe,
-              gfmFootnoteDefinitionLabelString: hQe,
-              gfmFootnoteDefinition: gQe,
+              gfmFootnoteCallString: dQe,
+              gfmFootnoteCall: fQe,
+              gfmFootnoteDefinitionLabelString: pQe,
+              gfmFootnoteDefinition: mQe,
             },
           },
           {
             canContainEols: [`delete`],
-            enter: { strikethrough: bQe },
-            exit: { strikethrough: xQe },
+            enter: { strikethrough: vQe },
+            exit: { strikethrough: yQe },
           },
           {
-            enter: { table: WQe, tableData: j$, tableHeader: j$, tableRow: KQe },
-            exit: { codeText: qQe, table: GQe, tableData: A$, tableHeader: A$, tableRow: A$ },
+            enter: { table: HQe, tableData: j$, tableHeader: j$, tableRow: WQe },
+            exit: { codeText: GQe, table: UQe, tableData: A$, tableHeader: A$, tableRow: A$ },
           },
           {
             exit: {
               taskListCheckValueChecked: M$,
               taskListCheckValueUnchecked: M$,
-              paragraph: QQe,
+              paragraph: XQe,
             },
           },
         ];
       }
-      function n$e(e) {
+      function $Qe(e) {
         return {
           extensions: [
             {
@@ -154732,18 +154653,18 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 },
               ],
             },
-            _Qe(e),
+            hQe(e),
             {
               handlers: { delete: $Q },
-              unsafe: [{ character: `~`, inConstruct: `phrasing`, notInConstruct: yQe }],
+              unsafe: [{ character: `~`, inConstruct: `phrasing`, notInConstruct: _Qe }],
             },
-            YQe(e),
-            { handlers: { paragraph: $Qe }, join: [e$e] },
+            qQe(e),
+            { handlers: { paragraph: ZQe }, join: [QQe] },
           ],
         };
       }
       for (
-        var r$e = {
+        var e$e = {
             tokenize: function (e, t, n) {
               let r = 0;
               return i;
@@ -154760,13 +154681,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             },
             partial: !0,
           },
-          P$ = {
+          F$ = {
             tokenize: function (e, t, n) {
               let r, i, a;
               return o;
               function o(t) {
                 return t === 46 || t === 95
-                  ? e.check(I$, c, s)(t)
+                  ? e.check(L$, c, s)(t)
                   : t === null || hZ(t) || vZ(t) || (t !== 45 && _Z(t))
                     ? c(t)
                     : ((a = !0), e.consume(t), o);
@@ -154780,7 +154701,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             },
             partial: !0,
           },
-          F$ = {
+          I$ = {
             tokenize: function (e, t) {
               let n = 0,
                 r = 0;
@@ -154805,7 +154726,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                         o === 93 ||
                         o === 95 ||
                         o === 126
-                      ? e.check(I$, t, a)(o)
+                      ? e.check(L$, t, a)(o)
                       : o === null || hZ(o) || vZ(o)
                         ? t(o)
                         : (e.consume(o), i);
@@ -154816,7 +154737,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             },
             partial: !0,
           },
-          I$ = {
+          L$ = {
             tokenize: function (e, t, n) {
               return r;
               function r(o) {
@@ -154853,7 +154774,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             },
             partial: !0,
           },
-          i$e = {
+          t$e = {
             tokenize: function (e, t, n) {
               return function (t) {
                 return (e.consume(t), r);
@@ -154864,31 +154785,31 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             },
             partial: !0,
           },
-          L$ = {
+          R$ = {
             name: `wwwAutolink`,
             tokenize: function (e, t, n) {
               let r = this;
               return function (t) {
-                return (t !== 87 && t !== 119) || !H$.call(r, r.previous) || K$(r.events)
+                return (t !== 87 && t !== 119) || !U$.call(r, r.previous) || q$(r.events)
                   ? n(t)
                   : (e.enter(`literalAutolink`),
                     e.enter(`literalAutolinkWww`),
-                    e.check(r$e, e.attempt(P$, e.attempt(F$, i), n), n)(t));
+                    e.check(e$e, e.attempt(F$, e.attempt(I$, i), n), n)(t));
               };
               function i(n) {
                 return (e.exit(`literalAutolinkWww`), e.exit(`literalAutolink`), t(n));
               }
             },
-            previous: H$,
+            previous: U$,
           },
-          R$ = {
+          z$ = {
             name: `protocolAutolink`,
             tokenize: function (e, t, n) {
               let r = this,
                 i = ``,
                 a = !1;
               return function (t) {
-                return (t === 72 || t === 104) && U$.call(r, r.previous) && !K$(r.events)
+                return (t === 72 || t === 104) && W$.call(r, r.previous) && !q$(r.events)
                   ? (e.enter(`literalAutolink`),
                     e.enter(`literalAutolinkHttp`),
                     (i += String.fromCodePoint(t)),
@@ -154910,31 +154831,31 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               function c(t) {
                 return t === null || dZ(t) || hZ(t) || vZ(t) || _Z(t)
                   ? n(t)
-                  : e.attempt(P$, e.attempt(F$, l), n)(t);
+                  : e.attempt(F$, e.attempt(I$, l), n)(t);
               }
               function l(n) {
                 return (e.exit(`literalAutolinkHttp`), e.exit(`literalAutolink`), t(n));
               }
             },
-            previous: U$,
+            previous: W$,
           },
-          z$ = {
+          B$ = {
             name: `emailAutolink`,
             tokenize: function (e, t, n) {
               let r = this,
                 i,
                 a;
               return function (t) {
-                return !G$(t) || !W$.call(r, r.previous) || K$(r.events)
+                return !K$(t) || !G$.call(r, r.previous) || q$(r.events)
                   ? n(t)
                   : (e.enter(`literalAutolink`), e.enter(`literalAutolinkEmail`), o(t));
               };
               function o(t) {
-                return G$(t) ? (e.consume(t), o) : t === 64 ? (e.consume(t), s) : n(t);
+                return K$(t) ? (e.consume(t), o) : t === 64 ? (e.consume(t), s) : n(t);
               }
               function s(t) {
                 return t === 46
-                  ? e.check(i$e, l, c)(t)
+                  ? e.check(t$e, l, c)(t)
                   : t === 45 || t === 95 || uZ(t)
                     ? ((a = !0), e.consume(t), s)
                     : l(t);
@@ -154948,22 +154869,22 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   : n(o);
               }
             },
-            previous: W$,
+            previous: G$,
           },
-          B$ = {},
-          V$ = 48;
-        V$ < 123;
+          V$ = {},
+          H$ = 48;
+        H$ < 123;
       )
-        ((B$[V$] = z$), ++V$ === 58 ? (V$ = 65) : V$ === 91 && (V$ = 97));
-      ((B$[43] = z$),
-        (B$[45] = z$),
-        (B$[46] = z$),
-        (B$[95] = z$),
-        (B$[72] = [z$, R$]),
-        (B$[104] = [z$, R$]),
-        (B$[87] = [z$, L$]),
-        (B$[119] = [z$, L$]));
-      function H$(e) {
+        ((V$[H$] = B$), ++H$ === 58 ? (H$ = 65) : H$ === 91 && (H$ = 97));
+      ((V$[43] = B$),
+        (V$[45] = B$),
+        (V$[46] = B$),
+        (V$[95] = B$),
+        (V$[72] = [B$, z$]),
+        (V$[104] = [B$, z$]),
+        (V$[87] = [B$, R$]),
+        (V$[119] = [B$, R$]));
+      function U$(e) {
         return (
           e === null ||
           e === 40 ||
@@ -154975,16 +154896,16 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           hZ(e)
         );
       }
-      function U$(e) {
+      function W$(e) {
         return !lZ(e);
       }
-      function W$(e) {
-        return !(e === 47 || G$(e));
-      }
       function G$(e) {
-        return e === 43 || e === 45 || e === 46 || e === 95 || uZ(e);
+        return !(e === 47 || K$(e));
       }
       function K$(e) {
+        return e === 43 || e === 45 || e === 46 || e === 95 || uZ(e);
+      }
+      function q$(e) {
         let t = e.length,
           n = !1;
         for (; t--;) {
@@ -155000,7 +154921,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return (e.length > 0 && !n && (e[e.length - 1][1]._gfmAutolinkLiteralWalkedInto = !0), n);
       }
-      var a$e = {
+      var n$e = {
         tokenize: function (e, t, n) {
           let r = this;
           return xZ(
@@ -155019,7 +154940,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         },
         partial: !0,
       };
-      function o$e(e, t, n) {
+      function r$e(e, t, n) {
         let r = this,
           i = r.events.length,
           a = r.parser.gfmFootnotes || (r.parser.gfmFootnotes = []),
@@ -155050,7 +154971,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               t(i));
         };
       }
-      function s$e(e, t) {
+      function i$e(e, t) {
         let n = e.length;
         for (; n--;)
           if (e[n][1].type === `labelImage` && e[n][0] === `enter`) {
@@ -155098,7 +155019,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ];
         return (e.splice(n, e.length - n + 1, ...s), e);
       }
-      function c$e(e, t, n) {
+      function a$e(e, t, n) {
         let r = this,
           i = r.parser.gfmFootnotes || (r.parser.gfmFootnotes = []),
           a = 0,
@@ -155141,7 +155062,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return t === 91 || t === 92 || t === 93 ? (e.consume(t), a++, c) : c(t);
         }
       }
-      function l$e(e, t, n) {
+      function o$e(e, t, n) {
         let r = this,
           i = r.parser.gfmFootnotes || (r.parser.gfmFootnotes = []),
           a,
@@ -155199,13 +155120,13 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return t(e);
         }
       }
-      function u$e(e, t, n) {
-        return e.check(AZ, t, e.attempt(a$e, t, n));
+      function s$e(e, t, n) {
+        return e.check(AZ, t, e.attempt(n$e, t, n));
       }
-      function d$e(e) {
+      function c$e(e) {
         e.exit(`gfmFootnoteDefinition`);
       }
-      function f$e(e) {
+      function l$e(e) {
         let t = (e || {}).singleTilde,
           n = {
             name: `strikethrough`,
@@ -155287,12 +155208,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           { text: { 126: n }, insideSpan: { null: [n] }, attentionMarkers: { null: [126] } }
         );
       }
-      var p$e = class {
+      var u$e = class {
         constructor() {
           ((this.map = []), (this.index = new Map()));
         }
         add(e, t, n) {
-          m$e(this, e, t, n);
+          d$e(this, e, t, n);
         }
         consume(e) {
           if (
@@ -155317,7 +155238,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ((this.map.length = 0), this.index.clear());
         }
       };
-      function m$e(e, t, n, r) {
+      function d$e(e, t, n, r) {
         if (n === 0 && r.length === 0) return;
         let i = e.index.get(t);
         if (i) {
@@ -155327,7 +155248,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         let a = [t, n, r];
         (e.map.push(a), e.index.set(t, a));
       }
-      function h$e(e, t) {
+      function f$e(e, t) {
         let n = !1,
           r = [];
         for (; t < e.length;) {
@@ -155347,7 +155268,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return r;
       }
-      function g$e(e, t, n) {
+      function p$e(e, t, n) {
         let r = this,
           i = 0,
           a = 0,
@@ -155493,7 +155414,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           return t === 92 || t === 124 ? (e.consume(t), ee) : ee(t);
         }
       }
-      function _$e(e, t) {
+      function m$e(e, t) {
         let n = -1,
           r = !0,
           i = 0,
@@ -155504,14 +155425,14 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           l,
           u,
           d,
-          f = new p$e();
+          f = new u$e();
         for (; ++n < e.length;) {
           let p = e[n],
             m = p[1];
           p[0] === `enter`
             ? m.type === `tableHead`
               ? ((s = !1),
-                c !== 0 && (J$(f, t, c, l, u), (u = void 0), (c = 0)),
+                c !== 0 && (Y$(f, t, c, l, u), (u = void 0), (c = 0)),
                 (l = {
                   type: `table`,
                   start: Object.assign({}, m.start),
@@ -155539,12 +155460,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   ? ((r = !1),
                     o[2] === 0 &&
                       (a[1] !== 0 &&
-                        ((o[0] = o[1]), (d = q$(f, t, a, i, void 0, d)), (a = [0, 0, 0, 0])),
+                        ((o[0] = o[1]), (d = J$(f, t, a, i, void 0, d)), (a = [0, 0, 0, 0])),
                       (o[2] = n)))
                   : m.type === `tableCellDivider` &&
                     (r
                       ? (r = !1)
-                      : (a[1] !== 0 && ((o[0] = o[1]), (d = q$(f, t, a, i, void 0, d))),
+                      : (a[1] !== 0 && ((o[0] = o[1]), (d = J$(f, t, a, i, void 0, d))),
                         (a = o),
                         (o = [a[1], n, 0, 0])))
             : m.type === `tableHead`
@@ -155552,8 +155473,8 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               : m.type === `tableRow` || m.type === `tableDelimiterRow`
                 ? ((c = n),
                   a[1] === 0
-                    ? o[1] !== 0 && (d = q$(f, t, o, i, n, d))
-                    : ((o[0] = o[1]), (d = q$(f, t, a, i, n, d))),
+                    ? o[1] !== 0 && (d = J$(f, t, o, i, n, d))
+                    : ((o[0] = o[1]), (d = J$(f, t, a, i, n, d))),
                   (i = 0))
                 : i &&
                   (m.type === `data` ||
@@ -155561,24 +155482,24 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                     m.type === `tableDelimiterFiller`) &&
                   (o[3] = n);
         }
-        for (c !== 0 && J$(f, t, c, l, u), f.consume(t.events), n = -1; ++n < t.events.length;) {
+        for (c !== 0 && Y$(f, t, c, l, u), f.consume(t.events), n = -1; ++n < t.events.length;) {
           let e = t.events[n];
-          e[0] === `enter` && e[1].type === `table` && (e[1]._align = h$e(t.events, n));
+          e[0] === `enter` && e[1].type === `table` && (e[1]._align = f$e(t.events, n));
         }
         return e;
       }
-      function q$(e, t, n, r, i, a) {
+      function J$(e, t, n, r, i, a) {
         let o = r === 1 ? `tableHeader` : r === 2 ? `tableDelimiter` : `tableData`;
         n[0] !== 0 &&
-          ((a.end = Object.assign({}, Y$(t.events, n[0]))), e.add(n[0], 0, [[`exit`, a, t]]));
-        let s = Y$(t.events, n[1]);
+          ((a.end = Object.assign({}, X$(t.events, n[0]))), e.add(n[0], 0, [[`exit`, a, t]]));
+        let s = X$(t.events, n[1]);
         if (
           ((a = { type: o, start: Object.assign({}, s), end: Object.assign({}, s) }),
           e.add(n[1], 0, [[`enter`, a, t]]),
           n[2] !== 0)
         ) {
-          let i = Y$(t.events, n[2]),
-            a = Y$(t.events, n[3]),
+          let i = X$(t.events, n[2]),
+            a = X$(t.events, n[3]),
             o = { type: `tableContent`, start: Object.assign({}, i), end: Object.assign({}, a) };
           if ((e.add(n[2], 0, [[`enter`, o, t]]), r !== 2)) {
             let r = t.events[n[2]],
@@ -155598,26 +155519,26 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         }
         return (
           i !== void 0 &&
-            ((a.end = Object.assign({}, Y$(t.events, i))),
+            ((a.end = Object.assign({}, X$(t.events, i))),
             e.add(i, 0, [[`exit`, a, t]]),
             (a = void 0)),
           a
         );
       }
-      function J$(e, t, n, r, i) {
+      function Y$(e, t, n, r, i) {
         let a = [],
-          o = Y$(t.events, n);
+          o = X$(t.events, n);
         (i && ((i.end = Object.assign({}, o)), a.push([`exit`, i, t])),
           (r.end = Object.assign({}, o)),
           a.push([`exit`, r, t]),
           e.add(n + 1, 0, a));
       }
-      function Y$(e, t) {
+      function X$(e, t) {
         let n = e[t],
           r = n[0] === `enter` ? `start` : `end`;
         return n[1][r];
       }
-      var v$e = {
+      var h$e = {
         name: `tasklistCheck`,
         tokenize: function (e, t, n) {
           let r = this;
@@ -155653,11 +155574,11 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               : n(t);
           }
           function o(r) {
-            return mZ(r) ? t(r) : gZ(r) ? e.check({ tokenize: y$e }, t, n)(r) : n(r);
+            return mZ(r) ? t(r) : gZ(r) ? e.check({ tokenize: g$e }, t, n)(r) : n(r);
           }
         },
       };
-      function y$e(e, t, n) {
+      function g$e(e, t, n) {
         return xZ(
           e,
           function (e) {
@@ -155666,39 +155587,39 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           `whitespace`,
         );
       }
-      function b$e(e) {
+      function _$e(e) {
         return oZ([
-          { text: B$ },
+          { text: V$ },
           {
             document: {
               91: {
                 name: `gfmFootnoteDefinition`,
-                tokenize: l$e,
-                continuation: { tokenize: u$e },
-                exit: d$e,
+                tokenize: o$e,
+                continuation: { tokenize: s$e },
+                exit: c$e,
               },
             },
             text: {
-              91: { name: `gfmFootnoteCall`, tokenize: c$e },
-              93: { name: `gfmPotentialFootnoteCall`, add: `after`, tokenize: o$e, resolveTo: s$e },
+              91: { name: `gfmFootnoteCall`, tokenize: a$e },
+              93: { name: `gfmPotentialFootnoteCall`, add: `after`, tokenize: r$e, resolveTo: i$e },
             },
           },
-          f$e(e),
-          { flow: { null: { name: `table`, tokenize: g$e, resolveAll: _$e } } },
-          { text: { 91: v$e } },
+          l$e(e),
+          { flow: { null: { name: `table`, tokenize: p$e, resolveAll: m$e } } },
+          { text: { 91: h$e } },
         ]);
       }
-      var x$e = {};
-      function S$e(e) {
+      var v$e = {};
+      function y$e(e) {
         let t = this,
-          n = e || x$e,
+          n = e || v$e,
           r = t.data(),
           i = (r.micromarkExtensions ||= []),
           a = (r.fromMarkdownExtensions ||= []),
           o = (r.toMarkdownExtensions ||= []);
-        (i.push(b$e(n)), a.push(t$e()), o.push(n$e(n)));
+        (i.push(_$e(n)), a.push(P$()), o.push($Qe(n)));
       }
-      var X$ = [
+      var Z$ = [
           `Counting rupees…`,
           `Coach Kanaku is thinking hard…`,
           `Crunching the numbers…`,
@@ -155707,8 +155628,8 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           `Working the math…`,
           `Almost there…`,
         ],
-        C$e = 25;
-      function w$e({ data: e, notify: t, className: n }) {
+        b$e = 25;
+      function x$e({ data: e, notify: t, className: n }) {
         let [r, i] = v.useState([]),
           [a, o] = v.useState(``),
           [s, c] = v.useState(!1),
@@ -155725,7 +155646,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           if (s)
             return (
               (g = setInterval(() => {
-                u((e) => (e + 1) % X$.length);
+                u((e) => (e + 1) % Z$.length);
               }, 1500)),
               () => clearInterval(g)
             );
@@ -155747,7 +155668,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                     );
                   }),
                     f((e) => (e ? { ...e, revealed: e.revealed + 1 } : null)));
-                }, C$e)),
+                }, b$e)),
                 () => {
                   h.current &&= (clearInterval(h.current), null);
                 }
@@ -155838,12 +155759,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                                           }),
                                         ],
                                       })
-                                    : S.jsx(WZe, {
+                                    : S.jsx(HZe, {
                                         components: {
                                           code: (e) =>
                                             S.jsx(`code`, { ...e, className: `code-block` }),
                                         },
-                                        remarkPlugins: [S$e],
+                                        remarkPlugins: [y$e],
                                         children: e.content,
                                       }),
                               }),
@@ -155863,7 +155784,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                       S.jsxs(`div`, {
                         className: `bubble assistant typing-indicator`,
                         children: [
-                          S.jsx(`div`, { className: `typing-line`, children: X$[l] }),
+                          S.jsx(`div`, { className: `typing-line`, children: Z$[l] }),
                           S.jsxs(`div`, {
                             className: `typing-dots`,
                             children: [
@@ -155904,7 +155825,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function Z$(e) {
+      function Q$(e) {
         let t = e.toLowerCase();
         return e.includes(`(401)`)
           ? `Key rejected (401). Double-check the key and try again.`
@@ -155918,7 +155839,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                   ? `Could not reach OpenRouter. Check your internet connection.`
                   : e || `Key test failed.`;
       }
-      function T$e(e, t, n, r) {
+      function S$e(e, t, n, r) {
         let [i, a] = v.useState(``),
           [o, s] = v.useState(null),
           [c, l] = v.useState(!1),
@@ -155960,12 +155881,12 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
             else {
               (b(!0), ee({ kind: `info`, text: `Fetching available models…` }));
               try {
-                let e = await pYe(t);
+                let e = await dYe(t);
                 (_(e), ee({ kind: `ok`, text: `${e.length} models loaded. Pick one above.` }));
               } catch (e) {
                 ee({
                   kind: `err`,
-                  text: e instanceof Error ? Z$(e.message) : `Could not load models.`,
+                  text: e instanceof Error ? Q$(e.message) : `Could not load models.`,
                 });
               } finally {
                 b(!1);
@@ -155986,7 +155907,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 ee({ kind: `ok`, text: `Key works with ${t}. Save it.` }));
             } catch (e) {
               (d(!1),
-                ee({ kind: `err`, text: e instanceof Error ? Z$(e.message) : `Key test failed.` }));
+                ee({ kind: `err`, text: e instanceof Error ? Q$(e.message) : `Key test failed.` }));
             } finally {
               p(!1);
             }
@@ -155996,7 +155917,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           canTestKey: !!i.trim() && !f,
         };
       }
-      function E$e({ profile: e, onRename: t }) {
+      function C$e({ profile: e, onRename: t }) {
         let [n, r] = v.useState(e.name),
           [i, a] = v.useState(null);
         return S.jsxs(`section`, {
@@ -156026,7 +155947,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function Q$({ orKey: e, ai: t }) {
+      function w$e({ orKey: e, ai: t }) {
         return S.jsxs(`section`, {
           className: `card`,
           children: [
@@ -156137,7 +156058,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function D$e({ data: e, primaryProvider: t, onSetPrimaryProvider: n }) {
+      function T$e({ data: e, primaryProvider: t, onSetPrimaryProvider: n }) {
         let [r, i] = v.useState(null),
           [a, o] = v.useState(null),
           [s, c] = v.useState(!1),
@@ -156176,7 +156097,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                         }));
             } catch (e) {
               let t = e instanceof Error ? e.message : `Availability check failed.`;
-              f({ kind: `err`, text: Z$(t) });
+              f({ kind: `err`, text: Q$(t) });
             } finally {
               c(!1);
             }
@@ -156196,7 +156117,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 ));
             } catch (e) {
               let t = e instanceof Error ? e.message : `Download failed.`;
-              f({ kind: `err`, text: Z$(t) });
+              f({ kind: `err`, text: Q$(t) });
             } finally {
               (o(null), c(!1));
             }
@@ -156211,7 +156132,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 ));
             } catch (e) {
               let t = e instanceof Error ? e.message : `Chrome AI test failed.`;
-              f({ kind: `err`, text: Z$(t) });
+              f({ kind: `err`, text: Q$(t) });
             } finally {
               u(!1);
             }
@@ -156321,7 +156242,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      var O$e = [
+      var E$e = [
         `Jan`,
         `Feb`,
         `Mar`,
@@ -156335,7 +156256,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         `Nov`,
         `Dec`,
       ];
-      function k$e(e) {
+      function D$e(e) {
         let t = (e ?? ``).trim() || `profile`;
         ((t = t
           .replace(/[\\/:*?"<>|]/g, `-`)
@@ -156344,10 +156265,10 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           (t ||= `profile`));
         let n = new Date(),
           r = (e) => String(e).padStart(2, `0`),
-          i = O$e[n.getMonth()];
+          i = E$e[n.getMonth()];
         return `${t}-${n.getFullYear()}-${i}-${r(n.getDate())}-${r(n.getHours())}-${r(n.getMinutes())}.fmm0.json`;
       }
-      function A$e({ data: e }) {
+      function O$e({ data: e }) {
         let [t, n] = v.useState(null),
           [r, i] = v.useState(!1);
         return S.jsxs(`section`, {
@@ -156378,7 +156299,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                           a = URL.createObjectURL(i),
                           o = document.createElement(`a`);
                         ((o.href = a),
-                          (o.download = k$e(e.profile?.name ?? null)),
+                          (o.download = D$e(e.profile?.name ?? null)),
                           o.click(),
                           URL.revokeObjectURL(a),
                           n(`Data exported successfully.`));
@@ -156555,7 +156476,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function j$e({ data: e, onRenameMember: t, onMergeMembers: n }) {
+      function k$e({ data: e, onRenameMember: t, onMergeMembers: n }) {
         let r = e.members || [],
           [i, a] = v.useState(null),
           [o, s] = v.useState(``),
@@ -156753,7 +156674,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function M$e({ onImportData: e }) {
+      function A$e({ onImportData: e }) {
         let t = v.useRef(null),
           [n, r] = v.useState(null),
           [i, a] = v.useState(!1);
@@ -156805,7 +156726,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function N$e({ onChangePassword: e }) {
+      function j$e({ onChangePassword: e }) {
         let [t, n] = v.useState(``),
           [r, i] = v.useState(``),
           [a, o] = v.useState(``),
@@ -156892,7 +156813,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function P$e({ onLock: e, onEraseAll: t }) {
+      function M$e({ onLock: e, onEraseAll: t }) {
         let [n, r] = v.useState(!1);
         return S.jsxs(`section`, {
           className: `card`,
@@ -156939,7 +156860,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function F$e({
+      function N$e({
         profile: e,
         data: t,
         orKey: n,
@@ -156956,7 +156877,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
         onRenameMember: p,
         onMergeMembers: m,
       }) {
-        let h = T$e(n, r, o, s);
+        let h = S$e(n, r, o, s);
         return S.jsxs(`div`, {
           className: `page settings`,
           children: [
@@ -156969,18 +156890,18 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 ],
               }),
             }),
-            S.jsx(E$e, { profile: e, onRename: a }),
-            S.jsx(Q$, { orKey: n, ai: h }),
-            S.jsx(D$e, { data: t, primaryProvider: i, onSetPrimaryProvider: c }),
-            S.jsx(A$e, { data: t }),
-            S.jsx(M$e, { onImportData: f }),
-            S.jsx(j$e, { data: t, onRenameMember: p, onMergeMembers: m }),
-            S.jsx(N$e, { onChangePassword: l }),
-            S.jsx(P$e, { onLock: u, onEraseAll: d }),
+            S.jsx(C$e, { profile: e, onRename: a }),
+            S.jsx(w$e, { orKey: n, ai: h }),
+            S.jsx(T$e, { data: t, primaryProvider: i, onSetPrimaryProvider: c }),
+            S.jsx(O$e, { data: t }),
+            S.jsx(A$e, { onImportData: f }),
+            S.jsx(k$e, { data: t, onRenameMember: p, onMergeMembers: m }),
+            S.jsx(j$e, { onChangePassword: l }),
+            S.jsx(M$e, { onLock: u, onEraseAll: d }),
           ],
         });
       }
-      function I$e({ activeTab: e, data: t, controller: n, onTab: r }) {
+      function P$e({ activeTab: e, data: t, controller: n, onTab: r }) {
         let { showToast: i, finance: a, sheets: o, session: s } = n,
           c = Ye(t);
         return S.jsxs(S.Fragment, {
@@ -157042,15 +156963,15 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 },
               }),
             e === `goals` &&
-              S.jsx(eYe, {
+              S.jsx($Je, {
                 data: t,
                 onAddGoal: () => {
                   i(`Goal creation coming via Manual Entry.`);
                 },
               }),
-            e === `coach` && c && S.jsx(w$e, { data: t, notify: i, className: `page-coach` }),
+            e === `coach` && c && S.jsx(x$e, { data: t, notify: i, className: `page-coach` }),
             e === `settings` &&
-              S.jsx(F$e, {
+              S.jsx(N$e, {
                 profile: t.profile ?? { name: `` },
                 data: t,
                 primaryProvider: t.primaryProvider ?? null,
@@ -157070,19 +156991,19 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      var L$e = [
+      var F$e = [
         { id: `home`, label: `Home`, icon: `home` },
         { id: `budgets`, label: `Budgets`, icon: `wallet` },
         { id: `goals`, label: `Goals`, icon: `trend` },
         { id: `coach`, label: `Coach`, icon: `chat` },
         { id: `settings`, label: `Settings`, icon: `settings` },
       ];
-      function R$e({ activeTab: e, onTab: t, controller: n }) {
+      function I$e({ activeTab: e, onTab: t, controller: n }) {
         let { toast: r, session: i, sheets: a } = n,
           o = i.data;
         if (!o) return null;
         let s = Ye(o),
-          c = L$e.filter((e) => e.id !== `coach` || s),
+          c = F$e.filter((e) => e.id !== `coach` || s),
           l = e === `coach` && !s ? `home` : e;
         return S.jsxs(`div`, {
           className: `app-shell ${l === `coach` ? ` shell--coach` : ``}`,
@@ -157094,7 +157015,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
                 S.jsx(ANe, { visibleTabs: c, activeTab: l, onTab: t }),
                 S.jsx(`main`, {
                   className: `app-content`,
-                  children: S.jsx(I$e, { activeTab: l, data: o, controller: n, onTab: t }),
+                  children: S.jsx(P$e, { activeTab: l, data: o, controller: n, onTab: t }),
                 }),
               ],
             }),
@@ -157116,7 +157037,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           ],
         });
       }
-      function z$e(e) {
+      function L$e(e) {
         let [t, n] = v.useState(`loading`),
           [r, i] = v.useState(null),
           a = v.useRef(null);
@@ -157153,7 +157074,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           }
         );
       }
-      function B$e(e, t, n, r) {
+      function R$e(e, t, n, r) {
         e !== t.current && (t.current = e);
         let i = v.useRef(Promise.resolve()),
           a = v.useCallback(
@@ -157241,7 +157162,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           },
         };
       }
-      function V$e(e, t) {
+      function z$e(e, t) {
         let [n, r] = v.useState({ open: !1, editing: null }),
           [i, a] = v.useState({ open: !1, editing: null }),
           [o, s] = v.useState({ open: !1, initial: null });
@@ -157267,7 +157188,7 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
           },
         };
       }
-      function H$e() {
+      function B$e() {
         let { toast: e, showToast: t } = (function () {
             let [e, t] = v.useState(null);
             return {
@@ -157277,19 +157198,19 @@ Tip: add an OpenRouter key in Settings to unlock AI answers for any question.`;
               }, []),
             };
           })(),
-          n = z$e(t),
-          r = B$e(n.data, n.dataRef, n.setData, t);
-        return { toast: e, showToast: t, session: n, finance: r, sheets: V$e(r, t) };
+          n = L$e(t),
+          r = R$e(n.data, n.dataRef, n.setData, t);
+        return { toast: e, showToast: t, session: n, finance: r, sheets: z$e(r, t) };
       }
       var $$ = document.getElementById(`root`);
       $$
         ? y.createRoot($$).render(
             S.jsx(function () {
-              let e = H$e(),
+              let e = B$e(),
                 [t, n] = v.useState(`home`);
               return e.session.screen === `ready`
                 ? e.session.data
-                  ? S.jsx(R$e, { activeTab: t, onTab: n, controller: e })
+                  ? S.jsx(I$e, { activeTab: t, onTab: n, controller: e })
                   : null
                 : S.jsx(Ge, {
                     screen: e.session.screen,
