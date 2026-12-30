@@ -18,6 +18,41 @@ export default defineConfig({
     },
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: { typeAware: true, typeCheck: true },
+    overrides: [
+      {
+        files: ["src/ui/**/*.{ts,tsx}"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: [
+                    "**/core/ai",
+                    "**/core/ai/**",
+                    "**/core/coach",
+                    "**/core/coach/**",
+                    "**/core/exportFileName",
+                    "**/core/format",
+                    "**/core/kanaku-brain",
+                    "**/core/kanaku-brain/**",
+                    "**/core/members",
+                    "**/core/networth",
+                    "**/core/pdf",
+                    "**/core/pdf/**",
+                    "**/core/pdf-import",
+                    "**/core/schema",
+                    "**/core/storage",
+                  ],
+                  message:
+                    "UI may import only core/controller and core/types (deep-module seam; see docs/adr/0001-ui-core-split.md).",
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ],
   },
   root: "src",
   plugins: lazyPlugins(() => [
