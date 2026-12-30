@@ -1,9 +1,8 @@
 import { Icon } from "../../Icon";
-import type { ImportProgress } from "../../../../core/pdf-import";
+import type { AppController, ImportProgress } from "../../../../core/controller";
 import { usePdfImport } from "../usePdfImport";
 import { PdfReviewModal } from "../PdfReviewModal";
-import type { Asset, Expense, FinancialData } from "../../../../core/types";
-import { isAnyProviderConfigured } from "../../../../core/ai";
+import type { Expense, Asset } from "../../../../core/types";
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
@@ -90,20 +89,21 @@ function ProgressPanel({
 }
 
 export function PdfImportCard({
-  data,
+  aiConfigured,
+  importExport,
   onTab,
   onImportRecords,
   notify,
 }: {
-  data: FinancialData;
+  aiConfigured: boolean;
+  importExport: AppController["importExport"];
   onTab: (tab: string) => void;
   onImportRecords: (
     records: Array<{ type: "expense" | "asset"; data: Expense | Asset }>,
   ) => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const aiConfigured = isAnyProviderConfigured(data);
-  const imp = usePdfImport({ data, onImportRecords, notify });
+  const imp = usePdfImport({ aiConfigured, importExport, onImportRecords, notify });
 
   if (!aiConfigured) {
     return (

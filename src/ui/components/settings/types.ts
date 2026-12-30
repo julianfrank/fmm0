@@ -1,4 +1,5 @@
 import type { FinancialData, Profile } from "../../../core/types";
+import type { AppController } from "../../../core/controller";
 
 export interface StatusMessage {
   kind: "ok" | "err" | "info";
@@ -11,6 +12,9 @@ export interface SettingsTabProps {
   orKey: string | null;
   orModel: string | null;
   primaryProvider?: "openrouter" | "browser-ai" | null;
+  settings: AppController["settings"];
+  browserAi: AppController["browserAi"];
+  importExport: AppController["importExport"];
   onRename: (name: string) => void;
   onSetOrKey: (key: string | null) => void;
   onSetOrModel: (model: string | null) => void;

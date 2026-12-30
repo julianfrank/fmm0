@@ -18,6 +18,9 @@ export function SettingsTab({
   orKey,
   orModel,
   primaryProvider,
+  settings,
+  browserAi,
+  importExport,
   onRename,
   onSetOrKey,
   onSetOrModel,
@@ -29,7 +32,7 @@ export function SettingsTab({
   onRenameMember,
   onMergeMembers,
 }: SettingsTabProps) {
-  const ai = useOpenRouterKey(orKey, orModel, onSetOrKey, onSetOrModel);
+  const ai = useOpenRouterKey({ orKey, orModel, onSetOrKey, onSetOrModel, settings });
 
   return (
     <div className="page settings">
@@ -46,8 +49,9 @@ export function SettingsTab({
         data={data}
         primaryProvider={primaryProvider}
         onSetPrimaryProvider={onSetPrimaryProvider}
+        browserAi={browserAi}
       />
-      <ExportCard data={data} />
+      <ExportCard data={data} importExport={importExport} />
       <ImportCard onImportData={onImportData} />
       <FamilyMembersCard
         data={data}

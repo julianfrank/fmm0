@@ -4,11 +4,10 @@
 import { useState } from "react";
 import { Icon, type IconName } from "../Icon";
 import type { FinancialData } from "../../../core/types";
+import type { AppController, ImportRecord, MonthlyStatement } from "../../../core/controller";
 import { PdfImportCard } from "./PdfImportCard";
 import { ManualEntry } from "./ManualEntry";
 import { HistoryContent } from "./HistoryContent";
-import { isAnyProviderConfigured } from "../../../core/ai";
-import type { ImportRecord } from "../../types";
 
 type EntryTab = "import" | "manual" | "history";
 
@@ -20,6 +19,10 @@ const TABS: Array<{ id: EntryTab; label: string; icon: IconName }> = [
 
 interface StatementEntryCardProps {
   data: FinancialData;
+  statement: MonthlyStatement | null;
+  aiConfigured: boolean;
+  coach: AppController["coach"];
+  importExport: AppController["importExport"];
   onTab: (tab: string) => void;
   onImportRecords: (records: ImportRecord[]) => Promise<void>;
   notify: (msg: string) => void;
@@ -37,13 +40,16 @@ interface StatementEntryCardProps {
 
 export function StatementEntryCard({
   data,
+  statement,
+  aiConfigured,
+  coach,
+  importExport,
   onTab,
   onImportRecords,
   notify,
   onManualSave,
 }: StatementEntryCardProps) {
   const [active, setActive] = useState<EntryTab>("import");
-  const aiConfigured = isAnyProviderConfigured(data);
 
   return (
     <section className="card entry-card">
@@ -69,14 +75,23 @@ export function StatementEntryCard({
 
       {active === "import" && (
         <PdfImportCard
-          data={data}
+          aiConfigured={aiConfigured}
+          importExport={importExport}
           onTab={onTab}
           onImportRecords={onImportRecords}
           notify={notify}
         />
       )}
-      {active === "manual" && <ManualEntry data={data} onSave={onManualSave} notify={notify} />}
-      {active === "history" && <HistoryContent data={data} />}
+      {active === "manual" && (
+        <ManualEntry
+          data={data}
+          aiConfigured={aiConfigured}
+          coach={coach}
+          onSave={onManualSave}
+          notify={notify}
+        />
+      )}
+      {active === "history" && <HistoryContent data={data} statement={statement} />}
     </section>
   );
 }

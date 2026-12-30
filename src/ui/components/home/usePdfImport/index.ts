@@ -1,17 +1,16 @@
 import { useMemo, useRef, useState } from "react";
-import type { Asset, Expense, FinancialData } from "../../../../core/types";
-import { analyzePDFStatement } from "../../../../core/pdf-import";
-import type { ImportPreviewItem, ImportProgress } from "../../../../core/pdf-import";
-import { isAnyProviderConfigured } from "../../../../core/ai";
+import type { Asset, Expense } from "../../../../core/types";
+import type { AppController, ImportPreviewItem, ImportProgress } from "../../../../core/controller";
 
 export function usePdfImport(params: {
-  data: FinancialData;
+  aiConfigured: boolean;
+  importExport: AppController["importExport"];
   onImportRecords: (
     records: Array<{ type: "expense" | "asset"; data: Expense | Asset }>,
   ) => Promise<void>;
   notify: (msg: string) => void;
 }) {
-  const { data, onImportRecords, notify } = params;
+  const { aiConfigured, importExport, onImportRecords, notify } = params;
   const [file, setFile] = useState<File | null>(null);
   const [password, setPassword] = useState("");
   const [importing, setImporting] = useState(false);
@@ -55,7 +54,7 @@ export function usePdfImport(params: {
     setPreviewItems([]);
     setReviewOpen(false);
 
-    if (!isAnyProviderConfigured(data)) {
+    if (!aiConfigured) {
       console.warn("[PDFImport:HomeTab] blocked: missing AI key");
       setError("Add an AI key in Settings first.");
       return;
@@ -77,10 +76,9 @@ export function usePdfImport(params: {
     setImporting(true);
     setProgress({ stage: "reading", message: "Starting import…", percent: 2 });
     try {
-      const result = await analyzePDFStatement({
+      const result = await importExport.analyzeStatement({
         file,
         password,
-        data,
         onProgress: (p) => {
           console.debug("[PDFImport:HomeTab] progress", p);
           setProgress(p);

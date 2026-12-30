@@ -1,4 +1,4 @@
-import { DEFAULT_AI_MODEL } from "../../../core/coach";
+// DEFAULT_AI_MODEL comes from the controller via the `ai` hook result (ai.defaultModel).
 import { Icon } from "../Icon";
 import type { OpenRouterKeyController } from "./useOpenRouterKey";
 
@@ -50,15 +50,15 @@ export function OpenRouterKeyCard({
             value={ai.modelChoice}
             onChange={(e) => ai.onModelChange(e.target.value)}
           >
-            <option value={DEFAULT_AI_MODEL}>{DEFAULT_AI_MODEL} (free router, default)</option>
+            <option value={ai.defaultModel}>{ai.defaultModel} (free router, default)</option>
             {ai.modelList
-              .filter((m) => m !== DEFAULT_AI_MODEL)
+              .filter((m) => m !== ai.defaultModel)
               .map((m) => (
                 <option key={m} value={m}>
                   {m}
                 </option>
               ))}
-            {ai.modelChoice !== DEFAULT_AI_MODEL && !ai.modelList.includes(ai.modelChoice) && (
+            {ai.modelChoice !== ai.defaultModel && !ai.modelList.includes(ai.modelChoice) && (
               <option value={ai.modelChoice}>{ai.modelChoice}</option>
             )}
           </select>

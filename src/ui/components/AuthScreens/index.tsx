@@ -1,8 +1,7 @@
 // src/components/AuthScreens.tsx
 // Setup (create password) and Unlock (enter password) screens.
 import { useState } from "react";
-import { storage, emptyFinancialData } from "../../../core/storage";
-import type { FinancialData } from "../../../core/types";
+import type { AppController } from "../../../core/controller";
 import { Icon } from "../Icon";
 
 const WEAK_PASSWORDS = new Set([
@@ -22,7 +21,7 @@ export function passwordProblem(pw: string): string | null {
   return null;
 }
 
-export function SetupScreen({ onDone }: { onDone: (data: FinancialData) => void }) {
+export function SetupScreen({ session }: { session: AppController["session"] }) {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -44,12 +43,7 @@ export function SetupScreen({ onDone }: { onDone: (data: FinancialData) => void 
     }
     setBusy(true);
     try {
-      await storage.wipe(); // new user: no leftover session or OpenRouter key
-      await storage.unlock(password);
-      const data = emptyFinancialData();
-      data.profile = { name: name.trim() || "Friend" };
-      await storage.save(data);
-      onDone(data);
+      await session.setup(password, name);
     } catch {
       setError("Could not create your vault. Try again.");
     } finally {
@@ -150,7 +144,7 @@ export function SetupScreen({ onDone }: { onDone: (data: FinancialData) => void 
   );
 }
 
-export function UnlockScreen({ onUnlocked }: { onUnlocked: (data: FinancialData) => void }) {
+export function UnlockScreen({ session }: { session: AppController["session"] }) {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
@@ -161,14 +155,16 @@ export function UnlockScreen({ onUnlocked }: { onUnlocked: (data: FinancialData)
     setError("");
     setBusy(true);
     try {
-      await storage.unlock(password);
-      const data = await storage.load();
-      if (!data) throw new Error("NO_DATA");
-      onUnlocked(data);
+      await session.unlock(password);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      setError(msg === "WRONG_PASSWORD" ? "Wrong password. Try again." : "Unable to unlock.");
-      storage.lock();
+      setError(
+        msg === "WRONG_PASSWORD"
+          ? "Wrong password. Try again."
+          : msg === "NO_DATA"
+            ? "No vault found. Set one up first."
+            : "Unable to unlock.",
+      );
       setPassword("");
     } finally {
       setBusy(false);

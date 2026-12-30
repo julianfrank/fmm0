@@ -1,14 +1,14 @@
+// src/ui/AuthGate.tsx
 import { SetupScreen, UnlockScreen } from "./components/AuthScreens";
-import type { FinancialData } from "../core/types";
-import type { Screen } from "./types";
+import type { AppController, Screen } from "../core/controller";
 
 /** Loading, first-run setup, and unlock screens shown before the vault is ready. */
 export function AuthGate({
   screen,
-  onAuthenticated,
+  session,
 }: {
   screen: Exclude<Screen, "ready">;
-  onAuthenticated: (d: FinancialData) => void;
+  session: AppController["session"];
 }) {
   if (screen === "loading") {
     return (
@@ -19,6 +19,6 @@ export function AuthGate({
       </main>
     );
   }
-  if (screen === "setup") return <SetupScreen onDone={onAuthenticated} />;
-  return <UnlockScreen onUnlocked={onAuthenticated} />;
+  if (screen === "setup") return <SetupScreen session={session} />;
+  return <UnlockScreen session={session} />;
 }

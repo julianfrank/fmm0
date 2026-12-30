@@ -1,13 +1,17 @@
 // src/components/home/HistoryContent.tsx
 // History tab: Recent Activity + Monthly History + net-worth trend + asset list + expense breakdown by category.
 import type { FinancialData } from "../../../core/types";
-import { dateLabel, fmtMoney, monthLabel } from "../../../core/format";
-import { currentStatement } from "../../../core/networth";
+import type { MonthlyStatement } from "../../../core/controller";
+import { dateLabel, fmtMoney, monthLabel } from "../../format";
 import { CATEGORY_META, ASSET_TYPE_META, Icon } from "../Icon";
 
-export function HistoryContent({ data }: { data: FinancialData }) {
-  const statement = currentStatement(data);
-
+export function HistoryContent({
+  data,
+  statement,
+}: {
+  data: FinancialData;
+  statement: MonthlyStatement | null;
+}) {
   // Recent activity (latest 10)
   const recent = [
     ...data.assets.map((a) => ({
@@ -32,6 +36,14 @@ export function HistoryContent({ data }: { data: FinancialData }) {
   const history = [...data.networthHistory].sort((a, b) => b.month.localeCompare(a.month));
 
   // Expense breakdown by category (this month)
+  if (!statement) {
+    return (
+      <section className="card">
+        <h3>History</h3>
+        <div className="empty">No data yet.</div>
+      </section>
+    );
+  }
   const thisMonth = statement.month;
   const monthlyExpenses = data.expenses.filter((e) => (e.date || "").slice(0, 7) === thisMonth);
   const byCategory = monthlyExpenses.reduce<Record<string, { total: number; count: number }>>(

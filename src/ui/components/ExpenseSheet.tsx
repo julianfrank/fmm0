@@ -4,7 +4,7 @@
 import { useState } from "react";
 import type { Expense, ExpenseCategory } from "../../core/types";
 import { CATEGORY_OPTIONS, CATEGORY_META, Icon } from "./Icon";
-import { todayISO } from "../../core/format";
+import { todayISO } from "../format";
 
 type Props = {
   open: boolean;

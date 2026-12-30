@@ -3,9 +3,9 @@
 // scenario bands. Uses the cash-flow-forecast 3-month moving average methodology.
 // Pure SVG — no external dependencies, works in the single-file bundle.
 import { useMemo } from "react";
-import type { FinancialData, MonthlyNetworth } from "../../../core/types";
-import { fmtMoney, monthLabel } from "../../../core/format";
-import { currentStatement, recomputeHistory } from "../../../core/networth";
+import type { MonthlyNetworth } from "../../../core/types";
+import type { MonthlyStatement } from "../../../core/controller";
+import { fmtMoney, monthLabel } from "../../format";
 
 interface ChartPoint {
   month: string;
@@ -19,15 +19,23 @@ const WIDTH = 340;
 const HEIGHT = 200;
 const PADDING = { top: 24, right: 24, bottom: 32, left: 44 };
 
-export function NetWorthChart({ data }: { data: FinancialData }) {
-  const statement = currentStatement(data);
-  const history = recomputeHistory(data);
+export function NetWorthChart({
+  statement,
+  history,
+}: {
+  statement: MonthlyStatement | null;
+  history: MonthlyNetworth[];
+}) {
+  if (!statement) {
+    return (
+      <div className="empty" style={{ height: 260 }}>
+        No net worth data yet. Import a statement or add entries to see your trend.
+      </div>
+    );
+  }
   const currentMonth = statement.month;
 
-  const points = useMemo(
-    () => buildChartPoints(data, history, currentMonth),
-    [data, history, currentMonth],
-  );
+  const points = useMemo(() => buildChartPoints(history, currentMonth), [history, currentMonth]);
 
   if (points.length === 0) {
     return (
@@ -301,11 +309,7 @@ export function NetWorthChart({ data }: { data: FinancialData }) {
   );
 }
 
-function buildChartPoints(
-  _data: FinancialData,
-  history: MonthlyNetworth[],
-  currentMonth: string,
-): ChartPoint[] {
+function buildChartPoints(history: MonthlyNetworth[], currentMonth: string): ChartPoint[] {
   const months = history.map((h) => h.month);
   const futureMonths = 6; // project 6 months ahead
   const allMonths = [...months];

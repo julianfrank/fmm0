@@ -1,11 +1,11 @@
+// src/ui/AppShell.tsx
 import { AssetSheet } from "./components/AssetSheet";
-import { isAnyProviderConfigured } from "../core/ai";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 import { Sidebar, TopNav } from "./Navigation";
 import { TabContent } from "./TabContent";
 import { TABS } from "./types";
 import type { Tab } from "./types";
-import type { AppController } from "./hooks/useAppController";
+import type { AppController } from "../core/controller";
 
 /** Main shell: navigation, active tab, bottom sheets, and toast. */
 export function AppShell({
@@ -17,11 +17,11 @@ export function AppShell({
   onTab: (tab: Tab) => void;
   controller: AppController;
 }) {
-  const { toast, session, sheets } = controller;
-  const data = session.data;
+  const state = controller.getSnapshot();
+  const { sheets } = controller;
+  const { data, toast, aiConfigured } = state;
   if (!data) return null;
 
-  const aiConfigured = isAnyProviderConfigured(data);
   const visibleTabs = TABS.filter((t) => (t.id === "coach" ? aiConfigured : true));
   const active = activeTab === "coach" && !aiConfigured ? "home" : activeTab;
 
@@ -34,18 +34,18 @@ export function AppShell({
           <TabContent activeTab={active} data={data} controller={controller} onTab={onTab} />
         </main>
       </div>
-      {sheets.assetSheet.open && (
+      {state.sheets.asset.open && (
         <AssetSheet
-          open={sheets.assetSheet.open}
-          initial={sheets.assetSheet.editing}
+          open={state.sheets.asset.open}
+          initial={state.sheets.asset.editing}
           onClose={sheets.closeAssetSheet}
           onSave={sheets.handleAssetSave}
         />
       )}
-      {sheets.expenseSheet.open && (
+      {state.sheets.expense.open && (
         <ExpenseSheet
-          open={sheets.expenseSheet.open}
-          initial={sheets.expenseSheet.editing}
+          open={state.sheets.expense.open}
+          initial={state.sheets.expense.editing}
           onClose={sheets.closeExpenseSheet}
           onSave={sheets.handleExpenseSave}
         />

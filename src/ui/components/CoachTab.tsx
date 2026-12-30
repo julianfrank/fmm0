@@ -1,9 +1,8 @@
 // src/components/CoachTab.tsx
-import type { FinancialData } from "../../core/types";
-import { COACH_SUGGESTIONS, localAnswer } from "../../core/coach";
+import { COACH_SUGGESTIONS } from "../../core/controller";
+import type { AppController } from "../../core/controller";
 import { Icon } from "./Icon";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { chatWithFallback, isAnyProviderConfigured } from "../../core/ai";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -20,11 +19,13 @@ const QUIRKY_THINKING_LINES = [
 const TYPEWRITER_SPEED_MS = 25;
 
 export function CoachTab({
-  data,
+  aiConfigured,
+  coach,
   notify: _notify,
   className,
 }: {
-  data: FinancialData;
+  aiConfigured: boolean;
+  coach: AppController["coach"];
   notify: (message: string) => void;
   className?: string;
 }) {
@@ -119,15 +120,15 @@ export function CoachTab({
       setThinking(false);
     };
 
-    if (!isAnyProviderConfigured(data)) {
-      const answer = localAnswer(question);
+    if (!aiConfigured) {
+      const answer = coach.localAnswer(question);
       finishTypingSetup(answer);
       return;
     }
 
     try {
       const messagesCopy = [...messages];
-      const result = await chatWithFallback(data, {
+      const result = await coach.ask({
         history: messagesCopy,
         question,
         onProviderSwitch: (from, to) =>
@@ -135,7 +136,7 @@ export function CoachTab({
       });
       finishTypingSetup(result.text);
     } catch {
-      const answer = localAnswer(question);
+      const answer = coach.localAnswer(question);
       finishTypingSetup(answer);
     }
   };

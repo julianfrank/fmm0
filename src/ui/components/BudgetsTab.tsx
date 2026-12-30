@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import type { FinancialData, BudgetLine } from "../../core/types";
-import { fmtMoney, fmtSigned } from "../../core/format";
+import { fmtMoney, fmtSigned } from "../format";
 
 type BudgetCategory = "income" | "fixed-spend" | "variable-spend" | "savings-debt";
 

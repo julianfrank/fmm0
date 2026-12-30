@@ -6,12 +6,8 @@
 import { useState } from "react";
 import { Icon } from "../Icon";
 import type { FinancialData } from "../../../core/types";
-import { PROVIDER_LABELS, type AiProvider } from "../../../core/ai/types";
-import {
-  checkBrowserAIAvailability,
-  downloadBrowserAIModel,
-  testBrowserAIConfig,
-} from "../../../core/ai/browserai";
+import { PROVIDER_LABELS } from "../../../core/controller";
+import type { AppController, AiProvider } from "../../../core/controller";
 import type { StatusMessage } from "./types";
 import { keyTestError } from "./keyTestError";
 
@@ -21,10 +17,12 @@ export function BrowserAiCard({
   data,
   primaryProvider,
   onSetPrimaryProvider,
+  browserAi,
 }: {
   data: FinancialData;
   primaryProvider?: "openrouter" | "browser-ai" | null;
   onSetPrimaryProvider: (provider: "openrouter" | "browser-ai" | null) => void;
+  browserAi: AppController["browserAi"];
 }) {
   const [status, setStatus] = useState<Availability | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -47,7 +45,7 @@ export function BrowserAiCard({
     setBusy(true);
     setMsg({ kind: "info", text: "Checking Chrome AI availability…" });
     try {
-      const availability = await checkBrowserAIAvailability();
+      const availability = await browserAi.check();
       const browserVersion = getBrowserVersion();
       setStatus(availability);
       if (availability === "unavailable") {
@@ -81,8 +79,8 @@ export function BrowserAiCard({
     setProgress(0);
     setMsg({ kind: "info", text: "Downloading Chrome AI model… This can take a while." });
     try {
-      await downloadBrowserAIModel((loaded) => setProgress(Math.round(loaded * 100)));
-      const availability = await checkBrowserAIAvailability();
+      await browserAi.download((loaded) => setProgress(Math.round(loaded * 100)));
+      const availability = await browserAi.check();
       setStatus(availability);
       if (availability === "readily") {
         setMsg({ kind: "ok", text: "Model downloaded. Chrome AI is ready." });
@@ -102,7 +100,7 @@ export function BrowserAiCard({
     setTesting(true);
     setMsg({ kind: "info", text: "Testing Chrome AI…" });
     try {
-      const response = await testBrowserAIConfig();
+      const response = await browserAi.test();
       setMsg({ kind: "ok", text: "Chrome AI works. You can make it primary below." });
       // Debug info: reveal exactly what was sent and what came back.
       setInfo(

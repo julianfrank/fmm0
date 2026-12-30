@@ -1,21 +1,28 @@
 import { useState } from "react";
-import { askAI, DEFAULT_AI_MODEL, fetchAIModels } from "../../../core/coach";
+import type { AppController } from "../../../core/controller";
 import { keyTestError } from "./keyTestError";
 import type { StatusMessage } from "./types";
 
 /** All state and async flows for the Coach Kanaku OpenRouter key card. */
-export function useOpenRouterKey(
-  orKey: string | null,
-  orModel: string | null,
-  onSetOrKey: (key: string | null) => void,
-  onSetOrModel: (model: string | null) => void,
-) {
+export function useOpenRouterKey({
+  orKey,
+  orModel,
+  onSetOrKey,
+  onSetOrModel,
+  settings,
+}: {
+  orKey: string | null;
+  orModel: string | null;
+  onSetOrKey: (key: string | null) => void;
+  onSetOrModel: (model: string | null) => void;
+  settings: AppController["settings"];
+}) {
   const [key, setKey] = useState("");
   const [keyMsg, setKeyMsg] = useState<string | null>(null);
   const [showKey, setShowKey] = useState(false);
   const [keyTested, setKeyTested] = useState(false);
   const [testing, setTesting] = useState(false);
-  const [modelChoice, setModelChoice] = useState(orModel ?? DEFAULT_AI_MODEL);
+  const [modelChoice, setModelChoice] = useState(orModel ?? settings.DEFAULT_AI_MODEL);
   const [modelList, setModelList] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
   const [testMsg, setTestMsg] = useState<StatusMessage | null>(null);
@@ -57,7 +64,7 @@ export function useOpenRouterKey(
     setKeyMsg("OpenRouter key removed.");
     setKeyTested(false);
     setTestMsg(null);
-    setModelChoice(DEFAULT_AI_MODEL);
+    setModelChoice(settings.DEFAULT_AI_MODEL);
     setModelList([]);
   };
 
@@ -70,7 +77,7 @@ export function useOpenRouterKey(
     setLoadingModels(true);
     setTestMsg({ kind: "info", text: "Fetching available models…" });
     try {
-      const models = await fetchAIModels(candidate);
+      const models = await settings.fetchModels(candidate);
       setModelList(models);
       setTestMsg({ kind: "ok", text: `${models.length} models loaded. Pick one above.` });
     } catch (e) {
@@ -89,12 +96,12 @@ export function useOpenRouterKey(
       setTestMsg({ kind: "err", text: "Enter a key first." });
       return;
     }
-    const model = modelChoice.trim() || DEFAULT_AI_MODEL;
+    const model = modelChoice.trim() || settings.DEFAULT_AI_MODEL;
     setTesting(true);
     setTestMsg({ kind: "info", text: `Testing key with ${model}…` });
     try {
-      // askAI throws on non-OK responses, so reaching the return means the key works.
-      await askAI(trimmed, [], "Reply with the single word: ready", model);
+      // testKey throws on non-OK responses, so reaching the return means the key works.
+      await settings.testKey(trimmed, model);
       setKeyTested(true);
       setTestMsg({ kind: "ok", text: `Key works with ${model}. Save it.` });
     } catch (e) {
@@ -115,6 +122,7 @@ export function useOpenRouterKey(
     keyTested,
     testing,
     modelChoice,
+    defaultModel: settings.DEFAULT_AI_MODEL,
     modelList,
     loadingModels,
     testMsg,

@@ -1,25 +1,23 @@
-// src/app/App.tsx
-// Composes the app controller, auth gate, and shell.
+// src/ui/App.tsx
+// Composition root: subscribes to the controller and renders gate or shell.
 
 import { useState } from "react";
 import { AuthGate } from "./AuthGate";
 import { AppShell } from "./AppShell";
-import { useAppController } from "./hooks/useAppController";
+import { useController } from "./useController";
 import type { Tab } from "./types";
 
 export default function App() {
-  const controller = useAppController();
+  const controller = useController();
   const [tab, setTab] = useState<Tab>("home");
+  const { screen } = controller.getSnapshot();
 
-  if (controller.session.screen !== "ready") {
+  if (screen !== "ready") {
     return (
-      <AuthGate
-        screen={controller.session.screen}
-        onAuthenticated={controller.session.handleAuthenticated}
-      />
+      <AuthGate screen={screen as Exclude<typeof screen, "ready">} session={controller.session} />
     );
   }
-  if (!controller.session.data) return null;
+  if (!controller.getSnapshot().data) return null;
 
   return <AppShell activeTab={tab} onTab={setTab} controller={controller} />;
 }

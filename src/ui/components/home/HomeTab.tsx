@@ -1,16 +1,28 @@
-import type { Asset, Expense, FinancialData } from "../../../core/types";
+// src/ui/components/home/HomeTab.tsx
+import type { Asset, Expense, FinancialData, MonthlyNetworth } from "../../../core/types";
+import type { AppController, MonthlyStatement } from "../../../core/controller";
 import { StatementEntryCard } from "./StatementEntryCard";
 import { BalanceStrip } from "./BalanceStrip";
 import { NetWorthChart } from "./NetWorthChart";
 
 export function HomeTab({
   data,
+  statement,
+  history,
+  aiConfigured,
+  coach,
+  importExport,
   onTab,
   onImportRecords,
   notify,
   onManualSave,
 }: {
   data: FinancialData;
+  statement: MonthlyStatement | null;
+  history: MonthlyNetworth[];
+  aiConfigured: boolean;
+  coach: AppController["coach"];
+  importExport: AppController["importExport"];
   onTab: (tab: string) => void;
   onImportRecords: (
     records: Array<{ type: "expense" | "asset"; data: Expense | Asset }>,
@@ -38,15 +50,19 @@ export function HomeTab({
 
       <StatementEntryCard
         data={data}
+        statement={statement}
+        aiConfigured={aiConfigured}
+        coach={coach}
+        importExport={importExport}
         onTab={onTab}
         onImportRecords={onImportRecords}
         notify={notify}
         onManualSave={onManualSave}
       />
 
-      <NetWorthChart data={data} />
+      <NetWorthChart statement={statement} history={history} />
 
-      <BalanceStrip data={data} />
+      <BalanceStrip statement={statement} />
     </div>
   );
 }

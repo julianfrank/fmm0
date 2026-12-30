@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { Icon } from "./Icon";
 import type { FinancialData, Goal } from "../../core/types";
-import { fmtMoney, monthLabel, thisMonth } from "../../core/format";
+import { fmtMoney, monthLabel, thisMonth } from "../format";
 
 interface GoalProgress {
   goal: Goal;

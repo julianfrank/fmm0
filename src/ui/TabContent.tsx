@@ -1,11 +1,11 @@
-import { isAnyProviderConfigured } from "../core/ai";
+// src/ui/TabContent.tsx
 import type { FinancialData } from "../core/types";
+import type { AppController } from "../core/controller";
 import { HomeTab } from "./components/HomeTab";
 import { BudgetsTab } from "./components/BudgetsTab";
 import { GoalsTab } from "./components/GoalsTab";
 import { CoachTab } from "./components/CoachTab";
 import { SettingsTab } from "./components/SettingsTab";
-import type { AppController } from "./hooks/useAppController";
 import type { Tab } from "./types";
 
 /** Renders the active content tab inside `<main className="app-content">`. */
@@ -20,8 +20,9 @@ export function TabContent({
   controller: AppController;
   onTab: (tab: Tab) => void;
 }) {
-  const { showToast, finance, sheets, session } = controller;
-  const aiConfigured = isAnyProviderConfigured(data);
+  const { showToast, finance, sheets, session, coach, importExport } = controller;
+  const state = controller.getSnapshot();
+  const aiConfigured = state.aiConfigured;
 
   const handleManualSave = (entry: {
     type: "income" | "expense" | "asset";
@@ -49,7 +50,7 @@ export function TabContent({
         })
         .then(() => showToast("Asset added."));
     } else if (entry.type === "income") {
-      // Income increases what you own — track as a cash/savings asset.
+      // Income increases what you own - track as a cash/savings asset.
       void finance
         .addAsset({
           id,
@@ -81,6 +82,11 @@ export function TabContent({
       {activeTab === "home" && (
         <HomeTab
           data={data}
+          statement={state.statement}
+          history={state.history}
+          aiConfigured={aiConfigured}
+          coach={coach}
+          importExport={importExport}
           onTab={(t) => onTab(t as Tab)}
           onImportRecords={finance.importRecords}
           notify={showToast}
@@ -92,7 +98,7 @@ export function TabContent({
           data={data}
           onAdd={() => sheets.openAssetSheet()}
           onAddExpense={() => sheets.openExpenseSheet()}
-          onSaveBudgetLine={(_line) => {
+          onSaveBudgetLine={() => {
             // Budget lines are managed inline in BudgetsTab
             showToast("Budget updated.");
           }}
@@ -106,8 +112,13 @@ export function TabContent({
           }}
         />
       )}
-      {activeTab === "coach" && aiConfigured && (
-        <CoachTab data={data} notify={showToast} className="page-coach" />
+      {activeTab === "coach" && (
+        <CoachTab
+          aiConfigured={aiConfigured}
+          coach={coach}
+          notify={showToast}
+          className="page-coach"
+        />
       )}
       {activeTab === "settings" && (
         <SettingsTab
@@ -116,6 +127,9 @@ export function TabContent({
           primaryProvider={data.primaryProvider ?? null}
           orKey={data.orKey ?? null}
           orModel={data.orModel ?? null}
+          settings={controller.settings}
+          browserAi={controller.browserAi}
+          importExport={importExport}
           onRename={finance.onRename}
           onSetOrKey={finance.onSetOrKey}
           onSetOrModel={finance.onSetOrModel}

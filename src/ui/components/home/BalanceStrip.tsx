@@ -1,11 +1,10 @@
 // src/components/home/BalanceStrip.tsx
 // Bottom strip: Month + Networth this month + this month's spending chip.
-import { fmtMoney } from "../../../core/format";
-import { currentStatement } from "../../../core/networth";
-import type { FinancialData } from "../../../core/types";
+import type { MonthlyStatement } from "../../../core/controller";
+import { fmtMoney } from "../../format";
 
-export function BalanceStrip({ data }: { data: FinancialData }) {
-  const statement = currentStatement(data);
+export function BalanceStrip({ statement }: { statement: MonthlyStatement | null }) {
+  if (!statement) return null;
 
   return (
     <div className="balance-strip">

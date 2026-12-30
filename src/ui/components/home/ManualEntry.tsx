@@ -2,6 +2,7 @@
 // Unified manual entry: income / expense / asset, plus freeform type-or-speak AI inference.
 import { useState, useRef, useCallback } from "react";
 import type { AssetType, ExpenseCategory, FinancialData } from "../../../core/types";
+import type { AppController } from "../../../core/controller";
 import {
   CATEGORY_OPTIONS,
   CATEGORY_META,
@@ -9,15 +10,15 @@ import {
   ASSET_TYPE_META,
   Icon,
 } from "../Icon";
-import { todayISO } from "../../../core/format";
-import { isAnyProviderConfigured } from "../../../core/ai";
-import { chatWithFallback } from "../../../core/ai";
+import { todayISO } from "../../format";
 
 type ManualType = "income" | "expense" | "asset";
 const ENTRY_TYPES: ManualType[] = ["income", "expense", "asset"];
 
 interface ManualEntryProps {
   data: FinancialData;
+  aiConfigured: boolean;
+  coach: AppController["coach"];
   onSave: (entry: {
     type: ManualType;
     amount: number;
@@ -35,7 +36,7 @@ function categoryLabel(cat: string): string {
   return cat.charAt(0).toUpperCase() + cat.slice(1);
 }
 
-export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
+export function ManualEntry({ data, aiConfigured, coach, onSave, notify }: ManualEntryProps) {
   const [type, setType] = useState<ManualType>("expense");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<ExpenseCategory>("other");
@@ -49,7 +50,6 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
   const [parsing, setParsing] = useState(false);
   const freeformRef = useRef<HTMLTextAreaElement>(null);
 
-  const aiConfigured = isAnyProviderConfigured(data);
   const knownMembers = (data.members || []).map((m) => m.name);
 
   const trimmedDesc = description.trim();
@@ -83,7 +83,7 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
     if (!text || !aiConfigured) return;
     setParsing(true);
     try {
-      const result = await chatWithFallback(data, {
+      const result = await coach.ask({
         history: [],
         question: `Parse this money entry into JSON. Fields: type (income/expense/asset), amount (number), category (one of: food, transport, education, entertainment, clothes, subscriptions, health, housing, utilities, other, cash, savings, investments, gold, electronics, vehicle, land, building), description (string), date (YYYY-MM-DD, today is ${todayISO()}), note (string or null), account (string or null), memberName (family member name string or null). Return ONLY JSON. Input: "${text}"`,
       });
@@ -108,7 +108,7 @@ export function ManualEntry({ data, onSave, notify }: ManualEntryProps) {
     } finally {
       setParsing(false);
     }
-  }, [data, aiConfigured, notify]);
+  }, [coach, aiConfigured, notify]);
 
   return (
     <section className="card">

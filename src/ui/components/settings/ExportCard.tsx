@@ -2,10 +2,16 @@
 // Export data + JSON schema download buttons for the alternate UI builder.
 import { useState } from "react";
 import type { FinancialData } from "../../../core/types";
-import { storage } from "../../../core/storage";
-import { exportFileName } from "../../../core/exportFileName";
+import type { AppController } from "../../../core/controller";
+import { exportFileName } from "../../exportFileName";
 
-export function ExportCard({ data }: { data: FinancialData }) {
+export function ExportCard({
+  data,
+  importExport,
+}: {
+  data: FinancialData;
+  importExport: AppController["importExport"];
+}) {
   const [status, setStatus] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -13,12 +19,8 @@ export function ExportCard({ data }: { data: FinancialData }) {
     if (!data) return;
     setIsSaving(true);
     try {
-      if (!storage.isUnlocked) {
-        setStatus("Export failed: vault is locked.");
-        return;
-      }
       // Preserve structure; encrypt only leaf values (property names stay plaintext).
-      const payload = await storage.buildExportPayload(data);
+      const payload = await importExport.buildExport();
       const json = JSON.stringify(payload, null, 2);
       const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);

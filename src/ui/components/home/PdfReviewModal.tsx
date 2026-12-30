@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import type { ImportPreviewItem } from "../../../core/pdf-import";
-import { fmtMoney, dateLabel } from "../../../core/format";
+import type { ImportPreviewItem } from "../../../core/controller";
+import { fmtMoney, dateLabel } from "../../format";
 
 function kindLabel(item: ImportPreviewItem): string {
   if (item.recordType === "expense") return "Money out";
