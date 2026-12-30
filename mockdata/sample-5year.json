@@ -1,6 +1,6 @@
 {
-  "_fixturePassword": "P@SSth3w0rd",
-  "_fixtureNote": "Synthetic Family Money Manager test fixture (plain JSON). Import via Settings > Import data (JSON).",
+  "version": "1.0",
+  "exportedAt": "2026-12-31T23:59:59.999Z",
   "assets": [
     {
       "id": "base_cash_kavya",
