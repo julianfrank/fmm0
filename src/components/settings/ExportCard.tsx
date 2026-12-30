@@ -2,6 +2,8 @@
 // Export data + JSON schema download buttons for the alternate UI builder.
 import { useState } from "react";
 import type { FinancialData } from "../../types";
+import { storage } from "../../utils/storage";
+import { exportFileName } from "../../utils/exportFileName";
 
 export function ExportCard({ data }: { data: FinancialData }) {
   const [status, setStatus] = useState<string | null>(null);
@@ -11,34 +13,25 @@ export function ExportCard({ data }: { data: FinancialData }) {
     if (!data) return;
     setIsSaving(true);
     try {
-      const payload = JSON.stringify(
-        {
-          assets: data.assets,
-          expenses: data.expenses,
-          networthHistory: data.networthHistory,
-          extracts: data.extracts,
-          goals: data.goals,
-          budgetLines: data.budgetLines,
-          members: data.members,
-          profile: data.profile,
-          orKey: data.orKey,
-          orModel: data.orModel,
-          primaryProvider: data.primaryProvider,
-          exportedAt: new Date().toISOString(),
-        },
-        null,
-        2,
-      );
-      const blob = new Blob([payload], { type: "application/json" });
+      if (!storage.isUnlocked) {
+        setStatus("Export failed: vault is locked.");
+        return;
+      }
+      // Preserve structure; encrypt only leaf values (property names stay plaintext).
+      const payload = await storage.buildExportPayload(data);
+      const json = JSON.stringify(payload, null, 2);
+      const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `fmm0-data-${new Date().toISOString().slice(0, 10)}.json`;
+      const fname = exportFileName(data.profile?.name ?? null);
+      a.download = fname;
       a.click();
       URL.revokeObjectURL(url);
       setStatus("Data exported successfully.");
-    } catch {
-      setStatus("Export failed.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus(`Export failed: ${msg}.`);
     } finally {
       setIsSaving(false);
     }
@@ -49,9 +42,15 @@ export function ExportCard({ data }: { data: FinancialData }) {
     const schema = {
       $schema: "http://json-schema.org/draft-07/schema#",
       title: "Family Money Manager Financial Data",
+      version: "1.0",
       type: "object",
       required: ["assets", "expenses", "networthHistory"],
       properties: {
+        version: {
+          type: "string",
+          title: "Schema Version",
+          const: "1.0",
+        },
         assets: {
           type: "array",
           title: "Assets",

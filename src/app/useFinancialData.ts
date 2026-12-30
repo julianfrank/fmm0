@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import type { Dispatch, SetStateAction } from "react";
-import { storage, normalizeData } from "../utils/storage";
+import { storage, normalizeData, decodeExportPayload } from "../utils/storage";
 import { recomputeHistory } from "../utils/networth";
 import { todayISO } from "../utils/format";
 import type { Asset, Expense, FinancialData, PdfExtract } from "../types";
@@ -98,7 +98,8 @@ export function useFinancialData(
   };
 
   const importData = async (raw: unknown): Promise<void> => {
-    const normalized = normalizeData(raw as Partial<FinancialData>);
+    const decoded = await decodeExportPayload(raw);
+    const normalized = normalizeData(decoded as Partial<FinancialData>);
     await commit(() => normalized);
   };
 

@@ -69,3 +69,16 @@ export function randomString(length = 32): string {
   const values = globalThis.crypto.getRandomValues(new Uint32Array(length));
   return Array.from(values, (v) => chars[v % chars.length]).join("");
 }
+
+// Base64 encode/decode for binary Uint8Array (browser + Node globalThis)
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return globalThis.btoa(binary);
+}
+export function base64ToBytes(base64: string): Uint8Array {
+  const binary = globalThis.atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}

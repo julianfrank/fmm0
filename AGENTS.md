@@ -66,9 +66,22 @@
 - A stale Vite dev lock may block `npm run dev`; pass `-- --bypass-lock`.
 - `.prompts.md` is a legacy prompt source; `AGENTS.md`, `PRODUCT.md` and `DESIGN.md` are the current instructions.
 
-<!--VITE PLUS START-->
+## Schema file (new addition)
 
-# Using Vite+, the Unified Toolchain for the Web
+- **FMM0.schema.ts** is the definitive source for export and import data schema. Contains:
+  - Export Envelope (`ExportEnvelope` type) - encrypted JSON structure with version tag and timestamp
+  - Import Payload (`ImportPayload` type) - decrypted JSON structure accepted by decode
+  - JSON Schema (`FMM0FinancialDataSchema`) - downloaded via "Download JSON Schema" button
+  - Export filename convention (`<profileName>-<YYYY-MMM-DD-HH-MM>.fmm0.json`)
+- **KEY DESIGN NOTES**:
+  - Leaf values (string/number/boolean) inside data arrays/objects are AES-GCM encrypted (base64 ciphertext)
+  - Property names and nesting stay plaintext
+  - Version tag is always `"1.0"` with ISO-8601 timestamp
+  - Import silently drops missing keys; missing fields are filled with defaults
+  - Schema describes decrypted data, NOT encrypted export format
+  - Lost password = permanent data loss (key derived from password only)
+
+## Using Vite+, the Unified Toolchain for the Web
 
 This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
 
@@ -93,10 +106,7 @@ Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./script
 
 ## Tool Versions
 
-Run `vp toolchain` to show versions and relationships in the active Vite+
-release. Add a tool name to select part of the graph. For example, run
-`vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
-`vp why <package>` to show the package-manager dependency graph.
+Run `vp toolchain` to show versions and relationships in the active Vite+ release. Add a tool name to select part of the graph. For example, run `vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use `vp why <package>` to show the package-manager dependency graph.
 
 ## Review Checklist
 
@@ -104,5 +114,3 @@ release. Add a tool name to select part of the graph. For example, run
 - [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
 - [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
-
-<!--VITE PLUS END-->

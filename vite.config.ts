@@ -6,6 +6,10 @@ export default defineConfig({
   staged: {
     "*": "vp check --fix",
   },
+  test: {
+    include: ["**/*.test.ts"],
+    globals: true,
+  },
   fmt: {},
   lint: {
     rules: {
