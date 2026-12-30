@@ -31,9 +31,7 @@ const PRIORITY_CLASSES: Record<string, string> = {
 };
 
 export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: () => void }) {
-  const [goals, setGoals] = useState<Goal[]>(
-    data.goals.length > 0 ? [...data.goals] : defaultGoals(),
-  );
+  const [goals, setGoals] = useState<Goal[]>(data.goals.length > 0 ? [...data.goals] : []);
   const [month, setMonth] = useState<string>(thisMonth());
 
   const currentMonth = month;
@@ -280,41 +278,6 @@ export function GoalsTab({ data, onAddGoal }: { data: FinancialData; onAddGoal: 
       </section>
     </div>
   );
-}
-
-function defaultGoals(): Goal[] {
-  const now = new Date();
-  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const nextYear = `${now.getFullYear() + 1}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  return [
-    {
-      id: "g1",
-      name: "New phone",
-      targetAmount: 60000,
-      savedSoFar: 15000,
-      targetDate: nextYear,
-      category: "electronics",
-      priority: "high",
-    },
-    {
-      id: "g2",
-      name: "Gaming console",
-      targetAmount: 45000,
-      savedSoFar: 5000,
-      targetDate: nextYear,
-      category: "entertainment",
-      priority: "medium",
-    },
-    {
-      id: "g3",
-      name: "Emergency fund",
-      targetAmount: 30000,
-      savedSoFar: 30000,
-      targetDate: thisMonth,
-      category: "savings",
-      priority: "high",
-    },
-  ];
 }
 
 function addMonths(ym: string, n: number): string {

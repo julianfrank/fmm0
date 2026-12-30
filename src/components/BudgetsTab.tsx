@@ -75,7 +75,7 @@ export function BudgetsTab({
   onSaveBudgetLine: (line: BudgetLine) => void;
 }) {
   const [budgetLines, setBudgetLines] = useState<BudgetLine[]>(
-    data.budgetLines.length > 0 ? [...data.budgetLines] : defaultBudgetLines(),
+    data.budgetLines.length > 0 ? [...data.budgetLines] : [],
   );
   const [month, setMonth] = useState<string>(new Date().toISOString().slice(0, 7));
 
@@ -283,53 +283,6 @@ export function BudgetsTab({
       </section>
     </div>
   );
-}
-
-function defaultBudgetLines(): BudgetLine[] {
-  return [
-    {
-      id: "b1",
-      category: "income",
-      item: "Allowance / part-time job",
-      budgeted: 0,
-      notes: "Money coming in this month",
-    },
-    {
-      id: "b2",
-      category: "fixed-spend",
-      item: "Phone bill",
-      budgeted: 0,
-      notes: "Monthly fixed cost",
-    },
-    {
-      id: "b3",
-      category: "fixed-spend",
-      item: "Transport / fuel",
-      budgeted: 0,
-      notes: "Getting around",
-    },
-    {
-      id: "b4",
-      category: "variable-spend",
-      item: "Food & snacks",
-      budgeted: 0,
-      notes: "Groceries and treats",
-    },
-    {
-      id: "b5",
-      category: "variable-spend",
-      item: "Fun & entertainment",
-      budgeted: 0,
-      notes: "Games, movies, outings",
-    },
-    {
-      id: "b6",
-      category: "savings-debt",
-      item: "Savings goal",
-      budgeted: 0,
-      notes: "Pay yourself first",
-    },
-  ];
 }
 
 function computeBudgetRows(
