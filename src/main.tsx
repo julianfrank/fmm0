@@ -2,7 +2,7 @@
 // Entry point for the Family Money Manager React app
 
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import App from "./ui/App";
 import "./index.css"; // This imports the styles
 
 const container = document.getElementById("root");
