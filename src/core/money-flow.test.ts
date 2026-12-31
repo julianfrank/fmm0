@@ -110,4 +110,70 @@ describe("computeMoneyFlow", () => {
     expect(flow.carryForward).toBe(0);
     expect(flow.moneyIn).toBe(100);
   });
+
+  it("splits income and expenses by family member", () => {
+    const data: FinancialData = {
+      ...empty,
+      assets: [
+        {
+          id: "a1",
+          name: "Allowance",
+          type: "cash",
+          value: 500,
+          createdAt: "2026-04-02",
+          memberName: "Kavya",
+        },
+        {
+          id: "a2",
+          name: "Gift",
+          type: "savings",
+          value: 200,
+          createdAt: "2026-04-03",
+          memberName: "Aarav",
+        },
+        { id: "a3", name: "Loose cash", type: "cash", value: 50, createdAt: "2026-04-04" },
+      ],
+      expenses: [
+        {
+          id: "e1",
+          category: "food",
+          amount: 120,
+          description: "Lunch",
+          date: "2026-04-05",
+          createdAt: "2026-04-05",
+          memberName: "Kavya",
+        },
+        {
+          id: "e2",
+          category: "transport",
+          amount: 80,
+          description: "Bus",
+          date: "2026-04-06",
+          createdAt: "2026-04-06",
+          memberName: "Aarav",
+        },
+        {
+          id: "e3",
+          category: "clothes",
+          amount: 30,
+          description: "Socks",
+          date: "2026-04-07",
+          createdAt: "2026-04-07",
+        },
+      ],
+    };
+
+    const flow = computeMoneyFlow(data, { kind: "this-month" }, new Date("2026-04-15T00:00:00Z"));
+
+    expect(flow.incomeByMember).toEqual([
+      { name: "Kavya", amount: 500 },
+      { name: "Aarav", amount: 200 },
+      { name: "Unassigned", amount: 50 },
+    ]);
+    expect(flow.expensesByMember).toEqual([
+      { name: "Kavya", amount: 120 },
+      { name: "Aarav", amount: 80 },
+      { name: "Unassigned", amount: 30 },
+    ]);
+  });
 });

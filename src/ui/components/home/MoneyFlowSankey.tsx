@@ -56,8 +56,10 @@ function clampPos(n: number): number {
 
 function nodeColor(kind: Node["kind"], id: string): string {
   if (id === "carry-forward") return "var(--ink-muted, #6b7280)";
+  if (id.startsWith("income-")) return "var(--accent, #a3e467)";
   if (id === "money-in") return "var(--accent, #a3e467)";
   if (id === "available") return "var(--ink, #1f2937)";
+  if (id.startsWith("expense-member-")) return "#f59a8c";
   if (id === "expenses") return "#f59a8c";
   if (id === "fixed-spend") return "#f28b82";
   if (id === "variable-spend") return "#f6b26b";
@@ -73,6 +75,15 @@ function pct(actual: number, budgeted: number): number {
   return Math.round((actual / budgeted) * 100);
 }
 
+function idPart(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "member"
+  );
+}
+
 function build(flow: MoneyFlow): { nodes: Node[]; links: Link[] } {
   const links: Link[] = [];
   const push = (source: string, target: string, value: number, color: string) => {
@@ -80,23 +91,62 @@ function build(flow: MoneyFlow): { nodes: Node[]; links: Link[] } {
     links.push({ source, target, value, color });
   };
 
-  // When overspent, show overspend as extra source so links sum visually.
   const overspent = flow.leftOver < 0 ? Math.abs(flow.leftOver) : 0;
   const leftOverPos = flow.leftOver > 0 ? flow.leftOver : 0;
-
-  push("carry-forward", "available", clampPos(flow.carryForward), "rgba(107,114,128,0.35)");
-  push("money-in", "available", clampPos(flow.moneyIn), "rgba(163,228,103,0.45)");
-  push("overspent", "available", overspent, "rgba(239,106,90,0.35)");
-
-  push("available", "expenses", clampPos(flow.expensesTotal), "rgba(242,139,130,0.45)");
-  const savingsActual = clampPos(flow.buckets.find((b) => b.id === "savings-debt")?.actual || 0);
-  push("available", "savings-debt", savingsActual, "rgba(125,207,154,0.45)");
-  push("available", "leftover", leftOverPos, "rgba(156,163,175,0.35)");
-
   const fixed = flow.buckets.find((b) => b.id === "fixed-spend");
   const variable = flow.buckets.find((b) => b.id === "variable-spend");
-  push("expenses", "fixed-spend", clampPos(fixed?.actual || 0), "rgba(242,139,130,0.45)");
-  push("expenses", "variable-spend", clampPos(variable?.actual || 0), "rgba(246,178,107,0.45)");
+  const savingsActual = clampPos(flow.buckets.find((b) => b.id === "savings-debt")?.actual || 0);
+
+  // Sources -> available (income split by member)
+  push("carry-forward", "available", clampPos(flow.carryForward), "rgba(107,114,128,0.35)");
+  if (flow.incomeByMember.length > 0) {
+    for (const m of flow.incomeByMember) {
+      push(`income-${idPart(m.name)}`, "available", clampPos(m.amount), "rgba(163,228,103,0.45)");
+    }
+  } else {
+    push("money-in", "available", clampPos(flow.moneyIn), "rgba(163,228,103,0.45)");
+  }
+  push("overspent", "available", overspent, "rgba(239,106,90,0.35)");
+
+  // Available -> expenses/savings/leftover (expenses split by member)
+  const hasMemberExpenses = flow.expensesByMember.length > 0;
+  if (hasMemberExpenses) {
+    for (const m of flow.expensesByMember) {
+      push(
+        "available",
+        `expense-member-${idPart(m.name)}`,
+        clampPos(m.amount),
+        "rgba(242,139,130,0.45)",
+      );
+    }
+    // Distribute member expenses into fixed/variable buckets proportionally.
+    const total = flow.expensesTotal || 1;
+    const fixedShare = (fixed?.actual || 0) / total;
+    const variableShare = (variable?.actual || 0) / total;
+    for (const m of flow.expensesByMember) {
+      const mFixed = m.amount * fixedShare;
+      const mVariable = m.amount * variableShare;
+      push(
+        `expense-member-${idPart(m.name)}`,
+        "fixed-spend",
+        clampPos(mFixed),
+        "rgba(242,139,130,0.35)",
+      );
+      push(
+        `expense-member-${idPart(m.name)}`,
+        "variable-spend",
+        clampPos(mVariable),
+        "rgba(246,178,107,0.35)",
+      );
+    }
+  } else {
+    push("available", "expenses", clampPos(flow.expensesTotal), "rgba(242,139,130,0.45)");
+    push("expenses", "fixed-spend", clampPos(fixed?.actual || 0), "rgba(242,139,130,0.45)");
+    push("expenses", "variable-spend", clampPos(variable?.actual || 0), "rgba(246,178,107,0.45)");
+  }
+
+  push("available", "savings-debt", savingsActual, "rgba(125,207,154,0.45)");
+  push("available", "leftover", leftOverPos, "rgba(156,163,175,0.35)");
 
   if (flow.goals.length > 0 && savingsActual > 0) {
     const totalSaved = flow.goals.reduce((s, g) => s + g.saved, 0);
@@ -121,8 +171,8 @@ function build(flow: MoneyFlow): { nodes: Node[]; links: Link[] } {
   const inVals = new Map<string, number>();
   const outVals = new Map<string, number>();
   for (const l of links) {
-    inVals.set(l.source, (inVals.get(l.source) || 0) + l.value);
-    outVals.set(l.target, (outVals.get(l.target) || 0) + l.value);
+    inVals.set(l.target, (inVals.get(l.target) || 0) + l.value);
+    outVals.set(l.source, (outVals.get(l.source) || 0) + l.value);
   }
   const nodeVal = (id: string) => Math.max(inVals.get(id) || 0, outVals.get(id) || 0);
 
@@ -148,10 +198,22 @@ function build(flow: MoneyFlow): { nodes: Node[]; links: Link[] } {
   };
 
   def("carry-forward", "Carry forward", 0, "source", clampPos(flow.carryForward));
-  def("money-in", "Money in", 0, "source", clampPos(flow.moneyIn));
+  if (flow.incomeByMember.length > 0) {
+    for (const m of flow.incomeByMember)
+      def(`income-${idPart(m.name)}`, m.name, 0, "source", clampPos(m.amount));
+  } else {
+    def("money-in", "Money in", 0, "source", clampPos(flow.moneyIn));
+  }
   def("overspent", "Over budget", 0, "source", overspent);
   def("available", "Available", 1, "hub", Math.max(nodeVal("available"), flow.available, 0));
-  def("expenses", "Expenses", 2, "flow", clampPos(flow.expensesTotal));
+
+  if (hasMemberExpenses) {
+    for (const m of flow.expensesByMember)
+      def(`expense-member-${idPart(m.name)}`, m.name, 2, "flow", clampPos(m.amount));
+  } else {
+    def("expenses", "Expenses", 2, "flow", clampPos(flow.expensesTotal));
+  }
+
   def("savings-debt", "Savings & debt", 2, "budget", savingsActual, {
     actual: flow.buckets.find((b) => b.id === "savings-debt")?.actual || 0,
     budgeted: flow.buckets.find((b) => b.id === "savings-debt")?.budgeted || 0,
@@ -167,7 +229,6 @@ function build(flow: MoneyFlow): { nodes: Node[]; links: Link[] } {
     budgeted: variable?.budgeted || 0,
   });
 
-  // Goals always shown (cumulative progress) when they exist.
   for (const g of flow.goals) {
     const id = `goal-${g.id}`;
     const linked = nodeVal(id);
@@ -176,17 +237,15 @@ function build(flow: MoneyFlow): { nodes: Node[]; links: Link[] } {
       label: g.name,
       col: 3,
       kind: "goal",
-      value: Math.max(linked, g.saved, 1), // min size so label/progress is visible
+      value: Math.max(linked, g.saved, 1),
       color: nodeColor("goal", id),
       actual: g.saved,
       target: g.target,
     });
   }
-  if (nodeVal("goal-unassigned") > 0) {
+  if (nodeVal("goal-unassigned") > 0)
     def("goal-unassigned", "Not assigned to a goal", 3, "leftover", nodeVal("goal-unassigned"));
-  }
 
-  // Layout per column
   const byCol = new Map<number, Array<Omit<Node, "y" | "h">>>();
   for (const n of defs) {
     if (!byCol.has(n.col)) byCol.set(n.col, []);
@@ -397,7 +456,7 @@ export function MoneyFlowSankey({ data }: { data: FinancialData }) {
         </span>
         <span>
           <i className="flow-dot" style={{ background: "#f28b82" }} />
-          Expenses
+          Expenses (by member)
         </span>
         <span>
           <i className="flow-dot" style={{ background: "#9ca3af" }} />

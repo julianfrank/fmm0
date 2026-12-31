@@ -28,7 +28,14 @@ export type {
 } from "./types";
 export { COACH_SUGGESTIONS, DEFAULT_AI_MODEL, PROVIDER_LABELS } from "./types";
 export { computeMoneyFlow, resolvePeriod, clampN } from "../money-flow";
-export type { FlowBucket, FlowGoal, FlowPeriod, FlowPeriodKind, MoneyFlow } from "../money-flow";
+export type {
+  FlowBucket,
+  FlowGoal,
+  FlowPeriod,
+  FlowPeriodKind,
+  MemberAmount,
+  MoneyFlow,
+} from "../money-flow";
 
 export class AppController {
   private readonly store: ControllerStore;

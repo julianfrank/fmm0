@@ -29,6 +29,11 @@ export interface FlowGoal {
   target: number;
 }
 
+export interface MemberAmount {
+  name: string;
+  amount: number;
+}
+
 export interface MoneyFlow {
   periodLabel: string;
   startMonth: string; // YYYY-MM or "" for from-beginning
@@ -42,6 +47,8 @@ export interface MoneyFlow {
   goals: FlowGoal[];
   savingsAssigned: number;
   savingsUnassigned: number;
+  incomeByMember: MemberAmount[];
+  expensesByMember: MemberAmount[];
 }
 
 const FIXED = new Set(["housing", "utilities", "transport", "subscriptions", "health"]);
@@ -145,16 +152,36 @@ function budgetedFor(lines: BudgetLine[], category: FlowBucket["id"]): number {
   return sum(lines.filter((l) => l.category === category).map((l) => l.budgeted || 0));
 }
 
+function memberNameOf(raw?: string | null): string {
+  const name = (raw || "").trim();
+  return name || "Unassigned";
+}
+
+function groupByMember(
+  items: Array<{ memberName?: string | null; amount: number }>,
+): MemberAmount[] {
+  const map = new Map<string, number>();
+  for (const item of items) {
+    if (!item.amount) continue;
+    const name = memberNameOf(item.memberName);
+    map.set(name, (map.get(name) || 0) + item.amount);
+  }
+  return [...map.entries()]
+    .map(([name, amount]) => ({ name, amount }))
+    .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name));
+}
+
 export function computeMoneyFlow(data: FinancialData, period: FlowPeriod, now?: Date): MoneyFlow {
   const { start, end, label } = resolvePeriod(period, now);
   const fromStart = start || earliestMonth(data) || end;
   const effectiveStart = start || fromStart;
 
-  const moneyIn = sum(
-    data.assets
-      .filter((a) => INCOME_TYPES.has(a.type))
-      .filter((a) => inRange((a.createdAt || "").slice(0, 7), effectiveStart, end))
-      .map((a) => a.value || 0),
+  const incomeAssets = data.assets
+    .filter((a) => INCOME_TYPES.has(a.type))
+    .filter((a) => inRange((a.createdAt || "").slice(0, 7), effectiveStart, end));
+  const moneyIn = sum(incomeAssets.map((a) => a.value || 0));
+  const incomeByMember = groupByMember(
+    incomeAssets.map((a) => ({ memberName: a.memberName, amount: a.value || 0 })),
   );
 
   // Carry forward = net worth before period start. "From beginning" has no prior period.
@@ -173,17 +200,19 @@ export function computeMoneyFlow(data: FinancialData, period: FlowPeriod, now?: 
     carryForward = assetsBefore - expensesBefore;
   }
 
+  const periodExpenses = data.expenses.filter((e) =>
+    inRange((e.date || "").slice(0, 7), effectiveStart, end),
+  );
   const fixedActual = sum(
-    data.expenses
-      .filter((e) => FIXED.has(e.category))
-      .filter((e) => inRange((e.date || "").slice(0, 7), effectiveStart, end))
-      .map((e) => e.amount || 0),
+    periodExpenses.filter((e) => FIXED.has(e.category)).map((e) => e.amount || 0),
   );
   const variableActual = sum(
-    data.expenses
-      .filter((e) => VARIABLE.has(e.category))
-      .filter((e) => inRange((e.date || "").slice(0, 7), effectiveStart, end))
-      .map((e) => e.amount || 0),
+    periodExpenses.filter((e) => VARIABLE.has(e.category)).map((e) => e.amount || 0),
+  );
+  const expensesByMember = groupByMember(
+    periodExpenses
+      .filter((e) => FIXED.has(e.category) || VARIABLE.has(e.category))
+      .map((e) => ({ memberName: e.memberName, amount: e.amount || 0 })),
   );
   // Savings/debt: savings/investments assets added in period (money set aside).
   // (Do not re-add housing/transport expenses; BudgetsTab does, but that double-counts with fixed spend.)
@@ -243,5 +272,7 @@ export function computeMoneyFlow(data: FinancialData, period: FlowPeriod, now?: 
     goals,
     savingsAssigned,
     savingsUnassigned,
+    incomeByMember,
+    expensesByMember,
   };
 }
