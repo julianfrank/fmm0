@@ -111,12 +111,12 @@ if (Test-Path -Path $gitignorePath) {
     }
 }
 
-# Extensive list of code text file extensions (without the leading dot).
+# Extensive list of code text file extensions (with leading dot).
 $codeExtensions = @(
     '.js', '.jsx', '.ts', '.tsx', '.c', '.h', '.cpp', '.cc', '.cxx', '.hpp', '.m', '.mm',
     '.cs', '.java', '.py', '.rb', '.go', '.rs', '.swift', '.kt', '.pl', '.lua', '.php',
     '.scala', '.hs', '.ml', '.dart', '.vue', '.svelte', '.css', '.scss', '.sass', '.less',
-    '.html', '.htm', '.xml', '.json', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf',
+    '.html', '.htm', '.xml', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf',
     '.md', '.markdown', '.rst', '.sql', '.r', '.asm', '.f90', '.f95', '.f03', '.f',
     '.pas', '.jl', '.ex', '.exs', '.bat', '.ps1', '.sh', '.bash', '.zsh', '.svg', '.svgz',
     '.csv', '.txt'
@@ -135,6 +135,12 @@ foreach ($file in $files) {
         if ($excludedFolders -contains $seg) { $inExcludedFolder = $true; break }
     }
     if ($inExcludedFolder) { continue }
+
+    # In CodeOnly mode, skip files whose extension is not in the code list.
+    if ($CodeOnly) {
+        $ext = [System.IO.Path]::GetExtension($file.Name).ToLowerInvariant()
+        if ($codeExtensions -notcontains $ext) { continue }
+    }
 
     $lines = 0
     try {

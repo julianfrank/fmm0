@@ -1,8 +1,3 @@
-// THE interface between UI and core: a React-free app controller.
-//
-// Contract (enforced by lint): UI may import ONLY this module and ../types.
-// Everything else in core is an internal seam behind this controller.
-
 import { createBrowserAiActions } from "./browser-ai";
 import { createCoachActions } from "./coach";
 import { createFinanceActions } from "./finance";
@@ -32,6 +27,8 @@ export type {
   SheetsState,
 } from "./types";
 export { COACH_SUGGESTIONS, DEFAULT_AI_MODEL, PROVIDER_LABELS } from "./types";
+export { computeMoneyFlow, resolvePeriod, clampN } from "../money-flow";
+export type { FlowBucket, FlowGoal, FlowPeriod, FlowPeriodKind, MoneyFlow } from "../money-flow";
 
 export class AppController {
   private readonly store: ControllerStore;

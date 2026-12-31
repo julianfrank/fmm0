@@ -1,0 +1,97 @@
+/* Home: money-flow Sankey */
+
+.money-flow-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.money-flow-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.money-flow-title {
+  margin: 0.15rem 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.money-flow-sub {
+  margin: 0;
+}
+
+.money-flow-controls {
+  display: flex;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.money-flow-controls .budget-month-label {
+  min-width: 180px;
+}
+
+.money-flow-slider input[type="range"] {
+  width: 180px;
+  accent-color: var(--accent, #a3e467);
+}
+
+.money-flow-chart {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.money-flow-svg {
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+  display: block;
+}
+
+.flow-node-label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink, #1f2937);
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+.flow-node-value {
+  font-size: 11px;
+  fill: var(--muted, #6b7280);
+  font-family: "Manrope", system-ui, sans-serif;
+}
+
+.money-flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: var(--muted, #6b7280);
+}
+
+.money-flow-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.flow-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+@media (max-width: 700px) {
+  .money-flow-controls {
+    width: 100%;
+  }
+  .money-flow-controls .budget-month-label,
+  .money-flow-slider input[type="range"] {
+    width: 100%;
+    min-width: 0;
+  }
+}

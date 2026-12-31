@@ -4,6 +4,7 @@ import type { AppController, MonthlyStatement } from "../../../core/controller";
 import { StatementEntryCard } from "./StatementEntryCard";
 import { BalanceStrip } from "./BalanceStrip";
 import { NetWorthChart } from "./NetWorthChart";
+import { MoneyFlowSankey } from "./MoneyFlowSankey";
 
 export function HomeTab({
   data,
@@ -44,9 +45,15 @@ export function HomeTab({
       <div className="section-head">
         <div>
           <h2>Your statement</h2>
-          <p>One place to bring in your statements, log entries, and review your history.</p>
+          <p>See where your money went, then bring in statements or log entries below.</p>
         </div>
       </div>
+
+      <MoneyFlowSankey data={data} />
+
+      <NetWorthChart statement={statement} history={history} />
+
+      <BalanceStrip statement={statement} />
 
       <StatementEntryCard
         data={data}
@@ -59,10 +66,6 @@ export function HomeTab({
         notify={notify}
         onManualSave={onManualSave}
       />
-
-      <NetWorthChart statement={statement} history={history} />
-
-      <BalanceStrip statement={statement} />
     </div>
   );
 }
