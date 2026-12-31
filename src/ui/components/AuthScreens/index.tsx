@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { AppController } from "../../../core/controller";
 import { Icon } from "../Icon";
+import { ImportCard } from "../settings/ImportCard";
 
 const WEAK_PASSWORDS = new Set([
   "password",
@@ -28,6 +29,7 @@ export function SetupScreen({ session }: { session: AppController["session"] }) 
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,6 +141,40 @@ export function SetupScreen({ session }: { session: AppController["session"] }) 
           If you forget this password, your data cannot be recovered. That is the trade for keeping
           it private.
         </p>
+
+        <div className="auth-divider" aria-hidden="true">
+          <span>or</span>
+        </div>
+
+        {!showImport ? (
+          <button
+            type="button"
+            className="btn btn-secondary btn-block"
+            onClick={() => setShowImport(true)}
+          >
+            Import an existing backup
+          </button>
+        ) : (
+          <div className="auth-import">
+            <ImportCard
+              title="Import an existing backup"
+              description="Restore a Family Money Manager JSON export on this device. Enter the password from that backup — it will become this vault's password."
+              confirmMessage={(fileName) => `Import "${fileName}" into a new vault on this device?`}
+              buttonLabel="Choose backup file"
+              busyLabel="Importing backup..."
+              passwordLabel="Backup password"
+              passwordPlaceholder="Password used for this backup"
+              onImportData={session.setupFromImport}
+            />
+            <button
+              type="button"
+              className="btn btn-secondary btn-block"
+              onClick={() => setShowImport(false)}
+            >
+              Back to new vault setup
+            </button>
+          </div>
+        )}
       </div>
     </main>
   );

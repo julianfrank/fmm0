@@ -256,6 +256,20 @@ export class AppController {
       this.adoptData(data, "ready");
     },
 
+    /**
+     * First run: create the vault from an exported FMM JSON backup.
+     * The export password becomes the vault password on this device.
+     */
+    setupFromImport: async (raw: unknown, password: string): Promise<void> => {
+      const s = this.deps.storage;
+      const decoded = await this.deps.decodeExportPayload(raw, password);
+      const normalized = normalizeData(decoded as Partial<FinancialData>);
+      await s.wipe(); // new user: no leftover session or OpenRouter key
+      await s.unlock(password);
+      await s.save(normalized);
+      this.adoptData(normalized, "ready");
+    },
+
     /** Unlock with the existing password; throws WRONG_PASSWORD / NO_DATA. */
     unlock: async (password: string): Promise<void> => {
       const s = this.deps.storage;

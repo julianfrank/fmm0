@@ -3,8 +3,22 @@ import { useRef, useState } from "react";
 
 export function ImportCard({
   onImportData,
+  title = "Import data (JSON)",
+  description = "Load a Family Money Manager JSON export into this vault. Password is required to decrypt and import the file. This replaces current data in this vault (encrypted locally with your password).",
+  confirmMessage,
+  buttonLabel = "Choose JSON file",
+  busyLabel = "Importing...",
+  passwordLabel = "Import password",
+  passwordPlaceholder = "Vault password for this export",
 }: {
   onImportData: (raw: unknown, password: string) => Promise<void>;
+  title?: string;
+  description?: string;
+  confirmMessage?: (fileName: string) => string;
+  buttonLabel?: string;
+  busyLabel?: string;
+  passwordLabel?: string;
+  passwordPlaceholder?: string;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<string | null>(null);
@@ -13,7 +27,9 @@ export function ImportCard({
 
   const pick = () => {
     if (!password) {
-      setStatus("Import failed: Enter your vault password to import an FMM JSON file.");
+      setStatus(
+        `Import failed: Enter the ${passwordLabel.toLowerCase()} to import an FMM JSON file.`,
+      );
       return;
     }
     fileRef.current?.click();
@@ -24,11 +40,14 @@ export function ImportCard({
     e.target.value = "";
     if (!file) return;
     if (!password) {
-      setStatus("Import failed: Enter your vault password to import an FMM JSON file.");
+      setStatus(
+        `Import failed: Enter the ${passwordLabel.toLowerCase()} to import an FMM JSON file.`,
+      );
       return;
     }
     const ok = window.confirm(
-      `Import "${file.name}"? This will replace the data currently in this vault on this device. (Your vault stays encrypted with your password.)`,
+      confirmMessage?.(file.name) ??
+        `Import "${file.name}"? This will replace the data currently in this vault on this device. (Your vault stays encrypted with your password.)`,
     );
     if (!ok) return;
     setBusy(true);
@@ -48,19 +67,15 @@ export function ImportCard({
 
   return (
     <section className="card">
-      <h3>Import data (JSON)</h3>
-      <p className="hint">
-        Load a Family Money Manager JSON export into this vault. Password is required to decrypt and
-        import the file. This replaces current data in this vault (encrypted locally with your
-        password).
-      </p>
+      <h3>{title}</h3>
+      <p className="hint">{description}</p>
       <label className="field">
-        <span>Import password</span>
+        <span>{passwordLabel}</span>
         <input
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          placeholder="Vault password for this export"
+          placeholder={passwordPlaceholder}
           autoComplete="current-password"
           disabled={busy}
         />
@@ -74,7 +89,7 @@ export function ImportCard({
       />
       <div className="btn-row">
         <button type="button" className="btn btn-secondary" onClick={pick} disabled={busy}>
-          {busy ? "Importing..." : "Choose JSON file"}
+          {busy ? busyLabel : buttonLabel}
         </button>
       </div>
       {status && <p className="form-msg info">{status}</p>}
