@@ -3,11 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Family Money Manager</title>
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='85' text-anchor='middle' font-size='80' fill='%23aa3bff'%3E%E2%82%B9%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50' y='85' text-anchor='middle' font-size='80' fill='%23d9ad42'%3E%E2%82%B9%3C/text%3E%3C/svg%3E"
     />
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem("fmm0-theme") || "system";
+          var dark = false;
+          if (mode === "dark") dark = true;
+          else if (mode === "light") dark = false;
+          else if (mode === "system") {
+            dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          } else if (mode === "auto") {
+            var coords = null;
+            try {
+              coords = JSON.parse(localStorage.getItem("fmm0-theme-coords") || "null");
+            } catch (e) {}
+            var now = new Date();
+            if (coords && typeof coords.lat === "number" && typeof coords.lon === "number") {
+              // compact sunrise/sunset approximation
+              var rad = function (d) {
+                return (d * Math.PI) / 180;
+              };
+              var deg = function (r) {
+                return (r * 180) / Math.PI;
+              };
+              var norm = function (h) {
+                return ((h % 24) + 24) % 24;
+              };
+              var start = new Date(now.getFullYear(), 0, 0);
+              var doy = Math.floor((now - start) / 86400000);
+              var lngHour = coords.lon / 15;
+              var calc = function (sunrise) {
+                var t = doy + ((sunrise ? 6 : 18) - lngHour) / 24;
+                var M = 0.9856 * t - 3.289;
+                var L = M + 1.916 * Math.sin(rad(M)) + 0.02 * Math.sin(rad(2 * M)) + 282.634;
+                L = ((L % 360) + 360) % 360;
+                var RA = deg(Math.atan(0.91764 * Math.tan(rad(L))));
+                RA = ((RA % 360) + 360) % 360;
+                var Lq = Math.floor(L / 90) * 90,
+                  RAq = Math.floor(RA / 90) * 90;
+                RA = (RA + (Lq - RAq)) / 15;
+                var sinDec = 0.39782 * Math.sin(rad(L));
+                var cosDec = Math.cos(Math.asin(sinDec));
+                var cosH =
+                  (Math.cos(rad(90.833)) - sinDec * Math.sin(rad(coords.lat))) /
+                  (cosDec * Math.cos(rad(coords.lat)));
+                if (cosH > 1 || cosH < -1) return null;
+                var H = (sunrise ? 360 - deg(Math.acos(cosH)) : deg(Math.acos(cosH))) / 15;
+                var T = H + RA - 0.06571 * t - 6.622;
+                var UT = norm(T - lngHour);
+                var tz = -now.getTimezoneOffset() / 60;
+                return norm(UT + tz);
+              };
+              var sr = calc(true),
+                ss = calc(false);
+              if (sr != null && ss != null) {
+                var h = now.getHours() + now.getMinutes() / 60;
+                dark = h >= ss || h < sr;
+              } else {
+                var hh = now.getHours();
+                dark = hh >= 19 || hh < 7;
+              }
+            } else {
+              var hh2 = now.getHours();
+              dark = hh2 >= 19 || hh2 < 7;
+            }
+          }
+          document.documentElement.dataset.theme = dark ? "dark" : "light";
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

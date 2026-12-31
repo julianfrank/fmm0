@@ -55,12 +55,12 @@
 }
 .review-item.is-duplicate {
   background: color-mix(in srgb, var(--border) 35%, var(--card));
-  border-color: #d8d7da;
+  border-color: color-mix(in srgb, var(--border) 80%, var(--muted));
   cursor: default;
 }
 .review-item.is-new.is-selected {
-  border-color: #9fd963;
-  background: #fbfff7;
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--border));
+  background: color-mix(in srgb, var(--gold) 10%, var(--card));
 }
 .review-item-top {
   display: flex;
@@ -101,12 +101,12 @@
   letter-spacing: 0.02em;
 }
 .badge-new {
-  background: #eaf7d9;
-  color: #3f6212;
+  background: color-mix(in srgb, var(--gold) 22%, var(--card));
+  color: var(--ink);
 }
 .badge-duplicate {
-  background: #ececef;
-  color: #57535f;
+  background: color-mix(in srgb, var(--border) 45%, var(--card));
+  color: var(--muted);
 }
 .review-item-plain {
   margin: 0.25rem 0 0;

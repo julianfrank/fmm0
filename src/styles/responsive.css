@@ -23,6 +23,8 @@
     background: var(--card);
     border-top: 1px solid var(--border);
     padding: 0.5rem;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
   }
   .bottom-nav-item {
     flex: 1;

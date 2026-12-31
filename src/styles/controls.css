@@ -21,16 +21,19 @@
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, #8a6a1f);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--gold) 22%, transparent);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
 }
 .btn-secondary {
-  background: var(--border);
+  background: color-mix(in srgb, var(--card) 70%, transparent);
   color: var(--ink);
+  border-color: var(--border);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: #d0cee3;
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
 .btn-danger {
   background: #dc2626;
@@ -113,7 +116,7 @@ textarea::placeholder {
   margin: 0.25rem 0 0;
 }
 .form-error {
-  color: #b91c1c;
+  color: var(--bad);
   font-size: 0.875rem;
 }
 .form-msg {
@@ -121,10 +124,10 @@ textarea::placeholder {
   margin: 0.25rem 0 0;
 }
 .form-msg.ok {
-  color: #15803d;
+  color: var(--good);
 }
 .form-msg.err {
-  color: #b91c1c;
+  color: var(--bad);
 }
 .form {
   display: flex;
@@ -172,4 +175,68 @@ textarea::placeholder {
   color: var(--ink);
   font-size: 0.8125rem;
   cursor: pointer;
+}
+
+/* ============ Theme segment (Appearance) ============ */
+
+.theme-segment {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.theme-segment-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.theme-segment-btn:hover:not(.active) {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.theme-segment-btn.active {
+  background: linear-gradient(135deg, #b88a2a 0%, #f7dc8a 28%, #d9ad42 52%, #f0cc62 100%);
+  color: #3a2a10;
+  border-color: rgba(170, 130, 40, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.theme-segment-label {
+  line-height: 1;
+}
+
+.theme-mode-note {
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 520px) {
+  .theme-segment {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .theme-segment-btn {
+    justify-content: center;
+  }
 }

@@ -107,6 +107,26 @@ export const UI_PATHS: Record<UiIconName, React.ReactNode> = {
       <path d="M12 19l-7-7 7-7" />
     </>
   ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6" />
+    </>
+  ),
+  moon: <path d="M14.5 3.5a8.5 8.5 0 1 0 6 14.5 7 7 0 1 1-6-14.5z" />,
+  monitor: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </>
+  ),
+  "sun-horizon": (
+    <>
+      <path d="M12 3v2.2M4.5 6.5l1.5 1.5M19.5 6.5 18 8M3 13h2.2M18.8 13H21" />
+      <path d="M7 13a5 5 0 0 1 10 0" />
+      <path d="M3 17h18" />
+    </>
+  ),
   box: (
     <>
       <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" />

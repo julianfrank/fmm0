@@ -21,6 +21,10 @@ export type UiIconName =
   | "sparkle"
   | "chevron-right"
   | "arrow-left"
+  | "sun"
+  | "moon"
+  | "monitor"
+  | "sun-horizon"
   | "box";
 
 export type AssetIconName =

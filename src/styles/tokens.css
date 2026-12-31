@@ -1,25 +1,36 @@
 /* ============ Design tokens ============ */
 
 :root {
-  --ink: #2d2a2e;
-  --paper: #faf9f7;
-  --muted: #6b6375;
-  --accent: #a3e467;
-  --accent-hover: #8fbc59;
-  --on-accent: #2d2a2e;
-  --border: #e5e4e7;
-  --card: #ffffff;
-  --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --ink: #25282d;
+  --paper: #f3f2ee;
+  --muted: #646a73;
+  --accent: #d9ad42;
+  --accent-hover: #e7be55;
+  --on-accent: #2a2114;
+  --border: #c2c8d0;
+  --card: rgba(250, 250, 248, 0.72);
+  --shadow: 0 10px 24px rgba(50, 50, 60, 0.1);
   --radius: 10px;
+  --silver: #cfd5dd;
+  --gold: #d9ad42;
+  --good: #7a6a1a;
+  --bad: #c45a4a;
+  --focus: #d9ad42;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #faf9f7;
-    --paper: #2d2a2e;
-    --muted: #9ca3af;
-    --border: #2e303a;
-    --card: #16171d;
-    --shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.15);
-  }
+:root[data-theme="dark"] {
+  --ink: #fbf7ef;
+  --paper: #23201a;
+  --muted: #d6ccb8;
+  --accent: #e7be55;
+  --accent-hover: #f3cf74;
+  --on-accent: #2a2114;
+  --border: #6f6a60;
+  --card: #312d26;
+  --shadow: 0 10px 20px -3px rgb(0 0 0 / 0.35), 0 4px 6px -4px rgb(0 0 0 / 0.2);
+  --silver: #d8d8d8;
+  --gold: #e7be55;
+  --good: #f0cd66;
+  --bad: #ff9b8e;
+  --focus: #f3cf74;
 }

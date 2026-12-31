@@ -4,6 +4,7 @@
 import type { SettingsTabProps } from "./types";
 import { useOpenRouterKey } from "./useOpenRouterKey";
 import { ProfileCard } from "./ProfileCard";
+import { AppearanceCard } from "./AppearanceCard";
 import { OpenRouterKeyCard } from "./OpenRouterKeyCard";
 import { BrowserAiCard } from "./BrowserAiCard";
 import { ExportCard } from "./ExportCard";
@@ -44,6 +45,7 @@ export function SettingsTab({
       </div>
 
       <ProfileCard profile={profile} onRename={onRename} />
+      <AppearanceCard />
       <OpenRouterKeyCard orKey={orKey} ai={ai} />
       <BrowserAiCard
         data={data}

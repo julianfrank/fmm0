@@ -6,6 +6,8 @@
   border-radius: var(--radius);
   padding: 1.5rem;
   box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 .list {
   display: flex;
@@ -20,6 +22,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--card);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 .list-item.card-row {
   align-items: flex-start;
@@ -53,7 +57,7 @@
   white-space: nowrap;
 }
 .list-amount.negative {
-  color: #b91c1c;
+  color: var(--bad);
 }
 .item-main {
   flex: 1;
