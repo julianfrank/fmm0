@@ -22,14 +22,25 @@ export function AppShell({
   const { data, toast, aiConfigured } = state;
   if (!data) return null;
 
-  const visibleTabs = TABS.filter((t) => (t.id === "coach" ? aiConfigured : true));
-  const active = activeTab === "coach" && !aiConfigured ? "home" : activeTab;
+  const visibleTabs = TABS;
+  const disabledTabs: Tab[] = aiConfigured ? [] : ["coach"];
+  const active = activeTab;
 
   return (
     <div className={`app-shell ${active === "coach" ? " shell--coach" : ""}`}>
-      <Sidebar visibleTabs={visibleTabs} activeTab={active} onTab={onTab} />
+      <Sidebar
+        visibleTabs={visibleTabs}
+        activeTab={active}
+        onTab={onTab}
+        disabledTabs={disabledTabs}
+      />
       <div className="app-main">
-        <TopNav visibleTabs={visibleTabs} activeTab={active} onTab={onTab} />
+        <TopNav
+          visibleTabs={visibleTabs}
+          activeTab={active}
+          onTab={onTab}
+          disabledTabs={disabledTabs}
+        />
         <main className="app-content">
           <TabContent activeTab={active} data={data} controller={controller} onTab={onTab} />
         </main>

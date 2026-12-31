@@ -1,39 +1,21 @@
 // src/components/settings/BrowserAiCard.tsx
-// "Chrome AI (Prompt API)" card: check availability, download the built-in
-// Gemini Nano model, run a smoke test, and pick the primary provider when
-// both OpenRouter and Chrome AI are usable. An info area reveals exactly
-// what was sent and received for the last check/test (debug info).
+// Chrome AI (Prompt API) sub-card: check availability, download the built-in
+// model, and run a smoke test. Verification is recorded by the controller on success.
 import { useState } from "react";
 import { Icon } from "../Icon";
-import type { FinancialData } from "../../../core/types";
-import { PROVIDER_LABELS } from "../../../core/controller";
-import type { AppController, AiProvider } from "../../../core/controller";
+import type { AppController } from "../../../core/controller";
 import type { StatusMessage } from "./types";
 import { keyTestError } from "./keyTestError";
 
 type Availability = "readily" | "downloadable" | "downloading" | "unavailable";
 
-export function BrowserAiCard({
-  data,
-  primaryProvider,
-  onSetPrimaryProvider,
-  browserAi,
-}: {
-  data: FinancialData;
-  primaryProvider?: "openrouter" | "browser-ai" | null;
-  onSetPrimaryProvider: (provider: "openrouter" | "browser-ai" | null) => void;
-  browserAi: AppController["browserAi"];
-}) {
+export function BrowserAiCard({ browserAi }: { browserAi: AppController["browserAi"] }) {
   const [status, setStatus] = useState<Availability | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
   const [msg, setMsg] = useState<StatusMessage | null>(null);
   const [info, setInfo] = useState<string | null>(null);
-  const [primarySelect, setPrimarySelect] = useState<AiProvider | "">(primaryProvider ?? "");
-
-  const hasOpenRouter = !!data.orKey?.trim();
-  const chromeAIReady = status === "readily";
 
   const getBrowserVersion = () => {
     const ua = window?.navigator?.userAgent ?? "";
@@ -43,7 +25,7 @@ export function BrowserAiCard({
 
   const handleCheck = async () => {
     setBusy(true);
-    setMsg({ kind: "info", text: "Checking Chrome AI availability…" });
+    setMsg({ kind: "info", text: "Checking Chrome AI availability..." });
     try {
       const availability = await browserAi.check();
       const browserVersion = getBrowserVersion();
@@ -51,19 +33,19 @@ export function BrowserAiCard({
       if (availability === "unavailable") {
         setMsg({
           kind: "err",
-          text: `Chrome AI is unavailable here. Your browser is Chrome ${browserVersion}. Please install Chrome 148+ on desktop.`,
+          text: `Chrome AI is unavailable here. Your browser is Chrome ${browserVersion}. Install Chrome 148+ on desktop to use on-device AI.`,
         });
       } else if (availability === "readily") {
-        setMsg({ kind: "ok", text: "Chrome AI model is ready on this device." });
+        setMsg({ kind: "ok", text: "Chrome AI model is ready on this device. Test it to verify." });
       } else if (availability === "downloadable") {
         setMsg({
           kind: "info",
-          text: "Model not downloaded yet. Use “Download model” — it is ready when available.",
+          text: "Model not downloaded yet. Download it, then test it to enable AI.",
         });
       } else if (availability === "downloading") {
         setMsg({
           kind: "info",
-          text: "Chrome is already downloading the model. Check back soon.",
+          text: "Chrome is already downloading the model. Check back soon, then test it.",
         });
       }
     } catch (e) {
@@ -77,13 +59,13 @@ export function BrowserAiCard({
   const handleDownload = async () => {
     setBusy(true);
     setProgress(0);
-    setMsg({ kind: "info", text: "Downloading Chrome AI model… This can take a while." });
+    setMsg({ kind: "info", text: "Downloading Chrome AI model... This can take a while." });
     try {
       await browserAi.download((loaded) => setProgress(Math.round(loaded * 100)));
       const availability = await browserAi.check();
       setStatus(availability);
       if (availability === "readily") {
-        setMsg({ kind: "ok", text: "Model downloaded. Chrome AI is ready." });
+        setMsg({ kind: "ok", text: "Model downloaded. Test Chrome AI to verify it." });
       } else {
         setMsg({ kind: "info", text: `Download in progress (${availability}).` });
       }
@@ -98,13 +80,12 @@ export function BrowserAiCard({
 
   const handleTest = async () => {
     setTesting(true);
-    setMsg({ kind: "info", text: "Testing Chrome AI…" });
+    setMsg({ kind: "info", text: "Testing Chrome AI..." });
     try {
       const response = await browserAi.test();
-      setMsg({ kind: "ok", text: "Chrome AI works. You can make it primary below." });
-      // Debug info: reveal exactly what was sent and what came back.
+      setMsg({ kind: "ok", text: "Chrome AI works and is verified for AI features." });
       setInfo(
-        `Last test — sent: "Reply with the single word: ready" | received: "${response.slice(0, 120)}"`,
+        `Last test - sent: "Reply with the single word: ready" | received: "${response.slice(0, 120)}"`,
       );
     } catch (e) {
       const text = e instanceof Error ? e.message : "Chrome AI test failed.";
@@ -114,22 +95,20 @@ export function BrowserAiCard({
     }
   };
 
-  const handlePrimaryChange = (value: string) => {
-    const provider =
-      value === "browser-ai" ? "browser-ai" : value === "openrouter" ? "openrouter" : null;
-    setPrimarySelect((provider as AiProvider) ?? "");
-    onSetPrimaryProvider(provider);
-    if (provider) {
-      setInfo(`Active provider: ${PROVIDER_LABELS[provider]}`);
-    }
-  };
-
   return (
-    <section className="card">
-      <h3>{PROVIDER_LABELS["browser-ai"]}</h3>
+    <div className="ai-subcard">
+      <div className="ai-subcard-head">
+        <h4>Chrome AI (on-device)</h4>
+        {status === "readily" ? (
+          <span className="ai-status-pill ok">Ready</span>
+        ) : (
+          <span className="ai-status-pill">Setup needed</span>
+        )}
+      </div>
       <p className="hint">
-        Chrome’s built-in Gemini Nano model runs locally — no API key, works offline once
-        downloaded. Requires Chrome 148+ on desktop (e.g. Chrome 148.0).
+        Use Chrome's built-in on-device model (Gemini Nano) — no API key and works offline once
+        downloaded. Check availability, download the model if needed, then test it to enable AI.
+        Requires Chrome 148+ on desktop.
       </p>
 
       {status === null && (
@@ -161,7 +140,7 @@ export function BrowserAiCard({
 
       <div className="btn-row">
         <button type="button" className="btn btn-primary" onClick={handleCheck} disabled={busy}>
-          {busy ? "Working…" : "Check availability"}
+          {busy ? "Working..." : "Check availability"}
         </button>
         {(status === "downloadable" || status === "downloading") && (
           <button
@@ -180,33 +159,10 @@ export function BrowserAiCard({
             onClick={handleTest}
             disabled={testing}
           >
-            {testing ? "Testing…" : "Test Chrome AI"}
+            {testing ? "Testing..." : "Test Chrome AI"}
           </button>
         )}
       </div>
-
-      {chromeAIReady && (
-        <div className="field">
-          <label htmlFor="primary-provider">Primary provider</label>
-          <select
-            id="primary-provider"
-            value={primarySelect}
-            onChange={(e) => handlePrimaryChange(e.target.value)}
-          >
-            <option value="" disabled>
-              Select primary provider
-            </option>
-            {hasOpenRouter ? (
-              <>
-                <option value="openrouter">OpenRouter (primary)</option>
-                <option value="browser-ai">Chrome AI (primary)</option>
-              </>
-            ) : (
-              <option value="browser-ai">Chrome AI (primary)</option>
-            )}
-          </select>
-        </div>
-      )}
 
       {msg && (
         <p className={`form-msg ${msg.kind === "ok" ? "ok" : msg.kind === "err" ? "err" : ""}`}>
@@ -214,6 +170,6 @@ export function BrowserAiCard({
         </p>
       )}
       {info && <p className="form-msg info">{info}</p>}
-    </section>
+    </div>
   );
 }

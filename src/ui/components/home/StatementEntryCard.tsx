@@ -1,7 +1,7 @@
 // src/components/home/StatementEntryCard.tsx
 // Tabbed card: Import PDF Stmt | Manual Entry | History.
 // Replaces the removed "Add asset", "Log expense", "Add allowance" buttons.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon, type IconName } from "../Icon";
 import type { FinancialData } from "../../../core/types";
 import type { AppController, ImportRecord, MonthlyStatement } from "../../../core/controller";
@@ -49,28 +49,39 @@ export function StatementEntryCard({
   notify,
   onManualSave,
 }: StatementEntryCardProps) {
-  const [active, setActive] = useState<EntryTab>("import");
+  const [active, setActive] = useState<EntryTab>(aiConfigured ? "import" : "history");
+
+  useEffect(() => {
+    if (!aiConfigured && (active === "import" || active === "manual")) {
+      setActive("history");
+    }
+  }, [aiConfigured, active]);
 
   return (
     <section className="card entry-card">
       <div className="entry-tabs">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`entry-tab ${active === t.id ? "entry-tab-active" : ""}`}
-            onClick={() => setActive(t.id)}
-            disabled={t.id === "import" && !aiConfigured}
-          >
-            <Icon name={t.icon} size={16} />
-            <span>{t.label}</span>
-            {t.id === "import" && !aiConfigured ? (
-              <span className="entry-tab-lock" title="Add an AI key in Settings to import PDFs">
-                🔒
-              </span>
-            ) : null}
-          </button>
-        ))}
+        {TABS.map((t) => {
+          const locked = (t.id === "import" || t.id === "manual") && !aiConfigured;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              className={`entry-tab ${active === t.id ? "entry-tab-active" : ""}`}
+              onClick={() => setActive(t.id)}
+              disabled={locked}
+              aria-disabled={locked}
+              title={locked ? "AI is unverified, so this feature is disabled." : undefined}
+            >
+              <Icon name={t.icon} size={16} />
+              <span>{t.label}</span>
+              {locked ? (
+                <span className="entry-tab-lock" aria-hidden="true">
+                  🔒
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
 
       {active === "import" && (
@@ -82,15 +93,29 @@ export function StatementEntryCard({
           notify={notify}
         />
       )}
-      {active === "manual" && (
-        <ManualEntry
-          data={data}
-          aiConfigured={aiConfigured}
-          coach={coach}
-          onSave={onManualSave}
-          notify={notify}
-        />
-      )}
+      {active === "manual" &&
+        (aiConfigured ? (
+          <ManualEntry
+            data={data}
+            aiConfigured={aiConfigured}
+            coach={coach}
+            onSave={onManualSave}
+            notify={notify}
+          />
+        ) : (
+          <section className="card">
+            <h3>Manual entry is disabled</h3>
+            <p className="hint">
+              AI is unverified, so this feature is disabled. Manual-entry AI treatment will be
+              introduced soon. Test an AI provider in Settings to enable it.
+            </p>
+            <div className="field">
+              <button className="btn btn-primary" onClick={() => onTab("settings")}>
+                <Icon name="settings" size={16} /> Go to Settings
+              </button>
+            </div>
+          </section>
+        ))}
       {active === "history" && <HistoryContent data={data} statement={statement} />}
     </section>
   );

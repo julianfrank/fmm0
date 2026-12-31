@@ -3,9 +3,11 @@ import {
   downloadBrowserAIModel,
   testBrowserAIConfig,
 } from "../ai/browserai";
+import { markBrowserAiVerified } from "../ai/verification";
 import type { BrowserAiAvailability } from "./types";
+import type { ControllerStore } from "./store";
 
-export function createBrowserAiActions() {
+export function createBrowserAiActions(store: ControllerStore) {
   return {
     check(): Promise<BrowserAiAvailability> {
       return checkBrowserAIAvailability();
@@ -15,8 +17,11 @@ export function createBrowserAiActions() {
       return downloadBrowserAIModel(onProgress);
     },
 
-    test(): Promise<string> {
-      return testBrowserAIConfig();
+    async test(): Promise<string> {
+      const result = await testBrowserAIConfig();
+      markBrowserAiVerified();
+      store.refreshDerived();
+      return result;
     },
   };
 }

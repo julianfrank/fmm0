@@ -2,11 +2,9 @@
 // Composes the independent Settings cards; each owns its own local state.
 
 import type { SettingsTabProps } from "./types";
-import { useOpenRouterKey } from "./useOpenRouterKey";
 import { ProfileCard } from "./ProfileCard";
 import { AppearanceCard } from "./AppearanceCard";
-import { OpenRouterKeyCard } from "./OpenRouterKeyCard";
-import { BrowserAiCard } from "./BrowserAiCard";
+import { CoachAiCard } from "./CoachAiCard";
 import { ExportCard } from "./ExportCard";
 import { FamilyMembersCard } from "./FamilyMembersCard";
 import { ImportCard } from "./ImportCard";
@@ -19,6 +17,7 @@ export function SettingsTab({
   orKey,
   orModel,
   primaryProvider,
+  aiVerification,
   settings,
   browserAi,
   importExport,
@@ -33,8 +32,6 @@ export function SettingsTab({
   onRenameMember,
   onMergeMembers,
 }: SettingsTabProps) {
-  const ai = useOpenRouterKey({ orKey, orModel, onSetOrKey, onSetOrModel, settings });
-
   return (
     <div className="page settings">
       <div className="section-head">
@@ -46,12 +43,16 @@ export function SettingsTab({
 
       <ProfileCard profile={profile} onRename={onRename} />
       <AppearanceCard />
-      <OpenRouterKeyCard orKey={orKey} ai={ai} />
-      <BrowserAiCard
-        data={data}
+      <CoachAiCard
+        orKey={orKey}
+        orModel={orModel}
         primaryProvider={primaryProvider}
-        onSetPrimaryProvider={onSetPrimaryProvider}
+        aiVerification={aiVerification}
+        settings={settings}
         browserAi={browserAi}
+        onSetOrKey={onSetOrKey}
+        onSetOrModel={onSetOrModel}
+        onSetPrimaryProvider={onSetPrimaryProvider}
       />
       <ExportCard data={data} importExport={importExport} />
       <ImportCard onImportData={onImportData} />

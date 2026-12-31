@@ -127,6 +127,7 @@ export function TabContent({
           primaryProvider={data.primaryProvider ?? null}
           orKey={data.orKey ?? null}
           orModel={data.orModel ?? null}
+          aiVerification={state.aiVerification}
           settings={controller.settings}
           browserAi={controller.browserAi}
           importExport={importExport}

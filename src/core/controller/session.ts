@@ -1,6 +1,7 @@
 import { emptyFinancialData, normalizeData } from "../storage";
 import type { FinancialData } from "../types";
 import type { ControllerStore } from "./store";
+import { resetAiVerification } from "../ai/verification";
 
 export function createSessionActions(store: ControllerStore) {
   return {
@@ -8,6 +9,7 @@ export function createSessionActions(store: ControllerStore) {
     async setup(password: string, name: string): Promise<void> {
       const storage = store.deps.storage;
       await storage.wipe(); // new user: no leftover session or OpenRouter key
+      resetAiVerification();
       await storage.unlock(password);
 
       const data = emptyFinancialData();
@@ -27,6 +29,7 @@ export function createSessionActions(store: ControllerStore) {
       const normalized = normalizeData(decoded as Partial<FinancialData>);
 
       await storage.wipe(); // new user: no leftover session or OpenRouter key
+      resetAiVerification();
       await storage.unlock(password);
       await storage.save(normalized);
 
@@ -61,6 +64,7 @@ export function createSessionActions(store: ControllerStore) {
     async handleEraseAll(): Promise<void> {
       try {
         await store.deps.storage.wipe();
+        resetAiVerification();
         store.adoptData(null, "setup");
         store.showToast("All data erased.");
       } catch {

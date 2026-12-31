@@ -5,10 +5,11 @@ type NavProps = {
   visibleTabs: TabItem[];
   activeTab: Tab;
   onTab: (tab: Tab) => void;
+  disabledTabs?: Tab[];
 };
 
 /** Desktop sidebar navigation. */
-export function Sidebar({ visibleTabs, activeTab, onTab }: NavProps) {
+export function Sidebar({ visibleTabs, activeTab, onTab, disabledTabs = [] }: NavProps) {
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -19,23 +20,34 @@ export function Sidebar({ visibleTabs, activeTab, onTab }: NavProps) {
         </div>
       </div>
       <nav className="nav" aria-label="Main">
-        {visibleTabs.map((t) => (
-          <button
-            key={t.id}
-            className={t.id === activeTab ? "nav-item active" : "nav-item"}
-            onClick={() => onTab(t.id)}
-          >
-            <Icon name={t.icon} size={20} />
-            <span>{t.label}</span>
-          </button>
-        ))}
+        {visibleTabs.map((t) => {
+          const disabled = disabledTabs.includes(t.id);
+          return (
+            <button
+              key={t.id}
+              className={t.id === activeTab ? "nav-item active" : "nav-item"}
+              onClick={() => onTab(t.id)}
+              disabled={disabled}
+              aria-disabled={disabled}
+              title={disabled ? "AI is unverified. Test an AI provider in Settings." : undefined}
+            >
+              <Icon name={t.icon} size={20} />
+              <span>{t.label}</span>
+              {disabled ? (
+                <span className="nav-lock" aria-hidden="true">
+                  🔒
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </nav>
     </aside>
   );
 }
 
 /** Mobile top navigation. */
-export function TopNav({ visibleTabs, activeTab, onTab }: NavProps) {
+export function TopNav({ visibleTabs, activeTab, onTab, disabledTabs = [] }: NavProps) {
   return (
     <nav className="top-nav" aria-label="Main">
       <div className="top-nav-brand">
@@ -43,16 +55,27 @@ export function TopNav({ visibleTabs, activeTab, onTab }: NavProps) {
         <span className="top-nav-title">Family Money Manager</span>
       </div>
       <div className="top-nav-tabs">
-        {visibleTabs.map((t) => (
-          <button
-            key={t.id}
-            className={t.id === activeTab ? "top-nav-item active" : "top-nav-item"}
-            onClick={() => onTab(t.id)}
-          >
-            <Icon name={t.icon} size={18} />
-            <span>{t.label}</span>
-          </button>
-        ))}
+        {visibleTabs.map((t) => {
+          const disabled = disabledTabs.includes(t.id);
+          return (
+            <button
+              key={t.id}
+              className={t.id === activeTab ? "top-nav-item active" : "top-nav-item"}
+              onClick={() => onTab(t.id)}
+              disabled={disabled}
+              aria-disabled={disabled}
+              title={disabled ? "AI is unverified. Test an AI provider in Settings." : undefined}
+            >
+              <Icon name={t.icon} size={18} />
+              <span>{t.label}</span>
+              {disabled ? (
+                <span className="nav-lock" aria-hidden="true">
+                  🔒
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
     </nav>
   );

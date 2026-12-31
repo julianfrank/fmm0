@@ -118,10 +118,10 @@ export function ManualEntry({ data, aiConfigured, coach, onSave, notify }: Manua
       </p>
 
       {/* Freeform AI inference */}
-      {aiConfigured ? (
-        <>
-          <div className="field">
-            <label>Or just type/say what happened</label>
+      <div className="field">
+        <label>Or just type/say what happened</label>
+        {aiConfigured ? (
+          <>
             <textarea
               ref={freeformRef}
               rows={3}
@@ -129,19 +129,24 @@ export function ManualEntry({ data, aiConfigured, coach, onSave, notify }: Manua
               value={freeform}
               onChange={(e) => setFreeform(e.target.value)}
             />
-          </div>
-          <div className="btn-row">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={handleFreeformParse}
-              disabled={parsing || !freeform.trim()}
-            >
-              {parsing ? "Parsing…" : "Turn this into an entry"}
-            </button>
-          </div>
-        </>
-      ) : null}
+            <div className="btn-row">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleFreeformParse}
+                disabled={parsing || !freeform.trim()}
+              >
+                {parsing ? "Parsing…" : "Turn this into an entry"}
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="hint">
+            AI is unverified, so this feature is disabled. Manual-entry AI treatment will be
+            introduced soon. Test an AI provider in Settings to enable it.
+          </p>
+        )}
+      </div>
 
       <div className="field">
         <label>Type</label>

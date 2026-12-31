@@ -1,4 +1,5 @@
 import { isAnyProviderConfigured } from "../ai";
+import { getAiVerification } from "../ai/verification";
 import { ensureMembersFromData } from "../members";
 import { currentStatement, recomputeHistory } from "../networth";
 import type { FinancialData } from "../types";
@@ -10,7 +11,10 @@ import {
   type Screen,
 } from "./types";
 
-type DerivedSnapshot = Pick<AppSnapshot, "statement" | "history" | "aiConfigured">;
+type DerivedSnapshot = Pick<
+  AppSnapshot,
+  "statement" | "history" | "aiConfigured" | "aiVerification"
+>;
 
 /** Observable app state + persistence. Internal seam used by action modules. */
 export class ControllerStore {
@@ -25,6 +29,7 @@ export class ControllerStore {
     statement: null,
     history: [],
     aiConfigured: false,
+    aiVerification: { openrouterVerified: false, browserAiVerified: false },
     toast: null,
     sheets: EMPTY_SHEETS,
   };
@@ -99,6 +104,11 @@ export class ControllerStore {
     await this.saveQueue;
   }
 
+  /** Recompute derived fields (e.g. after AI verification changes in localStorage). */
+  refreshDerived(): void {
+    this.setState(this.derive(this.dataRef));
+  }
+
   showToast = (message: string): void => {
     if (this.toastTimer) clearTimeout(this.toastTimer);
     this.setState({ toast: message });
@@ -109,11 +119,19 @@ export class ControllerStore {
   };
 
   private derive(data: FinancialData | null): DerivedSnapshot {
-    if (!data) return { statement: null, history: [], aiConfigured: false };
+    if (!data) {
+      return {
+        statement: null,
+        history: [],
+        aiConfigured: false,
+        aiVerification: { openrouterVerified: false, browserAiVerified: false },
+      };
+    }
     return {
       statement: currentStatement(data),
       history: recomputeHistory(data),
       aiConfigured: isAnyProviderConfigured(data),
+      aiVerification: getAiVerification(data),
     };
   }
 }

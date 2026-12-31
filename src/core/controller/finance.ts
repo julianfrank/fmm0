@@ -5,6 +5,11 @@ import { uid, type Asset, type Expense, type FinancialData, type PdfExtract } fr
 import type { ImportRecord } from "./types";
 import type { ControllerStore } from "./store";
 import type { ExtractedTransaction } from "../pdf/types";
+import {
+  clearOpenRouterVerification,
+  markOpenRouterVerified,
+  resetAiVerification,
+} from "../ai/verification";
 
 export function createFinanceActions(store: ControllerStore) {
   return {
@@ -79,6 +84,7 @@ export function createFinanceActions(store: ControllerStore) {
     async importData(raw: unknown, password: string): Promise<void> {
       const decoded = await store.deps.decodeExportPayload(raw, password);
       const normalized = normalizeData(decoded as Partial<FinancialData>);
+      resetAiVerification();
       await store.commit(() => normalized);
     },
 
@@ -95,6 +101,8 @@ export function createFinanceActions(store: ControllerStore) {
     },
 
     onSetOrKey(key: string | null): Promise<void> {
+      if (key?.trim()) markOpenRouterVerified();
+      else clearOpenRouterVerification();
       return store.commit((d) => ({ ...d, orKey: key }));
     },
 

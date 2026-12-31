@@ -152,6 +152,24 @@ export function CoachTab({
     }
   };
 
+  if (!aiConfigured) {
+    return (
+      <div className={`page ${className ?? ""}`}>
+        <div className="section-head">
+          <h2>Coach</h2>
+          <p>Coach Kanaku is your money coach. Ask me anything about the app or a money word.</p>
+        </div>
+        <section className="card">
+          <h3>Coach is locked</h3>
+          <p className="hint">
+            AI is unverified, so this feature is disabled. Test an AI provider in Settings to unlock
+            Coach.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className={`page ${className ?? ""}`}>
       <div className="section-head">

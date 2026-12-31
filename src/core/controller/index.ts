@@ -10,6 +10,7 @@ import { defaultDeps, type ControllerDeps } from "./types";
 
 export type {
   AiProvider,
+  AiVerificationStatus,
   AnalyzeResult,
   AppSnapshot,
   BrowserAiAvailability,
@@ -57,7 +58,7 @@ export class AppController {
     this.coach = createCoachActions(this.store);
     this.importExport = createImportExportActions(this.store);
     this.settings = createSettingsActions();
-    this.browserAi = createBrowserAiActions();
+    this.browserAi = createBrowserAiActions(this.store);
 
     void this.store.init();
   }

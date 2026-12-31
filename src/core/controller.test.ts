@@ -216,7 +216,7 @@ describe("AppController - coach + importExport + settings guards", () => {
     const { c } = await unlockedController();
     expect(() =>
       c.importExport.analyzeStatement({ file: new File([], "x.pdf"), password: "" }),
-    ).toThrow("Add an AI key in Settings first.");
+    ).toThrow("AI is unverified. Test an AI provider in Settings first.");
   });
 
   it("buildExport delegates to storage with the current data", async () => {

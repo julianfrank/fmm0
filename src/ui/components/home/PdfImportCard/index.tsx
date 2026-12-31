@@ -108,14 +108,14 @@ export function PdfImportCard({
   if (!aiConfigured) {
     return (
       <section className="card">
-        <h3>Unlock PDF import & Coach Kanaku</h3>
+        <h3>PDF import is disabled</h3>
         <p className="hint">
-          Add an AI key (OpenRouter or Chrome Prompt API) to import PDF statements and chat with
-          Coach Kanaku. Your key is stored encrypted on this device.
+          AI is unverified, so this feature is disabled. Test an AI provider in Settings to enable
+          PDF statement import and Coach.
         </p>
         <div className="field">
           <button className="btn btn-primary" onClick={() => onTab("settings")}>
-            <Icon name="settings" size={16} /> Set up AI key
+            <Icon name="settings" size={16} /> Go to Settings
           </button>
         </div>
       </section>

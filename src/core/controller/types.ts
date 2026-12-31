@@ -49,6 +49,11 @@ export interface SheetsState {
   manualEntry: { open: boolean; initial: ManualEntry | null };
 }
 
+export interface AiVerificationStatus {
+  openrouterVerified: boolean;
+  browserAiVerified: boolean;
+}
+
 export interface AppSnapshot {
   screen: Screen;
   data: FinancialData | null;
@@ -56,8 +61,9 @@ export interface AppSnapshot {
   statement: MonthlyStatement | null;
   /** Freshly recomputed net-worth history, derived on every data change. */
   history: MonthlyNetworth[];
-  /** Whether any AI provider (OpenRouter key or browser AI) is usable. */
+  /** Whether any AI provider has been verified/tested and is usable. */
   aiConfigured: boolean;
+  aiVerification: AiVerificationStatus;
   toast: string | null;
   sheets: SheetsState;
 }

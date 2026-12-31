@@ -15,7 +15,8 @@ export function createImportExportActions(store: ControllerStore) {
     }): Promise<AnalyzeResult> {
       const snapshot = store.getSnapshot();
       if (!snapshot.data) throw new Error("Unlock your vault first.");
-      if (!snapshot.aiConfigured) throw new Error("Add an AI key in Settings first.");
+      if (!snapshot.aiConfigured)
+        throw new Error("AI is unverified. Test an AI provider in Settings first.");
 
       return analyzePDFStatement({
         file: params.file,

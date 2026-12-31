@@ -10,11 +10,18 @@ export function OpenRouterKeyCard({
   ai: OpenRouterKeyController;
 }) {
   return (
-    <section className="card">
-      <h3>Coach Kanaku</h3>
+    <div className="ai-subcard">
+      <div className="ai-subcard-head">
+        <h4>OpenRouter (cloud)</h4>
+        {orKey ? (
+          <span className="ai-status-pill ok">Connected</span>
+        ) : (
+          <span className="ai-status-pill">Not connected</span>
+        )}
+      </div>
       <p className="hint">
-        Add an OpenRouter key to let Coach Kanaku answer any question with AI. The key is encrypted
-        with your password and never leaves your browser.
+        Add your OpenRouter key, test it, then save it to enable AI features. Your key is encrypted
+        with your password and never leaves this browser.
       </p>
       {orKey && (
         <p className="form-msg ok">
@@ -29,7 +36,7 @@ export function OpenRouterKeyCard({
             type={ai.showKey ? "text" : "password"}
             value={ai.key}
             onChange={(e) => ai.onKeyChange(e.target.value)}
-            placeholder={orKey ? "Enter a new key to replace" : "sk-or-…"}
+            placeholder={orKey ? "Enter a new key to replace" : "sk-or-..."}
             autoComplete="off"
           />
           <button
@@ -68,12 +75,11 @@ export function OpenRouterKeyCard({
             onClick={ai.loadModels}
             disabled={!ai.canLoadModels}
           >
-            {ai.loadingModels ? "Loading…" : "Load models"}
+            {ai.loadingModels ? "Loading..." : "Load models"}
           </button>
         </div>
         <p className="hint">
-          Free router picks a free model for you. Load models to see what else your key can use
-          before testing.
+          Test the key before saving. Saving a tested key verifies OpenRouter for AI features.
         </p>
       </div>
       <div className="btn-row">
@@ -86,7 +92,7 @@ export function OpenRouterKeyCard({
           </button>
         )}
         <button className="btn btn-secondary" onClick={ai.handleTestKey} disabled={!ai.canTestKey}>
-          {ai.testing ? "Testing…" : "Test key"}
+          {ai.testing ? "Testing..." : "Test key"}
         </button>
       </div>
       {ai.keyMsg && <p className="form-msg">{ai.keyMsg}</p>}
@@ -97,6 +103,6 @@ export function OpenRouterKeyCard({
           {ai.testMsg.text}
         </p>
       )}
-    </section>
+    </div>
   );
 }

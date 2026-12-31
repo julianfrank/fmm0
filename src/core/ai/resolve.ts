@@ -5,6 +5,7 @@ import {
   type ProviderConfig,
   type ResolvedProviders,
 } from "./types";
+import { getAiVerification } from "./verification";
 
 /**
  * OpenRouter call route: delegates to the existing SDK-backed askAI.
@@ -36,8 +37,9 @@ export function browserAIConfig(_data: FinancialData): ProviderConfig | null {
 }
 
 export function resolveProviders(data: FinancialData): ResolvedProviders {
-  const openrouter = openRouterConfig(data);
-  const browserAI = browserAIConfig(data); // Will be null if API not available
+  const verification = getAiVerification(data);
+  const openrouter = verification.openrouterVerified ? openRouterConfig(data) : null;
+  const browserAI = verification.browserAiVerified ? browserAIConfig(data) : null;
 
   if (!openrouter && !browserAI) {
     return { primary: null, fallback: null };

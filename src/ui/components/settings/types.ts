@@ -1,5 +1,5 @@
 import type { FinancialData, Profile } from "../../../core/types";
-import type { AppController } from "../../../core/controller";
+import type { AppController, AiVerificationStatus } from "../../../core/controller";
 
 export interface StatusMessage {
   kind: "ok" | "err" | "info";
@@ -12,6 +12,7 @@ export interface SettingsTabProps {
   orKey: string | null;
   orModel: string | null;
   primaryProvider?: "openrouter" | "browser-ai" | null;
+  aiVerification: AiVerificationStatus;
   settings: AppController["settings"];
   browserAi: AppController["browserAi"];
   importExport: AppController["importExport"];

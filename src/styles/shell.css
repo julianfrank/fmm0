@@ -122,3 +122,21 @@
 .top-nav {
   display: none;
 }
+
+.nav-item:disabled,
+.top-nav-item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.nav-item:disabled:hover,
+.top-nav-item:disabled:hover {
+  background: transparent;
+}
+.nav-lock {
+  margin-left: auto;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+.top-nav-item .nav-lock {
+  margin-left: 0.25rem;
+}
