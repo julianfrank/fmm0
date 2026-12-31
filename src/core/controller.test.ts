@@ -148,7 +148,8 @@ describe("AppController - finance", () => {
     const incoming = emptyFinancialData();
     incoming.assets = [sampleAsset];
     deps.decodeExportPayload.mockResolvedValueOnce(incoming as Partial<FinancialData>);
-    await c.finance.importData(incoming);
+    await c.finance.importData(incoming, "right-password");
+    expect(deps.decodeExportPayload).toHaveBeenCalledWith(incoming, "right-password");
     expect(c.getSnapshot().data?.assets).toHaveLength(1);
     expect(c.getSnapshot().data?.profile?.name).toBe(""); // normalized defaults
   });

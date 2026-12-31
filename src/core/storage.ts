@@ -137,8 +137,13 @@ class Storage {
   // Decrypt an encoded field back to its original value.
   async decryptValue<T>(encoded: string): Promise<T> {
     if (!this.key) throw new Error("Storage is locked");
+    return this.decryptValueWithKey<T>(encoded, this.key);
+  }
+
+  // Decrypt an encoded field using an explicit key (password-gated import).
+  async decryptValueWithKey<T>(encoded: string, key: CryptoKey): Promise<T> {
     const bytes = base64ToBytes(encoded);
-    return decryptJSON<T>(bytes, this.key);
+    return decryptJSON<T>(bytes, key);
   }
 
   // Recursively encrypt leaf values (primitives) while preserving the structure.
@@ -166,33 +171,39 @@ class Storage {
   // Recursively decrypt leaf values back to their original types.
   // Non-string leaves are rejected as plaintext.
   async decryptStructure(value: unknown, path: string): Promise<unknown> {
+    if (!this.key) throw new Error("Storage is locked");
+    return this.decryptStructureWithKey(value, path, this.key);
+  }
+
+  // Recursively decrypt leaf values using an explicit key (password-gated import).
+  async decryptStructureWithKey(value: unknown, path: string, key: CryptoKey): Promise<unknown> {
     if (value === null || value === undefined) return value;
     if (typeof value === "string") {
       try {
-        return await this.decryptValue(value);
+        return await this.decryptValueWithKey(value, key);
       } catch {
         throw new Error(
-          `Export contains plaintext data for field "${path}"; only encrypted values are accepted.`,
+          `Could not decrypt field "${path}". Check the import password, and make sure this is an encrypted FMM JSON export (plaintext is not accepted).`,
         );
       }
     }
     if (Array.isArray(value)) {
       const out: unknown[] = [];
       for (let i = 0; i < value.length; i++) {
-        out.push(await this.decryptStructure(value[i], `${path}[${i}]`));
+        out.push(await this.decryptStructureWithKey(value[i], `${path}[${i}]`, key));
       }
       return out;
     }
     if (typeof value === "object") {
       const out: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-        out[k] = await this.decryptStructure(v, `${path}.${k}`);
+        out[k] = await this.decryptStructureWithKey(v, `${path}.${k}`, key);
       }
       return out;
     }
     // numbers/booleans at leaf position: not encrypted → plaintext rejected
     throw new Error(
-      `Export contains plaintext data for field "${path}"; only encrypted values are accepted.`,
+      `Export contains plaintext data for field "${path}"; only encrypted FMM JSON exports are accepted.`,
     );
   }
 
@@ -225,7 +236,14 @@ export const storage = new Storage();
 
 // Decode an exported file: known data fields are structurally decrypted (leaf values only).
 // Missing fields are left as-is. Returns partial decoded data (only present keys).
-export async function decodeExportPayload(raw: unknown): Promise<Partial<FinancialData>> {
+// Password is mandatory: the import payload is decrypted with the password-derived key.
+export async function decodeExportPayload(
+  raw: unknown,
+  password: string,
+): Promise<Partial<FinancialData>> {
+  if (!password) {
+    throw new Error("Password is required to import an FMM JSON file.");
+  }
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error("Invalid export: expected a JSON object.");
   }
@@ -245,6 +263,7 @@ export async function decodeExportPayload(raw: unknown): Promise<Partial<Financi
     }
   }
 
+  const importKey = await deriveKey(password, SALT);
   const decoded: Partial<FinancialData> = {};
   for (const key of EXPORT_DATA_KEYS) {
     if (!(key in obj)) continue;
@@ -253,7 +272,11 @@ export async function decodeExportPayload(raw: unknown): Promise<Partial<Financi
       (decoded as Record<string, unknown>)[key] = null;
       continue;
     }
-    (decoded as Record<string, unknown>)[key] = await storage.decryptStructure(v, key);
+    (decoded as Record<string, unknown>)[key] = await storage.decryptStructureWithKey(
+      v,
+      key,
+      importKey,
+    );
   }
   return decoded;
 }

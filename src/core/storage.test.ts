@@ -149,7 +149,7 @@ describe("Storage encryption / decryption", () => {
       },
     ];
     const payload = await storage.buildExportPayload(data);
-    const decoded = await decodeExportPayload(JSON.parse(JSON.stringify(payload)));
+    const decoded = await decodeExportPayload(JSON.parse(JSON.stringify(payload)), "TestPass123!");
     expect(decoded.orKey).toBe("sk-plain-export");
     expect(decoded.profile).toEqual({ name: "Carol" });
     expect(Array.isArray(decoded.assets)).toBe(true);
@@ -169,7 +169,10 @@ describe("Storage encryption / decryption", () => {
     // Simulate an old export without a version tag
     const versionless = { ...payload };
     delete (versionless as Record<string, unknown>).version;
-    const decoded = await decodeExportPayload(JSON.parse(JSON.stringify(versionless)));
+    const decoded = await decodeExportPayload(
+      JSON.parse(JSON.stringify(versionless)),
+      "TestPass123!",
+    );
     expect(decoded.orKey).toBe("sk-versionless");
     expect(decoded.profile).toEqual({ name: "Dan" });
   });
@@ -179,25 +182,34 @@ describe("Storage encryption / decryption", () => {
     data.orKey = "sk-old-version";
     const payload = await storage.buildExportPayload(data);
     const mismatched = { ...payload, version: "0.9" };
-    await expect(decodeExportPayload(JSON.parse(JSON.stringify(mismatched)))).rejects.toThrow(
-      /Schema version mismatch/i,
-    );
+    await expect(
+      decodeExportPayload(JSON.parse(JSON.stringify(mismatched)), "TestPass123!"),
+    ).rejects.toThrow(/Schema version mismatch/i);
   });
 
   it("rejects plaintext exports (non-encrypted leaf values for data fields)", async () => {
     await expect(
-      decodeExportPayload({
-        assets: [{ id: "x", name: "not-encrypted" }],
-        orKey: "plain",
-        profile: { name: "X" },
-      }),
+      decodeExportPayload(
+        {
+          assets: [{ id: "x", name: "not-encrypted" }],
+          orKey: "plain",
+          profile: { name: "X" },
+        },
+        "TestPass123!",
+      ),
     ).rejects.toThrow(/plaintext/i);
   });
 
   it("rejects garbage ciphertext that cannot be decrypted", async () => {
     await expect(
-      decodeExportPayload({ assets: [{ name: "not-valid-ciphertext" }] }),
+      decodeExportPayload({ assets: [{ name: "not-valid-ciphertext" }] }, "TestPass123!"),
     ).rejects.toThrow(/plaintext/i);
+  });
+
+  it("requires a password to decode an export", async () => {
+    await expect(decodeExportPayload({ version: "1.0" }, "")).rejects.toThrow(
+      /password is required/i,
+    );
   });
 
   it("reconstructs nested structure with all leaf values encrypted", async () => {
@@ -223,7 +235,7 @@ describe("Storage encryption / decryption", () => {
     ];
 
     const payload = await storage.buildExportPayload(data);
-    const decoded = await decodeExportPayload(JSON.parse(JSON.stringify(payload)));
+    const decoded = await decodeExportPayload(JSON.parse(JSON.stringify(payload)), "TestPass123!");
 
     // Verify structure and types
     expect(decoded.profile?.name).toEqual("Eve");

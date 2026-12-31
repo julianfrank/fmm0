@@ -146184,7 +146184,10 @@ ${t}
         }
         async decryptValue(e) {
           if (!this.key) throw Error(`Storage is locked`);
-          return YY(dYe(e), this.key);
+          return this.decryptValueWithKey(e, this.key);
+        }
+        async decryptValueWithKey(e, t) {
+          return YY(dYe(e), t);
         }
         async encryptStructure(e) {
           if (e == null) return e;
@@ -146202,29 +146205,33 @@ ${t}
           return e;
         }
         async decryptStructure(e, t) {
+          if (!this.key) throw Error(`Storage is locked`);
+          return this.decryptStructureWithKey(e, t, this.key);
+        }
+        async decryptStructureWithKey(e, t, n) {
           if (e == null) return e;
           if (typeof e == `string`)
             try {
-              return await this.decryptValue(e);
+              return await this.decryptValueWithKey(e, n);
             } catch {
               throw Error(
-                `Export contains plaintext data for field "${t}"; only encrypted values are accepted.`,
+                `Could not decrypt field "${t}". Check the import password, and make sure this is an encrypted FMM JSON export (plaintext is not accepted).`,
               );
             }
           if (Array.isArray(e)) {
-            let n = [];
-            for (let r = 0; r < e.length; r++)
-              n.push(await this.decryptStructure(e[r], `${t}[${r}]`));
-            return n;
+            let r = [];
+            for (let i = 0; i < e.length; i++)
+              r.push(await this.decryptStructureWithKey(e[i], `${t}[${i}]`, n));
+            return r;
           }
           if (typeof e == `object`) {
-            let n = {};
-            for (let [r, i] of Object.entries(e))
-              n[r] = await this.decryptStructure(i, `${t}.${r}`);
-            return n;
+            let r = {};
+            for (let [i, a] of Object.entries(e))
+              r[i] = await this.decryptStructureWithKey(a, `${t}.${i}`, n);
+            return r;
           }
           throw Error(
-            `Export contains plaintext data for field "${t}"; only encrypted values are accepted.`,
+            `Export contains plaintext data for field "${t}"; only encrypted FMM JSON exports are accepted.`,
           );
         }
         async buildExportPayload(e) {
@@ -146239,23 +146246,25 @@ ${t}
           return (await XY.load(ZY)) !== null;
         }
       })();
-      async function hYe(e) {
+      async function hYe(e, t) {
+        if (!t) throw Error(`Password is required to import an FMM JSON file.`);
         if (!e || typeof e != `object` || Array.isArray(e))
           throw Error(`Invalid export: expected a JSON object.`);
-        let t = e;
-        if (`version` in t) {
-          let e = t.version;
+        let n = e;
+        if (`version` in n) {
+          let e = n.version;
           if (typeof e != `string`)
             throw Error(`Schema version mismatch: expected "1.0", got "${String(e)}".`);
           if (e !== `1.0`) throw Error(`Schema version mismatch: expected "1.0", got "${e}".`);
         }
-        let n = {};
+        let r = await qY(t, QY),
+          i = {};
         for (let e of $Y) {
-          if (!(e in t)) continue;
-          let r = t[e];
-          n[e] = r === null ? null : await nX.decryptStructure(r, e);
+          if (!(e in n)) continue;
+          let t = n[e];
+          i[e] = t === null ? null : await nX.decryptStructureWithKey(t, e, r);
         }
-        return n;
+        return i;
       }
       var gYe = () => ({ storage: nX, decodeExportPayload: hYe }),
         _Ye = {
@@ -146417,9 +146426,9 @@ ${t}
                 return { ...r, extracts: [...r.extracts, i] };
               });
             },
-            importData: async (e) => {
-              let t = tX(await this.deps.decodeExportPayload(e));
-              await this.commit(() => t);
+            importData: async (e, t) => {
+              let n = tX(await this.deps.decodeExportPayload(e, t));
+              await this.commit(() => n);
             },
             renameMember: async (e, t) => {
               await this.commit((n) => sPe(n, e, t));
@@ -156985,14 +156994,29 @@ ${t}
       function L$e({ onImportData: e }) {
         let t = b.useRef(null),
           [n, r] = b.useState(null),
-          [i, a] = b.useState(!1);
+          [i, a] = b.useState(!1),
+          [o, s] = b.useState(``);
         return S.jsxs(`section`, {
           className: `card`,
           children: [
             S.jsx(`h3`, { children: `Import data (JSON)` }),
             S.jsx(`p`, {
               className: `hint`,
-              children: `Load a Family Money Manager JSON export/fixture into this vault. This replaces current data in this vault (encrypted locally with your password).`,
+              children: `Load a Family Money Manager JSON export into this vault. Password is required to decrypt and import the file. This replaces current data in this vault (encrypted locally with your password).`,
+            }),
+            S.jsxs(`label`, {
+              className: `field`,
+              children: [
+                S.jsx(`span`, { children: `Import password` }),
+                S.jsx(`input`, {
+                  type: `password`,
+                  value: o,
+                  onChange: (e) => s(e.target.value),
+                  placeholder: `Vault password for this export`,
+                  autoComplete: `current-password`,
+                  disabled: i,
+                }),
+              ],
             }),
             S.jsx(`input`, {
               ref: t,
@@ -157000,21 +157024,22 @@ ${t}
               accept: `application/json,.json`,
               onChange: async (t) => {
                 let n = t.target.files?.[0];
-                if (
-                  ((t.target.value = ``),
-                  n &&
+                if (((t.target.value = ``), n)) {
+                  if (!o) r(`Import failed: Enter your vault password to import an FMM JSON file.`);
+                  else if (
                     window.confirm(
                       `Import "${n.name}"? This will replace the data currently in this vault on this device. (Your vault stays encrypted with your password.)`,
-                    ))
-                ) {
-                  (a(!0), r(null));
-                  try {
-                    let t = await n.text();
-                    (await e(JSON.parse(t)), r(`Imported ${n.name}.`));
-                  } catch (e) {
-                    r(`Import failed: ${e instanceof Error ? e.message : `Invalid JSON`}`);
-                  } finally {
-                    a(!1);
+                    )
+                  ) {
+                    (a(!0), r(null));
+                    try {
+                      let t = await n.text();
+                      (await e(JSON.parse(t), o), r(`Imported ${n.name}.`), s(``));
+                    } catch (e) {
+                      r(`Import failed: ${e instanceof Error ? e.message : `Invalid JSON`}`);
+                    } finally {
+                      a(!1);
+                    }
                   }
                 }
               },
@@ -157025,7 +157050,11 @@ ${t}
               children: S.jsx(`button`, {
                 type: `button`,
                 className: `btn btn-secondary`,
-                onClick: () => t.current?.click(),
+                onClick: () => {
+                  o
+                    ? t.current?.click()
+                    : r(`Import failed: Enter your vault password to import an FMM JSON file.`);
+                },
                 disabled: i,
                 children: i ? `Importing...` : `Choose JSON file`,
               }),

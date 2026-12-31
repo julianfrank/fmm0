@@ -116,7 +116,7 @@ export interface ControllerStorage {
 
 export interface ControllerDeps {
   storage: ControllerStorage;
-  decodeExportPayload: (raw: unknown) => Promise<Partial<FinancialData>>;
+  decodeExportPayload: (raw: unknown, password: string) => Promise<Partial<FinancialData>>;
 }
 
 const defaultDeps = (): ControllerDeps => ({
@@ -351,8 +351,8 @@ export class AppController {
     },
 
     /** Decode an exported file and replace all data with it. */
-    importData: async (raw: unknown): Promise<void> => {
-      const decoded = await this.deps.decodeExportPayload(raw);
+    importData: async (raw: unknown, password: string): Promise<void> => {
+      const decoded = await this.deps.decodeExportPayload(raw, password);
       const normalized = normalizeData(decoded as Partial<FinancialData>);
       await this.commit(() => normalized);
     },
