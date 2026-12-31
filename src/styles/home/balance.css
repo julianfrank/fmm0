@@ -1,0 +1,58 @@
+/* Home: balance strip */
+
+.balance-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-top: 1rem;
+}
+
+.balance-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.balance-item--networth {
+  flex: 1.4 1 140px;
+}
+
+.balance-item--spend {
+  flex: 1 1 120px;
+}
+
+.balance-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.balance-value {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.balance-item--networth .balance-value {
+  color: #15803d;
+}
+
+.balance-item--spend .balance-value {
+  color: #b91c1c;
+}
+
+@media (max-width: 420px) {
+  .balance-value {
+    font-size: 1.25rem;
+  }
+}
