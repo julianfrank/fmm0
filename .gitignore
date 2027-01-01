@@ -1,5 +1,6 @@
 temp/
 node_modules/
+dist/
 .vite/
 .opencode/
 .impeccable/

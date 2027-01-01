@@ -59,8 +59,8 @@ export async function analyzePDFStatement(params: {
     fileSize: file.size,
     hasPassword: !!password,
     passwordLength: password?.length ?? 0,
-    existingAssets: data?.assets?.length ?? 0,
-    existingExpenses: data?.expenses?.length ?? 0,
+    existingAssets: data?.ledger?.accounts?.filter((a) => a.type === "asset").length ?? 0,
+    existingExpenses: data?.ledger?.entries?.length ?? 0,
   });
   const extracted = await extractPdfText(file, password, onProgress);
   if (!extracted.ok) {

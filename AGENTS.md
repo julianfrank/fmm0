@@ -3,17 +3,19 @@
 ## What this repo is
 
 - Private, offline-first family finance app for teens and their families: track assets and expenses, see a **Monthly Net Worth Statement**, and ask the built-in **Help Bot** ("Coach Kanaku") about the app or money jargon.
-- Stack: **React + TypeScript + Vite 5**, bundled by `vite-plugin-singlefile` into **one self-contained `dist/index.html`** with **zero external dependencies** (no CDN, no `src=`/`href=`/`url(` other than `data:`).
-- AI services (optional): **OpenRouter** free router model with the user's own API key; questions fall back to offline knowledge base.
+- Stack: **React + TypeScript + Vite 5**, built as a **Progressive Web App (PWA)** with `vite-plugin-pwa` (Workbox) into `dist/` (multi-file: `index.html` + hashed assets + `manifest.webmanifest` + service worker + icons). The app is installable and works fully offline after install.
+- AI services: **Browser built-in Prompt API (on-device)** is the mandatory baseline (login is blocked until Prompt API is available and model is ready). **OpenRouter** (user's own API key) is an optional "better intelligence" provider; Coach falls back to Prompt API / offline knowledge base.
 
 ## Ways of working (non-negotiable)
 
 - **Windows + PowerShell.** Use PowerShell syntax (`Remove-Item`, `Copy-Item`, `Get-ChildItem`, `Get-Content`). `&&` works in pwsh 7; chain carefully or use `;`. **Do not use Unix-only commands** (`rm -rf`, `cp`, `ls -la`).
 - **No HTML/CSS/SVG in the repo root.** Vite root is `src/`; entry is `src/index.html`. **Never copy `dist/index.html` to the root.**
-- **All build output goes to `dist/`** (gitignored). `dist/index.html` is the deliverable: JS, CSS, fonts and favicon are all inlined — no external requests.
-- **Source lives in `src/`**. `src/index.html` + `src/main.tsx` boot the app; styles live in `src/index.css` and `src/styles/` (fonts, tokens, base, controls, auth, shell, lists, statement, sheets, chat, toast, import-status, review-modal, responsive, dark). Fonts in `assets/fonts/` are imported from `src/styles/fonts.css` so Vite inlines them.
+- **All build output goes to `dist/`** (gitignored). The deliverable is the **PWA `dist/` build** (multi-file): `index.html`, hashed JS/CSS/assets, `manifest.webmanifest`, service worker, and icons. Use **relative/portable paths** (`base: './'`) so it works on localhost and GitHub Pages.
+- **No external runtime dependencies / no CDN.** Do not add third-party CDN scripts/styles/fonts. PWA manifest/SW/icon refs are local same-origin files.
+- **Source lives in `src/`**. `src/index.html` + `src/main.tsx` boot the app; styles live in `src/index.css` and `src/styles/` (fonts, tokens, base, controls, auth, shell, lists, statement, sheets, chat, toast, import-status, review-modal, responsive, dark). PWA icons live in `src/public/icons/`.
 - **UI/core seam (strict):** `src/core/` holds domain logic (storage/crypto, finance, PDF import, coach/AI, types) and exposes a single React-free deep module `src/core/controller/` (public facade `index.ts`: `subscribe/getSnapshot` + cohesive sub-objects). `src/ui/` is the React adapter. Files under `src/ui/**` may import only `src/core/controller` and `src/core/types` - enforced by Oxlint `no-restricted-imports` in `vite.config.ts`. New core capability goes through the controller; do not import core internals from UI. See `docs/adr/0001-ui-core-split.md`.
-- **Checks before finishing:** Run `npx tsc --noEmit` and `npm run build`. Verify the bundle has no external refs (inspect `dist/index.html`).
+- **Prompt API gate is mandatory.** The app must block login/setup when the browser built-in Prompt API is unavailable or not ready (show a gentle diagnostic gate with "Check again"). Do not remove this gate.
+- **Checks before finishing:** Run `npx tsc --noEmit` and `npm run build`. Verify the PWA build outputs `dist/manifest.webmanifest` and a service worker, and that the app has no CDN/external runtime deps.
 - **UI work uses the impeccable skill** (`.opencode/skills/impeccable/`): run `impeccable.cmd context`, read `reference/craft-floor.md` before UI edits, verify renders, run `detect --json --changed` after edits.
 - **Design templates:** generated with `@open-pencil` (OpenPencil `.fig` files via CLI/MCP) and `@impeccable` (craft review). Install via `bun add -g @open-pencil/cli` if `openpencil` CLI is missing.
 - **Design documents:** `DESIGN.md` stays at repo root as the live design-system reference. All other design files (templates, `.fig` comps) go in `ai/design/` (create folder if missing).
@@ -54,16 +56,19 @@
 ## Product surface
 
 - **Tabs:** Home (monthly net worth statement + recent activity + history), Assets, Expenses, Coach (Help Bot), Settings.
-- **Help Bot ("Coach Kanaku"):** offline knowledge base covering app how-tos and money jargon (net worth, asset, budget, interest, compound interest, APR, credit score, emergency fund, inflation, needs vs wants, ...). If an OpenRouter key is saved, questions are answered by the AI with the knowledge base as fallback; failures fall back silently.
+- **Help Bot ("Coach Kanaku"):** offline knowledge base covering app how-tos and money jargon (net worth, asset, budget, interest, compound interest, APR, credit score, emergency fund, inflation, needs vs wants, ...). Browser built-in Prompt API is the mandatory baseline AI; if an OpenRouter key is saved, OpenRouter is preferred for better intelligence with Prompt API/offline KB fallback.
+- **Prompt API gate:** before login/setup, the app checks browser Prompt API support/readiness. If unsupported or not ready, it blocks entry with a gentle diagnostic message and "Check again" (and model download when available).
+- **PWA:** installable (manifest + service worker), offline-capable after install, gentle update prompt, install affordance in UI.
 - **Settings:** display name, change password (re-encrypts), OpenRouter key, erase all data (full wipe -> back to setup), lock.
-- **Design (see DESIGN.md):** teen-focused, warm ink/paper palette, lime accent, Bricolage Grotesque display + Manrope body (inlined woff2), bottom tab bar on mobile, sidebar on desktop, 44px+ touch targets, light + dark themes.
+- **Design (see DESIGN.md):** desktop-first (responsive), teen-focused, warm ink/paper palette, gold accent, Bricolage Grotesque display + Manrope body, sidebar on desktop / bottom tab bar on mobile, 44px+ touch targets, light + dark themes. Future direction: hands-free Voice AI / chat-first UX with WebMCP after core API export.
 
 ## Common pitfalls / reminders
 
 - **Re-encrypt required** on password change.
 - **Lost password => permanent data loss.**
 - **Never commit passwords or API keys.**
-- **Do not add external URLs** to the HTML/CSS (single-file, offline, no external deps).
+- **No external runtime deps/CDN.** PWA files (manifest/sw/icons) are local same-origin.
+- **Prompt API is mandatory** (gate blocks login until supported and ready).
 - A stale Vite dev lock may block `npm run dev`; pass `-- --bypass-lock`.
 - `.prompts.md` is a legacy prompt source; `AGENTS.md`, `PRODUCT.md` and `DESIGN.md` are the current instructions.
 

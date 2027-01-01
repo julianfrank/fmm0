@@ -85,3 +85,41 @@
 .auth-import .card {
   margin: 0;
 }
+
+/* Prompt API gate */
+.prompt-gate-status {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.35);
+}
+:root[data-theme="dark"] .prompt-gate-status {
+  background: rgba(0, 0, 0, 0.12);
+}
+.prompt-gate-status-label {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.prompt-gate-progress {
+  margin-top: 0.75rem;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.prompt-gate-progress-bar {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 160ms ease;
+}
+.prompt-gate-why {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+.prompt-gate-why summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}

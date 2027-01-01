@@ -1,6 +1,7 @@
 import type { ExtractedTransaction } from "./types";
 import type { Asset, Expense, ExpenseCategory, FinancialData } from "../types";
 import { uid } from "../types";
+import { deriveAssets, deriveExpenses } from "../ledger-views";
 
 const LOG_PREFIX = "[PDFImport:dedupe]";
 
@@ -38,14 +39,16 @@ export function makeLooseDedupeKey(parts: {
 
 export function buildExistingKeys(data: FinancialData): Set<string> {
   const keys = new Set<string>();
-  for (const e of data.expenses) {
+  const expenses = deriveExpenses(data);
+  const assets = deriveAssets(data);
+  for (const e of expenses) {
     const base = { date: e.date, description: e.description, amount: e.amount };
     keys.add(makeLooseDedupeKey(base));
     keys.add(
       makeDedupeKey({ ...base, transactionId: e.transactionId, checkNumber: e.checkNumber }),
     );
   }
-  for (const a of data.assets) {
+  for (const a of assets) {
     const date = (a.createdAt || "").slice(0, 10) || "unknown";
     const base = { date, description: a.name, amount: a.value };
     keys.add(makeLooseDedupeKey(base));
@@ -54,8 +57,8 @@ export function buildExistingKeys(data: FinancialData): Set<string> {
     );
   }
   console.info(LOG_PREFIX, "built existing dedupe keys", {
-    expenseCount: data.expenses.length,
-    assetCount: data.assets.length,
+    expenseCount: expenses.length,
+    assetCount: assets.length,
     keyCount: keys.size,
   });
   return keys;

@@ -1,6 +1,6 @@
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig, lazyPlugins } from "vite-plus";
-import { viteSingleFile } from "vite-plugin-singlefile";
 
 export default defineConfig({
   staged: {
@@ -12,6 +12,7 @@ export default defineConfig({
   },
   fmt: {},
   lint: {
+    ignorePatterns: ["dist/**", "node_modules/**", ".vite/**", "temp/**"],
     rules: {
       "vite-plus/prefer-vite-plus-imports": "error",
       "vite-plus/vitest-matcher-types": "error",
@@ -55,11 +56,53 @@ export default defineConfig({
     ],
   },
   root: "src",
+  base: "./",
   plugins: lazyPlugins(() => [
     react(),
-    viteSingleFile({
-      removeViteModuleLoader: true,
-      inlinePattern: ["**/*.js", "**/*.css", "**/*.svg", "**/*.png", "**/*.woff2", "**/*.woff"],
+    VitePWA({
+      registerType: "prompt",
+      injectRegister: "auto",
+      includeAssets: ["icons/fmm-icon.svg", "icons/fmm-maskable.svg"],
+      manifest: {
+        name: "Family Money Manager",
+        short_name: "FMM",
+        description:
+          "A private, offline-first money tracker for teens and families. Track assets, expenses, and net worth on your device.",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        orientation: "any",
+        background_color: "#f3f2ee",
+        theme_color: "#d9ad42",
+        icons: [
+          {
+            src: "./icons/icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+          },
+          {
+            src: "./icons/icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+          },
+          {
+            src: "./icons/icon-512-maskable.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,woff,json}"],
+        navigateFallback: "index.html",
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+      },
+      devOptions: {
+        enabled: false,
+      },
     }),
   ]),
   build: {

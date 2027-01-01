@@ -2,6 +2,7 @@
 import { AssetSheet } from "./components/AssetSheet";
 import { ExpenseSheet } from "./components/ExpenseSheet";
 import { Sidebar, TopNav } from "./Navigation";
+import { PwaStatus } from "./PwaStatus";
 import { TabContent } from "./TabContent";
 import { TABS } from "./types";
 import type { Tab } from "./types";
@@ -41,6 +42,9 @@ export function AppShell({
           onTab={onTab}
           disabledTabs={disabledTabs}
         />
+        <div className="app-pwa-slot">
+          <PwaStatus />
+        </div>
         <main className="app-content">
           <TabContent activeTab={active} data={data} controller={controller} onTab={onTab} />
         </main>
@@ -49,16 +53,16 @@ export function AppShell({
         <AssetSheet
           open={state.sheets.asset.open}
           initial={state.sheets.asset.editing}
-          onClose={sheets.closeAssetSheet}
-          onSave={sheets.handleAssetSave}
+          onClose={() => sheets.closeAssetSheet()}
+          onSave={(v) => sheets.handleAssetSave(v)}
         />
       )}
       {state.sheets.expense.open && (
         <ExpenseSheet
           open={state.sheets.expense.open}
           initial={state.sheets.expense.editing}
-          onClose={sheets.closeExpenseSheet}
-          onSave={sheets.handleExpenseSave}
+          onClose={() => sheets.closeExpenseSheet()}
+          onSave={(v) => sheets.handleExpenseSave(v)}
         />
       )}
       {toast && (

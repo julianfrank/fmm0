@@ -88,7 +88,7 @@ export function TabContent({
           coach={coach}
           importExport={importExport}
           onTab={(t) => onTab(t as Tab)}
-          onImportRecords={finance.importRecords}
+          onImportRecords={(records) => finance.importRecords(records)}
           notify={showToast}
           onManualSave={handleManualSave}
         />
@@ -131,16 +131,18 @@ export function TabContent({
           settings={controller.settings}
           browserAi={controller.browserAi}
           importExport={importExport}
-          onRename={finance.onRename}
-          onSetOrKey={finance.onSetOrKey}
-          onSetOrModel={finance.onSetOrModel}
-          onSetPrimaryProvider={finance.onSetPrimaryProvider}
-          onChangePassword={finance.handleChangePassword}
-          onLock={session.handleLock}
-          onEraseAll={session.handleEraseAll}
-          onImportData={finance.importData}
-          onRenameMember={finance.renameMember}
-          onMergeMembers={finance.mergeMembers}
+          onRename={(name) => finance.onRename(name)}
+          onSetOrKey={(key) => finance.onSetOrKey(key)}
+          onSetOrModel={(model) => finance.onSetOrModel(model)}
+          onSetPrimaryProvider={(provider) => finance.onSetPrimaryProvider(provider)}
+          onChangePassword={(oldPw, newPw) => finance.handleChangePassword(oldPw, newPw)}
+          onLock={() => session.handleLock()}
+          onEraseAll={() => session.handleEraseAll()}
+          onImportData={(raw, password) => finance.importData(raw, password)}
+          onRenameMember={(memberId, friendlyName) => finance.renameMember(memberId, friendlyName)}
+          onMergeMembers={(sourceId, targetId, friendlyName) =>
+            finance.mergeMembers(sourceId, targetId, friendlyName)
+          }
         />
       )}
     </>

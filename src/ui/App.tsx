@@ -17,7 +17,11 @@ export default function App() {
 
   if (screen !== "ready") {
     return (
-      <AuthGate screen={screen as Exclude<typeof screen, "ready">} session={controller.session} />
+      <AuthGate
+        screen={screen as Exclude<typeof screen, "ready">}
+        session={controller.session}
+        browserAi={controller.browserAi}
+      />
     );
   }
   if (!controller.getSnapshot().data) return null;

@@ -164,7 +164,7 @@ export function SetupScreen({ session }: { session: AppController["session"] }) 
               busyLabel="Importing backup..."
               passwordLabel="Backup password"
               passwordPlaceholder="Password used for this backup"
-              onImportData={session.setupFromImport}
+              onImportData={(raw, pw) => session.setupFromImport(raw, pw)}
             />
             <button
               type="button"

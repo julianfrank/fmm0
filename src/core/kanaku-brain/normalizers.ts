@@ -70,15 +70,15 @@ export function normalizeDate(raw: string | null | undefined): NormalizeDateResu
   }
 
   // DD-MM-YYYY or DD/MM/YYYY.
-  const dmyMatch = input.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);
+  const dmyMatch = input.match(new RegExp("^(\\d{2})[-/](\\d{2})[-/](\\d{4})$"));
   if (dmyMatch) {
     const [, d, m, y] = dmyMatch;
     const value = `${y}-${m}-${d}`;
     return { raw: input, value, ok: true };
   }
 
-  // MM-DD-YYYY (US style) — best effort.
-  const mdyMatch = input.match(/^(\d{2})[\/-](\d{2})[\/-](\d{4})$/);
+  // MM-DD-YYYY (US style) - best effort.
+  const mdyMatch = input.match(new RegExp("^(\\d{2})[-/](\\d{2})[-/](\\d{4})$"));
   if (mdyMatch && !dmyMatch) {
     const [, m, d, y] = mdyMatch;
     const value = `${y}-${m}-${d}`;

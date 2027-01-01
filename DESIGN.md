@@ -2,7 +2,16 @@
 
 ## Visual Direction
 
-**Audience:** Teens just starting to manage money. Warm, approachable, and clear.
+**Audience:** Teens and families managing money. Warm, approachable, and clear.  
+**Platform priority:** Desktop-first, responsive (works well on mobile).  
+**Delivery:** Installable PWA (offline-capable after install), local-first data, no CDN/external runtime deps.
+
+**Current direction update (2026-04):**
+
+- Desktop-first layout priority; keep responsive shell (sidebar desktop, bottom nav mobile).
+- PWA install/offline is a core capability (manifest, icons, service worker, gentle update prompt).
+- Browser built-in Prompt API is mandatory before login/setup; show a gentle diagnostic gate when unavailable/not ready.
+- Future direction (post-PWA): core APIs exported for WebMCP compatibility, then Voice AI (ASR/TTS) + chat-first hands-free UX.
 
 **Palette:**
 
@@ -25,12 +34,12 @@
 
 ## Typography
 
-**Font families (inlined WOFF2, no external requests):**
+**Font families (bundled local WOFF2, no external requests):**
 
-- **Display:** _Bricolage Grotesque_ — used for headings, labels, bold UI text.
-- **Body:** _Manrope_ — used for interface body text, inputs, captions.
+- **Display:** _Bricolage Grotesque_ - used for headings, labels, bold UI text.
+- **Body:** _Manrope_ - used for interface body text, inputs, captions.
 
-Both fonts are loaded via `@font-face` with latin and latin‑ext unicode-ranges, inlined as base64 data-URI in the single‑file bundle.
+Both fonts are loaded via `@font-face` with latin and latin-ext unicode-ranges and bundled locally by Vite (no CDN).
 
 **Type scale (rem units):**
 

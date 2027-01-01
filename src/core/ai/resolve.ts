@@ -39,23 +39,27 @@ export function browserAIConfig(_data: FinancialData): ProviderConfig | null {
 export function resolveProviders(data: FinancialData): ResolvedProviders {
   const verification = getAiVerification(data);
   const openrouter = verification.openrouterVerified ? openRouterConfig(data) : null;
-  const browserAI = verification.browserAiVerified ? browserAIConfig(data) : null;
+  // Prompt API is the mandatory baseline (app gates login on it), so treat Browser AI as available
+  // when the API exists. OpenRouter remains an optional "better intelligence" layer.
+  const browserAI = browserAIConfig(data);
 
   if (!openrouter && !browserAI) {
     return { primary: null, fallback: null };
   }
 
   let primary: ProviderConfig | null = null;
-  if (data.primaryProvider === "openrouter" && openrouter) {
-    primary = openrouter;
-  } else if (data.primaryProvider === "browser-ai" && browserAI) {
+  if (data.primaryProvider === "browser-ai" && browserAI) {
     primary = browserAI;
+  } else if (data.primaryProvider === "openrouter" && openrouter) {
+    primary = openrouter;
+  } else if (openrouter) {
+    // C: prefer OpenRouter when configured/verified; Prompt API is baseline fallback.
+    primary = openrouter;
   } else {
-    primary = openrouter ?? browserAI; // fallback to first available
+    primary = browserAI;
   }
 
-  const fallback =
-    primary?.provider === "openrouter" ? (browserAI ?? openrouter) : (openrouter ?? browserAI);
+  const fallback = primary?.provider === "openrouter" ? browserAI : openrouter;
   return { primary, fallback };
 }
 
