@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import type { FinancialData, BudgetLine } from "../../core/types";
+import { deriveAssets, deriveExpenses } from "../../core/controller";
 import { fmtMoney, fmtSigned } from "../format";
 
 type BudgetCategory = "income" | "fixed-spend" | "variable-spend" | "savings-debt";
@@ -290,6 +291,8 @@ function computeBudgetRows(
   budgetLines: BudgetLine[],
   month: string,
 ): BudgetRow[] {
+  const assets = deriveAssets(data);
+  const expenses = deriveExpenses(data);
   const rows: BudgetRow[] = [];
 
   for (const line of budgetLines) {
@@ -297,34 +300,35 @@ function computeBudgetRows(
 
     switch (line.category) {
       case "income":
-        actual = data.assets
+        actual = assets
           .filter((a) => INCOME_ASSET_TYPES.has(a.type as any))
           .filter((a) => (a.createdAt || "").slice(0, 7) === month)
           .reduce((s, a) => s + a.value, 0);
         break;
       case "fixed-spend":
-        actual = data.expenses
+        actual = expenses
           .filter((e) => FIXED_SPEND_CATEGORIES.has(e.category))
           .filter((e) => (e.date || "").slice(0, 7) === month)
           .reduce((s, e) => s + e.amount, 0);
         break;
       case "variable-spend":
-        actual = data.expenses
+        actual = expenses
           .filter((e) => VARIABLE_SPEND_CATEGORIES.has(e.category))
           .filter((e) => (e.date || "").slice(0, 7) === month)
           .reduce((s, e) => s + e.amount, 0);
         break;
-      case "savings-debt":
-        const savings = data.assets
+      case "savings-debt": {
+        const savings = assets
           .filter((a) => SAVINGS_DEBT_ASSET_TYPES.has(a.type as any))
           .filter((a) => (a.createdAt || "").slice(0, 7) === month)
           .reduce((s, a) => s + a.value, 0);
-        const debt = data.expenses
+        const debt = expenses
           .filter((e) => ["housing", "transport"].includes(e.category))
           .filter((e) => (e.date || "").slice(0, 7) === month)
           .reduce((s, e) => s + e.amount, 0);
         actual = savings + debt;
         break;
+      }
     }
 
     rows.push({

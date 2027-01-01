@@ -29,6 +29,7 @@ export type {
 } from "./types";
 export { COACH_SUGGESTIONS, DEFAULT_AI_MODEL, PROVIDER_LABELS } from "./types";
 export { computeMoneyFlow, resolvePeriod, clampN } from "../money-flow";
+export { deriveAssets, deriveExpenses } from "../ledger-views";
 export type {
   FlowBucket,
   FlowGoal,

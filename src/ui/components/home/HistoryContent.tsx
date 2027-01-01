@@ -2,6 +2,7 @@
 // History tab: Recent Activity + Monthly History + net-worth trend + asset list + expense breakdown by category.
 import type { FinancialData } from "../../../core/types";
 import type { MonthlyStatement } from "../../../core/controller";
+import { deriveAssets, deriveExpenses } from "../../../core/controller";
 import { dateLabel, fmtMoney, monthLabel } from "../../format";
 import { CATEGORY_META, ASSET_TYPE_META, Icon } from "../Icon";
 
@@ -12,24 +13,27 @@ export function HistoryContent({
   data: FinancialData;
   statement: MonthlyStatement | null;
 }) {
+  const assets = deriveAssets(data);
+  const expenses = deriveExpenses(data);
+
   // Recent activity (latest 10)
   const recent = [
-    ...data.assets.map((a) => ({
+    ...assets.map((a) => ({
       when: a.createdAt,
       title: a.name,
       amount: a.value,
       kind: "asset" as const,
       icon: ASSET_TYPE_META[a.type].icon,
     })),
-    ...data.expenses.map((e) => ({
-      when: e.date,
+    ...expenses.map((e) => ({
+      when: e.date || e.createdAt || "",
       title: e.description,
       amount: -e.amount,
       kind: "expense" as const,
       icon: CATEGORY_META[e.category].icon,
     })),
   ]
-    .sort((x, y) => y.when.localeCompare(x.when))
+    .sort((x, y) => String(y.when).localeCompare(String(x.when)))
     .slice(0, 10);
 
   // Monthly history (newest first)
@@ -45,7 +49,7 @@ export function HistoryContent({
     );
   }
   const thisMonth = statement.month;
-  const monthlyExpenses = data.expenses.filter((e) => (e.date || "").slice(0, 7) === thisMonth);
+  const monthlyExpenses = expenses.filter((e) => (e.date || "").slice(0, 7) === thisMonth);
   const byCategory = monthlyExpenses.reduce<Record<string, { total: number; count: number }>>(
     (acc, e) => {
       if (!acc[e.category]) acc[e.category] = { total: 0, count: 0 };
@@ -65,7 +69,7 @@ export function HistoryContent({
     .sort((a, b) => b.total - a.total);
 
   // Asset list
-  const assets = [...data.assets].sort((a, b) => b.value - a.value);
+  const assetRows = [...assets].sort((a, b) => b.value - a.value);
 
   return (
     <section className="card">
@@ -162,10 +166,10 @@ export function HistoryContent({
         </div>
       </div>
       <div className="list">
-        {assets.length === 0 ? (
+        {assetRows.length === 0 ? (
           <div className="empty">No assets yet.</div>
         ) : (
-          assets.map((a) => (
+          assetRows.map((a) => (
             <div key={a.id} className="list-item">
               <div className="list-icon">
                 <Icon name={ASSET_TYPE_META[a.type].icon} size={16} />
