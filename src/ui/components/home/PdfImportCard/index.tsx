@@ -157,30 +157,34 @@ export function PdfImportCard({
         </div>
       </div>
 
-      <div className="field">
-        <label htmlFor="pdf-password">PDF password (if protected)</label>
-        <input
-          id="pdf-password"
-          type="password"
-          value={imp.password}
-          onChange={(e) => imp.setPassword(e.target.value)}
-          placeholder="Enter PDF password"
-          autoComplete="off"
-          disabled={imp.importing || imp.saving}
-        />
-      </div>
+      {imp.file ? (
+        <>
+          <div className="field">
+            <label htmlFor="pdf-password">PDF password (if protected)</label>
+            <input
+              id="pdf-password"
+              type="password"
+              value={imp.password}
+              onChange={(e) => imp.setPassword(e.target.value)}
+              placeholder="Enter PDF password"
+              autoComplete="off"
+              disabled={imp.importing || imp.saving}
+            />
+            <p className="hint">Leave blank if the PDF is not password-protected.</p>
+          </div>
 
-      <div className="btn-row">
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={imp.runAnalysis}
-          disabled={imp.importing || imp.saving || !imp.file}
-        >
-          <Icon name="up" size={16} /> {imp.file ? "Change file" : "Choose PDF file"}
-          {imp.importing ? "Checking statement…" : "Review statement"}
-        </button>
-      </div>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={imp.runAnalysis}
+              disabled={imp.importing || imp.saving}
+            >
+              {imp.importing ? "Checking statement..." : "Review statement"}
+            </button>
+          </div>
+        </>
+      ) : null}
 
       {imp.error ? (
         <p className="form-msg err" role="alert">

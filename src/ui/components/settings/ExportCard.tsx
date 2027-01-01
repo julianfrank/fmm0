@@ -1,9 +1,18 @@
-// src/components/settings/ExportCard.tsx
 // Export data + JSON schema download buttons for the alternate UI builder.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FinancialData } from "../../../core/types";
 import type { AppController } from "../../../core/controller";
 import { exportFileName } from "../../exportFileName";
+import {
+  clearHandle,
+  loadHandle,
+  pickJsonSaveFile,
+  saveHandle,
+  supportsSaveFilePicker,
+  verifyHandlePermission,
+  writeJsonToHandle,
+  type JsonFileHandle,
+} from "../../fileSystemAccess";
 
 export function ExportCard({
   data,
@@ -14,20 +23,121 @@ export function ExportCard({
 }) {
   const [status, setStatus] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [fileHandle, setFileHandle] = useState<JsonFileHandle | null>(null);
+  const [linkedName, setLinkedName] = useState<string | null>(null);
+  const [storedName, setStoredName] = useState<string | null>(null);
+  const canFsSave = supportsSaveFilePicker();
 
-  const handleExport = async () => {
+  useEffect(() => {
+    if (!canFsSave) return;
+    let cancelled = false;
+    void (async () => {
+      const handle = await loadHandle("export-json");
+      if (cancelled || !handle) return;
+      setStoredName(handle.name || "previous export file");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [canFsSave]);
+
+  const buildJson = async (): Promise<string> => {
+    const payload = await importExport.buildExport();
+    return JSON.stringify(payload, null, 2);
+  };
+
+  const saveToHandle = async (handle: JsonFileHandle, json: string) => {
+    const ok = await verifyHandlePermission(handle, "readwrite");
+    if (!ok) throw new Error("Permission to write the file was not granted.");
+    await writeJsonToHandle(handle, json);
+    setFileHandle(handle);
+    setLinkedName(handle.name);
+    setStoredName(handle.name);
+    await saveHandle("export-json", handle);
+  };
+
+  const handleSave = async () => {
+    if (!data) return;
+    if (!fileHandle) {
+      await handleSaveAs();
+      return;
+    }
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      const json = await buildJson();
+      await saveToHandle(fileHandle, json);
+      setStatus(`Saved to ${fileHandle.name}.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus(`Save failed: ${msg}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleSaveAs = async () => {
     if (!data) return;
     setIsSaving(true);
+    setStatus(null);
     try {
-      // Preserve structure; encrypt only leaf values (property names stay plaintext).
-      const payload = await importExport.buildExport();
-      const json = JSON.stringify(payload, null, 2);
+      const suggested = exportFileName(data.profile?.name ?? null);
+      const handle = await pickJsonSaveFile(suggested);
+      if (!handle) {
+        setStatus(null);
+        return;
+      }
+      const json = await buildJson();
+      await saveToHandle(handle, json);
+      setStatus(`Saved to ${handle.name}.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus(`Save failed: ${msg}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleReconnect = async () => {
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      const handle = await loadHandle("export-json");
+      if (!handle) {
+        setStoredName(null);
+        setStatus("No previously linked export file was found.");
+        return;
+      }
+      const json = await buildJson();
+      await saveToHandle(handle, json);
+      setStatus(`Reconnected and saved to ${handle.name}.`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus(`Reconnect failed: ${msg}`);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleForget = async () => {
+    await clearHandle("export-json");
+    setFileHandle(null);
+    setLinkedName(null);
+    setStoredName(null);
+    setStatus("Forgot the linked export file.");
+  };
+
+  const handleDownload = async () => {
+    if (!data) return;
+    setIsSaving(true);
+    setStatus(null);
+    try {
+      const json = await buildJson();
       const blob = new Blob([json], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      const fname = exportFileName(data.profile?.name ?? null);
-      a.download = fname;
+      a.download = exportFileName(data.profile?.name ?? null);
       a.click();
       URL.revokeObjectURL(url);
       setStatus("Data exported successfully.");
@@ -40,7 +150,6 @@ export function ExportCard({
   };
 
   const handleSchema = () => {
-    // Standalone JSON Schema for FinancialData, documented for alternate UI builder.
     const schema = {
       $schema: "http://json-schema.org/draft-07/schema#",
       title: "Family Money Manager Financial Data",
@@ -115,7 +224,6 @@ export function ExportCard({
             },
           },
         },
-        // Legacy fields (v1.0) are no longer canonical. Canonical data is in `ledger`.
         assets: {
           type: "array",
           title: "Assets (legacy, unused in v1.1)",
@@ -161,16 +269,11 @@ export function ExportCard({
         profile: {
           type: ["object", "null"],
           title: "Profile",
-          properties: {
-            name: { type: "string" },
-          },
+          properties: { name: { type: "string" } },
         },
         orKey: { type: ["string", "null"] },
         orModel: { type: ["string", "null"] },
-        primaryProvider: {
-          type: ["string", "null"],
-          enum: ["openrouter", "browser-ai", null],
-        },
+        primaryProvider: { type: ["string", "null"], enum: ["openrouter", "browser-ai", null] },
         exportedAt: { type: "string", format: "date-time" },
       },
       additionalProperties: false,
@@ -190,27 +293,84 @@ export function ExportCard({
     <section className="card">
       <h3>Data & schema</h3>
       <p className="hint">
-        Download a JSON file with all of your data and configuration, or a JSON Schema file that
-        another code AI can use to build a reader or alternate UI.
+        {canFsSave
+          ? "Save your encrypted JSON backup to a file on this device. After you pick a file once, Save updates that same file directly. You can also download a JSON Schema for alternate UIs."
+          : "Download a JSON file with all of your data and configuration, or a JSON Schema file that another code AI can use to build a reader or alternate UI."}
       </p>
-      <div className="btn-row">
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={handleExport}
-          disabled={!data || isSaving}
-        >
-          Download data as JSON
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          onClick={handleSchema}
-          disabled={!data || isSaving}
-        >
-          Download JSON Schema
-        </button>
-      </div>
+
+      {canFsSave ? (
+        <>
+          <p className="hint" style={{ marginTop: "0.25rem" }}>
+            {linkedName
+              ? `Linked file: ${linkedName}. Save will update this file directly.`
+              : storedName
+                ? `Last file: ${storedName}. Reconnect to save to it again (your browser will ask for permission).`
+                : "No file linked yet. Choose a file to enable direct saves."}
+          </p>
+          <div className="btn-row">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={fileHandle ? handleSave : storedName ? handleReconnect : handleSaveAs}
+              disabled={!data || isSaving}
+            >
+              {isSaving
+                ? "Saving..."
+                : fileHandle
+                  ? "Save"
+                  : storedName
+                    ? "Save to linked file"
+                    : "Save data to file..."}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleSaveAs}
+              disabled={!data || isSaving}
+            >
+              Save as...
+            </button>
+            {fileHandle || storedName ? (
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={handleForget}
+                disabled={isSaving}
+              >
+                Forget linked file
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={handleSchema}
+              disabled={!data || isSaving}
+            >
+              Download JSON Schema
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="btn-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={handleDownload}
+            disabled={!data || isSaving}
+          >
+            Download data as JSON
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={handleSchema}
+            disabled={!data || isSaving}
+          >
+            Download JSON Schema
+          </button>
+        </div>
+      )}
+
       {status && <p className="form-msg info">{status}</p>}
     </section>
   );
