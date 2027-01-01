@@ -123,3 +123,22 @@
   cursor: pointer;
   font-size: 0.9rem;
 }
+
+/* Prompt API ready indicator */
+.prompt-api-ready {
+  margin: -0.25rem 0 1rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.prompt-api-ready::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #7fb069;
+  box-shadow: 0 0 0 3px rgba(127, 176, 105, 0.12);
+  flex: 0 0 auto;
+}

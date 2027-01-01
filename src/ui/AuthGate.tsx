@@ -75,8 +75,8 @@ export function AuthGate({
     );
   }
 
-  if (screen === "setup") return <SetupScreen session={session} />;
-  return <UnlockScreen session={session} />;
+  if (screen === "setup") return <SetupScreen session={session} promptApiReady />;
+  return <UnlockScreen session={session} promptApiReady />;
 }
 
 function PromptApiGate({

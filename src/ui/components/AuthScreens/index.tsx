@@ -22,7 +22,13 @@ export function passwordProblem(pw: string): string | null {
   return null;
 }
 
-export function SetupScreen({ session }: { session: AppController["session"] }) {
+export function SetupScreen({
+  session,
+  promptApiReady = false,
+}: {
+  session: AppController["session"];
+  promptApiReady?: boolean;
+}) {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -70,9 +76,14 @@ export function SetupScreen({ session }: { session: AppController["session"] }) 
         </div>
         <h1>Family Money Manager</h1>
         <p className="auth-lede">
-          Your money, kept private on this device. Pick a password to lock your vault — it is never
+          Your money, kept private on this device. Pick a password to lock your vault - it is never
           stored anywhere.
         </p>
+        {promptApiReady && (
+          <p className="prompt-api-ready" role="status">
+            On-device AI ready
+          </p>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
@@ -180,7 +191,13 @@ export function SetupScreen({ session }: { session: AppController["session"] }) 
   );
 }
 
-export function UnlockScreen({ session }: { session: AppController["session"] }) {
+export function UnlockScreen({
+  session,
+  promptApiReady = false,
+}: {
+  session: AppController["session"];
+  promptApiReady?: boolean;
+}) {
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
@@ -230,6 +247,11 @@ export function UnlockScreen({ session }: { session: AppController["session"] })
         </div>
         <h1>Welcome back</h1>
         <p className="auth-lede">Enter your password to unlock your money on this device.</p>
+        {promptApiReady && (
+          <p className="prompt-api-ready" role="status">
+            On-device AI ready
+          </p>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
