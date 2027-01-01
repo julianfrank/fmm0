@@ -185,6 +185,7 @@ export function UnlockScreen({ session }: { session: AppController["session"] })
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showImport, setShowImport] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -202,6 +203,20 @@ export function UnlockScreen({ session }: { session: AppController["session"] })
             : "Unable to unlock.",
       );
       setPassword("");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleStartFresh = async () => {
+    const ok = window.confirm(
+      "Start a new session on this device? This will erase the current vault data stored here. This cannot be undone.",
+    );
+    if (!ok) return;
+    setBusy(true);
+    setError("");
+    try {
+      await session.handleEraseAll();
     } finally {
       setBusy(false);
     }
@@ -247,6 +262,46 @@ export function UnlockScreen({ session }: { session: AppController["session"] })
             {busy ? "Unlocking…" : "Unlock"}
           </button>
         </form>
+
+        <div className="auth-divider" aria-hidden="true">
+          <span>or</span>
+        </div>
+        <div className="btn-row" style={{ justifyContent: "center" }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => setShowImport((v) => !v)}
+            disabled={busy}
+          >
+            {showImport ? "Hide JSON import" : "Use a different FMM JSON file"}
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={handleStartFresh}
+            disabled={busy}
+          >
+            Start new session
+          </button>
+        </div>
+        {showImport && (
+          <div style={{ marginTop: "1rem" }}>
+            <ImportCard
+              title="Start from a FMM JSON file"
+              description="Import a Family Money Manager backup as a new session on this device. This replaces the current local vault. Use the password that was used to create that export."
+              confirmMessage={(fileName) =>
+                `Replace the current local vault with "${fileName}"? This erases the data currently on this device and starts a new session from the file.`
+              }
+              buttonLabel="Choose JSON file"
+              busyLabel="Importing..."
+              passwordLabel="Export password"
+              passwordPlaceholder="Password used for this export"
+              onImportData={async (raw, pw) => {
+                await session.setupFromImport(raw, pw);
+              }}
+            />
+          </div>
+        )}
       </div>
     </main>
   );
