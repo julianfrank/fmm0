@@ -44,84 +44,87 @@ export function ExportCard({
     const schema = {
       $schema: "http://json-schema.org/draft-07/schema#",
       title: "Family Money Manager Financial Data",
-      version: "1.0",
+      version: "1.1",
       type: "object",
-      required: ["assets", "expenses", "networthHistory"],
+      required: ["ledger", "networthHistory"],
       properties: {
-        version: {
-          type: "string",
-          title: "Schema Version",
-          const: "1.0",
-        },
-        assets: {
-          type: "array",
-          title: "Assets",
-          items: {
-            type: "object",
-            required: ["id", "name", "type", "value", "createdAt"],
-            properties: {
-              id: { type: "string" },
-              name: { type: "string" },
-              type: {
-                type: "string",
-                enum: [
-                  "cash",
-                  "savings",
-                  "investments",
-                  "gold",
-                  "vehicle",
-                  "land",
-                  "building",
-                  "other",
-                ],
+        version: { type: "string", title: "Schema Version", const: "1.1" },
+        ledger: {
+          type: "object",
+          title: "Double-entry Ledger (canonical)",
+          required: ["accounts", "entries"],
+          properties: {
+            accounts: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id", "name", "type"],
+                properties: {
+                  id: { type: "string" },
+                  name: { type: "string" },
+                  type: {
+                    type: "string",
+                    enum: ["asset", "liability", "equity", "income", "expense"],
+                  },
+                  subtype: { type: ["string", "null"] },
+                  system: { type: "boolean" },
+                  archived: { type: "boolean" },
+                },
               },
-              value: { type: "number" },
-              note: { type: ["string", "null"] },
-              createdAt: { type: "string", format: "date-time" },
-              transactionId: { type: ["string", "null"] },
-              runningBalance: { type: ["number", "null"] },
-              checkNumber: { type: ["string", "null"] },
-              sourceFile: { type: ["string", "null"] },
-              memberId: { type: ["string", "null"] },
-              memberName: { type: ["string", "null"] },
+            },
+            entries: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id", "date", "month", "memo", "source", "postings", "createdAt"],
+                properties: {
+                  id: { type: "string" },
+                  date: { type: "string" },
+                  month: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+                  memo: { type: "string" },
+                  source: {
+                    type: "string",
+                    enum: [
+                      "manual",
+                      "migration",
+                      "reconciliation",
+                      "import",
+                      "ai-review",
+                      "system",
+                    ],
+                  },
+                  createdAt: { type: "string" },
+                  postings: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      required: ["accountId", "amount", "side"],
+                      properties: {
+                        accountId: { type: "string" },
+                        amount: { type: "number" },
+                        side: { type: "string", enum: ["debit", "credit"] },
+                        note: { type: ["string", "null"] },
+                        memberId: { type: ["string", "null"] },
+                        memberName: { type: ["string", "null"] },
+                      },
+                    },
+                  },
+                  meta: { type: "object" },
+                },
+              },
             },
           },
+        },
+        // Legacy fields (v1.0) are no longer canonical. Canonical data is in `ledger`.
+        assets: {
+          type: "array",
+          title: "Assets (legacy, unused in v1.1)",
+          items: { type: "object" },
         },
         expenses: {
           type: "array",
-          title: "Expenses",
-          items: {
-            type: "object",
-            required: ["id", "category", "amount", "date", "createdAt"],
-            properties: {
-              id: { type: "string" },
-              category: {
-                type: "string",
-                enum: [
-                  "food",
-                  "transport",
-                  "education",
-                  "entertainment",
-                  "clothes",
-                  "subscriptions",
-                  "health",
-                  "housing",
-                  "utilities",
-                  "other",
-                ],
-              },
-              amount: { type: "number" },
-              description: { type: "string" },
-              date: { type: "string", format: "date" },
-              createdAt: { type: "string", format: "date-time" },
-              transactionId: { type: ["string", "null"] },
-              runningBalance: { type: ["number", "null"] },
-              checkNumber: { type: ["string", "null"] },
-              sourceFile: { type: ["string", "null"] },
-              memberId: { type: ["string", "null"] },
-              memberName: { type: ["string", "null"] },
-            },
-          },
+          title: "Expenses (legacy, unused in v1.1)",
+          items: { type: "object" },
         },
         networthHistory: {
           type: "array",

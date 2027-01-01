@@ -1,6 +1,7 @@
 // src/core/money-flow.ts
-// Pure money-flow model for the Home Sankey. No React, no DOM.
+// Pure money-flow model derived from the canonical ledger. No React, no DOM.
 
+import { getAccount, monthOf } from "./ledger";
 import type { BudgetLine, FinancialData, Goal } from "./types";
 
 export type FlowPeriodKind =
@@ -12,7 +13,7 @@ export type FlowPeriodKind =
 
 export interface FlowPeriod {
   kind: FlowPeriodKind;
-  n?: number; // for last-n-months, 2-13
+  n?: number;
 }
 
 export interface FlowBucket {
@@ -36,8 +37,8 @@ export interface MemberAmount {
 
 export interface MoneyFlow {
   periodLabel: string;
-  startMonth: string; // YYYY-MM or "" for from-beginning
-  endMonth: string; // YYYY-MM
+  startMonth: string;
+  endMonth: string;
   carryForward: number;
   moneyIn: number;
   available: number;
@@ -52,53 +53,44 @@ export interface MoneyFlow {
 }
 
 const FIXED = new Set(["housing", "utilities", "transport", "subscriptions", "health"]);
-const VARIABLE = new Set(["food", "clothes", "entertainment", "education", "other"]);
-const INCOME_TYPES = new Set(["cash", "savings"]);
 const SAVINGS_TYPES = new Set(["savings", "investments"]);
 
 const monthRe = /^\d{4}-\d{2}$/;
-
 function ym(y: number, m: number): string {
   return `${y}-${String(m).padStart(2, "0")}`;
 }
-
 function parseYm(s: string): { y: number; m: number } | null {
   if (!monthRe.test(s)) return null;
   const [y, m] = s.split("-").map(Number);
   if (!y || !m || m < 1 || m > 12) return null;
   return { y, m };
 }
-
 function cmpYm(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
-
 function monthAdd(s: string, delta: number): string {
   const p = parseYm(s);
   if (!p) return s;
   const d = new Date(p.y, p.m - 1 + delta, 1);
   return ym(d.getFullYear(), d.getMonth() + 1);
 }
-
 function inRange(month: string, start: string, end: string): boolean {
   if (!monthRe.test(month)) return false;
   if (start && cmpYm(month, start) < 0) return false;
   if (cmpYm(month, end) > 0) return false;
   return true;
 }
-
 function before(month: string, start: string): boolean {
   return monthRe.test(month) && cmpYm(month, start) < 0;
 }
 
 function earliestMonth(data: FinancialData): string | null {
   let min: string | null = null;
-  const consider = (m: string) => {
-    if (!monthRe.test(m)) return;
+  for (const e of data.ledger?.entries || []) {
+    const m = e.month || monthOf(e.date);
+    if (!monthRe.test(m)) continue;
     if (!min || cmpYm(m, min) < 0) min = m;
-  };
-  for (const a of data.assets) consider((a.createdAt || "").slice(0, 7));
-  for (const e of data.expenses) consider((e.date || "").slice(0, 7));
+  }
   return min;
 }
 
@@ -109,17 +101,14 @@ export function resolvePeriod(
   const end = ym(now.getFullYear(), now.getMonth() + 1);
   const y = now.getFullYear();
   const mo = now.getMonth() + 1;
-
   switch (period.kind) {
     case "this-month":
       return { start: end, end, label: "This month" };
     case "last-n-months": {
       const n = clampN(period.n);
-      const start = monthAdd(end, -(n - 1));
-      return { start, end, label: `Last ${n} months` };
+      return { start: monthAdd(end, -(n - 1)), end, label: `Last ${n} months` };
     }
     case "financial-year": {
-      // FY starts April. Jan-Mar belong to FY starting previous April.
       const fyStartYear = mo >= 4 ? y : y - 1;
       const start = ym(fyStartYear, 4);
       const fyEnd = ym(fyStartYear + 1, 3);
@@ -147,16 +136,13 @@ function sum(nums: number[]): number {
   for (const n of nums) s += n;
   return s;
 }
-
 function budgetedFor(lines: BudgetLine[], category: FlowBucket["id"]): number {
   return sum(lines.filter((l) => l.category === category).map((l) => l.budgeted || 0));
 }
-
 function memberNameOf(raw?: string | null): string {
   const name = (raw || "").trim();
   return name || "Unassigned";
 }
-
 function groupByMember(
   items: Array<{ memberName?: string | null; amount: number }>,
 ): MemberAmount[] {
@@ -176,52 +162,81 @@ export function computeMoneyFlow(data: FinancialData, period: FlowPeriod, now?: 
   const fromStart = start || earliestMonth(data) || end;
   const effectiveStart = start || fromStart;
 
-  const incomeAssets = data.assets
-    .filter((a) => INCOME_TYPES.has(a.type))
-    .filter((a) => inRange((a.createdAt || "").slice(0, 7), effectiveStart, end));
-  const moneyIn = sum(incomeAssets.map((a) => a.value || 0));
-  const incomeByMember = groupByMember(
-    incomeAssets.map((a) => ({ memberName: a.memberName, amount: a.value || 0 })),
-  );
-
-  // Carry forward = net worth before period start. "From beginning" has no prior period.
   let carryForward = 0;
-  if (start) {
-    const assetsBefore = sum(
-      data.assets
-        .filter((a) => before((a.createdAt || "").slice(0, 7), start))
-        .map((a) => a.value || 0),
-    );
-    const expensesBefore = sum(
-      data.expenses
-        .filter((e) => before((e.date || "").slice(0, 7), start))
-        .map((e) => e.amount || 0),
-    );
-    carryForward = assetsBefore - expensesBefore;
+  let moneyIn = 0;
+  let fixedActual = 0;
+  let variableActual = 0;
+  let savingsActual = 0;
+  const incomeBy: Array<{ memberName?: string | null; amount: number }> = [];
+  const expenseBy: Array<{ memberName?: string | null; amount: number }> = [];
+
+  for (const e of data.ledger?.entries || []) {
+    const m = e.month || monthOf(e.date);
+    if (!monthRe.test(m) || cmpYm(m, end) > 0) continue;
+    const inPeriod = inRange(m, effectiveStart, end);
+    const beforeStart = !!start && before(m, start);
+
+    for (const p of e.postings || []) {
+      const acc = getAccount(data.ledger, p.accountId);
+      if (!acc) continue;
+      const amt = Number(p.amount) || 0;
+      const sign = p.side === "debit" ? 1 : -1;
+
+      if (beforeStart) {
+        if (acc.type === "asset") carryForward += sign * amt;
+        if (acc.type === "liability") carryForward -= sign * amt;
+        continue;
+      }
+      if (!inPeriod) continue;
+
+      if (acc.type === "income") {
+        const incomeAmt = p.side === "credit" ? amt : -amt;
+        moneyIn += incomeAmt;
+        incomeBy.push({ memberName: p.memberName, amount: Math.max(0, incomeAmt) });
+      }
+      if (acc.type === "expense") {
+        const expAmt = p.side === "debit" ? amt : -amt;
+        const sub = String(acc.subtype || "other");
+        if (FIXED.has(sub)) fixedActual += expAmt;
+        else variableActual += expAmt; // variable bucket (default)
+        expenseBy.push({ memberName: p.memberName, amount: Math.max(0, expAmt) });
+      }
+      if (acc.type === "asset" && SAVINGS_TYPES.has(String(acc.subtype || ""))) {
+        // net increase to savings/investments in period
+        savingsActual += sign * amt;
+      }
+    }
   }
 
-  const periodExpenses = data.expenses.filter((e) =>
-    inRange((e.date || "").slice(0, 7), effectiveStart, end),
-  );
-  const fixedActual = sum(
-    periodExpenses.filter((e) => FIXED.has(e.category)).map((e) => e.amount || 0),
-  );
-  const variableActual = sum(
-    periodExpenses.filter((e) => VARIABLE.has(e.category)).map((e) => e.amount || 0),
-  );
-  const expensesByMember = groupByMember(
-    periodExpenses
-      .filter((e) => FIXED.has(e.category) || VARIABLE.has(e.category))
-      .map((e) => ({ memberName: e.memberName, amount: e.amount || 0 })),
-  );
-  // Savings/debt: savings/investments assets added in period (money set aside).
-  // (Do not re-add housing/transport expenses; BudgetsTab does, but that double-counts with fixed spend.)
-  const savingsActual = sum(
-    data.assets
-      .filter((a) => SAVINGS_TYPES.has(a.type))
-      .filter((a) => inRange((a.createdAt || "").slice(0, 7), effectiveStart, end))
-      .map((a) => a.value || 0),
-  );
+  // If no income accounts used but assets increased (e.g. opening balances migration), count cash inflows as money in.
+  if (moneyIn === 0) {
+    for (const e of data.ledger?.entries || []) {
+      const m = e.month || monthOf(e.date);
+      if (!inRange(m, effectiveStart, end)) continue;
+      const hasEquityCredit = e.postings.some((p) => {
+        const a = getAccount(data.ledger, p.accountId);
+        return a?.type === "equity" && p.side === "credit";
+      });
+      const cashDebit = e.postings.find((p) => {
+        const a = getAccount(data.ledger, p.accountId);
+        return (
+          a?.type === "asset" &&
+          (a.subtype === "cash" || a.subtype === "savings") &&
+          p.side === "debit"
+        );
+      });
+      if (hasEquityCredit && cashDebit) {
+        moneyIn += Number(cashDebit.amount) || 0;
+        incomeBy.push({ memberName: cashDebit.memberName, amount: Number(cashDebit.amount) || 0 });
+      }
+    }
+  }
+
+  carryForward = Math.round(carryForward * 100) / 100;
+  moneyIn = Math.round(moneyIn * 100) / 100;
+  fixedActual = Math.round(fixedActual * 100) / 100;
+  variableActual = Math.round(variableActual * 100) / 100;
+  savingsActual = Math.round(Math.max(0, savingsActual) * 100) / 100;
 
   const lines = data.budgetLines || [];
   const buckets: FlowBucket[] = [
@@ -247,7 +262,7 @@ export function computeMoneyFlow(data: FinancialData, period: FlowPeriod, now?: 
 
   const expensesTotal = fixedActual + variableActual;
   const available = carryForward + moneyIn;
-  const leftOver = available - expensesTotal - savingsActual;
+  const leftOver = Math.round((available - expensesTotal - savingsActual) * 100) / 100;
 
   const goals: FlowGoal[] = (data.goals || []).map((g: Goal) => ({
     id: g.id,
@@ -272,7 +287,7 @@ export function computeMoneyFlow(data: FinancialData, period: FlowPeriod, now?: 
     goals,
     savingsAssigned,
     savingsUnassigned,
-    incomeByMember,
-    expensesByMember,
+    incomeByMember: groupByMember(incomeBy),
+    expensesByMember: groupByMember(expenseBy),
   };
 }

@@ -30,7 +30,7 @@ function makeFakeStorage(initialData: FinancialData | null = null) {
     changePassword: vi.fn(async (oldPw: string) => {
       if (oldPw !== "right-password") throw new Error("WRONG_PASSWORD");
     }),
-    buildExportPayload: vi.fn(async (data: FinancialData) => ({ version: "1.0", data })),
+    buildExportPayload: vi.fn(async (data: FinancialData) => ({ version: "1.1", data })),
   };
   return { storage, state };
 }
@@ -122,7 +122,7 @@ describe("AppController - finance", () => {
     const { c, deps } = await unlockedController();
     await c.finance.addAsset(sampleAsset);
     const snap = c.getSnapshot();
-    expect(snap.data?.assets).toHaveLength(1);
+    expect(snap.data?.ledger.entries.length).toBeGreaterThan(0);
     expect(snap.data?.networthHistory.length).toBeGreaterThan(0);
     expect(deps.storage.save).toHaveBeenCalledTimes(1);
   });
@@ -131,7 +131,7 @@ describe("AppController - finance", () => {
     const { c, deps } = await unlockedController();
     await c.finance.addAsset(sampleAsset);
     await c.finance.addAsset({ ...sampleAsset, id: "a2", name: "Gold" });
-    expect(c.getSnapshot().data?.assets).toHaveLength(2);
+    expect(c.getSnapshot().data?.ledger.entries).toHaveLength(2);
     expect(deps.storage.save).toHaveBeenCalledTimes(2);
   });
 
@@ -139,18 +139,17 @@ describe("AppController - finance", () => {
     const { c, deps } = await unlockedController();
     deps.storage.save.mockRejectedValueOnce(new Error("disk full"));
     await c.finance.addAsset(sampleAsset);
-    expect(c.getSnapshot().data?.assets).toHaveLength(1);
+    expect(c.getSnapshot().data?.ledger.entries.length).toBeGreaterThan(0);
     expect(c.getSnapshot().toast).toBe("Could not save - your change is local only.");
   });
 
   it("importData decodes, normalizes, and replaces the data", async () => {
     const { c, deps } = await unlockedController();
     const incoming = emptyFinancialData();
-    incoming.assets = [sampleAsset];
     deps.decodeExportPayload.mockResolvedValueOnce(incoming as Partial<FinancialData>);
     await c.finance.importData(incoming, "right-password");
     expect(deps.decodeExportPayload).toHaveBeenCalledWith(incoming, "right-password");
-    expect(c.getSnapshot().data?.assets).toHaveLength(1);
+    expect(c.getSnapshot().data?.ledger).toBeDefined();
     expect(c.getSnapshot().data?.profile?.name).toBe(""); // normalized defaults
   });
 
@@ -179,7 +178,7 @@ describe("AppController - subscription + sheets + toast", () => {
     c.sheets.openAssetSheet();
     expect(c.getSnapshot().sheets.asset.open).toBe(true);
     c.sheets.handleAssetSave(sampleAsset);
-    expect(c.getSnapshot().data?.assets).toHaveLength(1);
+    expect(c.getSnapshot().data?.ledger.entries.length).toBeGreaterThan(0);
     expect(c.getSnapshot().toast).toBe("Asset saved.");
     expect(c.getSnapshot().sheets.asset.open).toBe(true); // close is a separate action
   });
@@ -222,7 +221,7 @@ describe("AppController - coach + importExport + settings guards", () => {
   it("buildExport delegates to storage with the current data", async () => {
     const { c, deps } = await unlockedController();
     const payload = await c.importExport.buildExport();
-    expect(payload).toHaveProperty("version", "1.0");
+    expect(payload).toHaveProperty("version", "1.1");
     expect(deps.storage.buildExportPayload).toHaveBeenCalledWith(c.getSnapshot().data);
   });
 });

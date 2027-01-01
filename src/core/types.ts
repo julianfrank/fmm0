@@ -1,5 +1,7 @@
-// src/types.ts
-// Data model for the Family Money Manager
+/**
+ * FMM0 core types (v1.1 schema).
+ * Canonical source of truth is the double-entry ledger.
+ */
 
 import type { ExtractedTransaction } from "./pdf/types";
 
@@ -26,21 +28,78 @@ export type ExpenseCategory =
   | "utilities"
   | "other";
 
+export type AccountType = "asset" | "liability" | "equity" | "income" | "expense";
+export type PostingSide = "debit" | "credit";
+
+export interface Account {
+  id: string;
+  name: string;
+  type: AccountType;
+  /** Optional linkage to legacy/UI concepts (e.g. expense category, asset type). */
+  subtype?: string | null;
+  system?: boolean;
+  archived?: boolean;
+}
+
+export interface Posting {
+  accountId: string;
+  amount: number; // positive
+  side: PostingSide;
+  note?: string | null;
+  memberId?: string | null;
+  memberName?: string | null;
+}
+
+export type JournalSource =
+  | "manual"
+  | "migration"
+  | "reconciliation"
+  | "import"
+  | "ai-review"
+  | "system";
+
+export interface JournalEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  month: string; // YYYY-MM
+  memo: string;
+  source: JournalSource;
+  postings: Posting[];
+  createdAt: string;
+  /** Optional metadata for UI/import traceability. */
+  meta?: {
+    importRecordType?: "asset" | "expense" | "income";
+    category?: string | null;
+    assetType?: string | null;
+    sourceFile?: string | null;
+    transactionId?: string | null;
+    checkNumber?: string | null;
+    runningBalance?: number | null;
+    reconciledMonth?: string | null;
+    aiSuggested?: boolean;
+  };
+}
+
+export interface Ledger {
+  accounts: Account[];
+  entries: JournalEntry[];
+}
+
+/** Legacy/view shapes kept for UI adaptation (NOT stored as canonical FinancialData fields). */
 export interface Asset {
   id: string;
   name: string;
   type: AssetType;
-  value: number; // in local currency
+  value: number;
   note?: string;
-  createdAt: string; // ISO date
-  // Optional import metadata (from PDF statements)
+  createdAt: string;
   transactionId?: string | null;
   runningBalance?: number | null;
   checkNumber?: string | null;
   sourceFile?: string;
-  // Family member (discovered on the fly)
   memberId?: string | null;
   memberName?: string | null;
+  entryId?: string; // backing journal entry
 }
 
 export interface Expense {
@@ -48,16 +107,15 @@ export interface Expense {
   category: ExpenseCategory;
   amount: number;
   description: string;
-  date: string; // ISO date (YYYY-MM-DD)
+  date: string;
   createdAt: string;
-  // Optional import metadata (from PDF statements)
   transactionId?: string | null;
   runningBalance?: number | null;
   checkNumber?: string | null;
   sourceFile?: string;
-  // Family member (discovered on the fly)
   memberId?: string | null;
   memberName?: string | null;
+  entryId?: string; // backing journal entry
 }
 
 export interface MonthlyNetworth {
@@ -73,7 +131,7 @@ export interface Profile {
 
 export interface FamilyMember {
   id: string;
-  name: string; // friendly/canonical name
+  name: string;
   aliases: string[];
   createdAt: string;
   source: "manual" | "import" | "discovered";
@@ -82,7 +140,7 @@ export interface FamilyMember {
 export interface PdfExtract {
   id: string;
   fileName: string;
-  extractedAt: string; // ISO date
+  extractedAt: string;
   transactions: ExtractedTransaction[];
   memberId?: string | null;
   memberName?: string | null;
@@ -94,7 +152,7 @@ export interface BudgetLine {
   id: string;
   category: BudgetCategory;
   item: string;
-  budgeted: number; // user's planned amount for the month
+  budgeted: number;
   notes?: string;
 }
 
@@ -109,8 +167,7 @@ export interface Goal {
 }
 
 export interface FinancialData {
-  assets: Asset[];
-  expenses: Expense[];
+  ledger: Ledger;
   networthHistory: MonthlyNetworth[];
   extracts: PdfExtract[];
   goals: Goal[];
@@ -118,7 +175,7 @@ export interface FinancialData {
   members: FamilyMember[];
   orKey: string | null;
   profile?: Profile;
-  orModel: string | null; // OpenRouter model selection (e.g., "openrouter/free", "openai/gpt-4o")
+  orModel: string | null;
   primaryProvider?: "openrouter" | "browser-ai" | null;
 }
 

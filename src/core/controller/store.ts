@@ -2,6 +2,8 @@ import { isAnyProviderConfigured } from "../ai";
 import { getAiVerification } from "../ai/verification";
 import { ensureMembersFromData } from "../members";
 import { currentStatement, recomputeHistory } from "../networth";
+import { ensureLedgerBalanced } from "../ledger";
+import { reviewDiscrepanciesWithAi } from "../ledger-ai";
 import type { FinancialData } from "../types";
 import {
   EMPTY_SHEETS,
@@ -80,6 +82,7 @@ export class ControllerStore {
     if (!current) return;
 
     let next = updater(current);
+    next = { ...next, ledger: ensureLedgerBalanced(next.ledger) };
     next = ensureMembersFromData(next);
     const history = recomputeHistory(next);
     next.networthHistory = history;
@@ -102,6 +105,29 @@ export class ControllerStore {
         }
       });
     await this.saveQueue;
+    void this.reviewDiscrepancies(next);
+  }
+
+  private async reviewDiscrepancies(data: FinancialData): Promise<void> {
+    try {
+      const updates = await reviewDiscrepanciesWithAi(data);
+      if (!updates || updates.length === 0) return;
+      const current = this.dataRef;
+      if (!current) return;
+      const byId = new Map(updates.map((u) => [u.id, u]));
+      const merged = {
+        ...current,
+        ledger: {
+          ...current.ledger,
+          entries: current.ledger.entries.map((e) => byId.get(e.id) ?? e),
+        },
+      };
+      this.dataRef = merged;
+      this.setState({ data: merged });
+      await this.deps.storage.save(merged);
+    } catch {
+      // Optional AI review; deterministic balancing already applied.
+    }
   }
 
   /** Recompute derived fields (e.g. after AI verification changes in localStorage). */

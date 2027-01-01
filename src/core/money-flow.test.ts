@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import { computeMoneyFlow, resolvePeriod } from "./money-flow";
+import { normalizeData } from "./storage";
 import type { FinancialData } from "./types";
 
-const empty: FinancialData = {
+const empty: any = {
   assets: [],
   expenses: [],
   networthHistory: [],
@@ -21,7 +22,6 @@ describe("resolvePeriod", () => {
     expect(p.end).toBe("2026-12");
     expect(p.label).toContain("FY 2026");
   });
-
   it("resolves last-n months", () => {
     const p = resolvePeriod({ kind: "last-n-months", n: 3 }, new Date("2026-05-10T00:00:00Z"));
     expect(p.start).toBe("2026-03");
@@ -31,7 +31,7 @@ describe("resolvePeriod", () => {
 
 describe("computeMoneyFlow", () => {
   it("computes carry forward, money in, buckets, and leftover", () => {
-    const data: FinancialData = {
+    const data: FinancialData = normalizeData({
       ...empty,
       assets: [
         { id: "a1", name: "Old cash", type: "cash", value: 1000, createdAt: "2026-03-01" },
@@ -81,27 +81,25 @@ describe("computeMoneyFlow", () => {
           priority: "high",
         },
       ],
-    };
-
+    } as any);
     const flow = computeMoneyFlow(data, { kind: "this-month" }, new Date("2026-04-15T00:00:00Z"));
-
-    expect(flow.carryForward).toBe(900); // 1000 asset before Apr - 100 expense before Apr
-    expect(flow.moneyIn).toBe(700); // 500 + 200 cash/savings in Apr
+    expect(flow.carryForward).toBe(900);
+    expect(flow.moneyIn).toBe(700);
     expect(flow.available).toBe(1600);
-    expect(flow.expensesTotal).toBe(230); // fixed 80 + variable 150
+    expect(flow.expensesTotal).toBe(230);
     expect(flow.buckets.find((b) => b.id === "fixed-spend")?.actual).toBe(80);
     expect(flow.buckets.find((b) => b.id === "variable-spend")?.actual).toBe(150);
-    expect(flow.buckets.find((b) => b.id === "savings-debt")?.actual).toBe(200); // savings asset in Apr
-    expect(flow.leftOver).toBe(1170); // 1600 - 230 - 200
+    expect(flow.buckets.find((b) => b.id === "savings-debt")?.actual).toBe(200);
+    expect(flow.leftOver).toBe(1170);
     expect(flow.goals[0].saved).toBe(300);
     expect(flow.goals[0].target).toBe(1000);
   });
 
   it("returns no carry-forward for from-beginning", () => {
-    const data: FinancialData = {
+    const data: FinancialData = normalizeData({
       ...empty,
       assets: [{ id: "a1", name: "Cash", type: "cash", value: 100, createdAt: "2026-01-01" }],
-    };
+    } as any);
     const flow = computeMoneyFlow(
       data,
       { kind: "from-beginning" },
@@ -112,7 +110,7 @@ describe("computeMoneyFlow", () => {
   });
 
   it("splits income and expenses by family member", () => {
-    const data: FinancialData = {
+    const data: FinancialData = normalizeData({
       ...empty,
       assets: [
         {
@@ -161,10 +159,8 @@ describe("computeMoneyFlow", () => {
           createdAt: "2026-04-07",
         },
       ],
-    };
-
+    } as any);
     const flow = computeMoneyFlow(data, { kind: "this-month" }, new Date("2026-04-15T00:00:00Z"));
-
     expect(flow.incomeByMember).toEqual([
       { name: "Kavya", amount: 500 },
       { name: "Aarav", amount: 200 },

@@ -14,7 +14,7 @@
  * - Leaf values (string / number / boolean) inside every data array or object are encrypted
  *   via AES-GCM (Web Crypto, PBKDF2-SHA-256, 100k iterations, fixed public salt) and stored
  *   as base64-encoded ciphertext strings. Property names and nesting structure remain plaintext.
- * - The export envelope ALWAYS includes a `version` tag (`"1.0"`) and an `exportedAt` ISO-8601 timestamp.
+ * - The export envelope ALWAYS includes a `version` tag (`"1.1"`) and an `exportedAt` ISO-8601 timestamp.
  * - Import silently drops missing top-level keys; missing fields are filled with defaults by
  *   `normalizeData()` and `ensureMembersFromData()`.
  * - The JSON Schema (FMM0FinancialDataSchema) describes the **decrypted** FinancialData shape —
@@ -54,7 +54,7 @@ import type {
  * Each may be `null` if the original value was empty/missing.
  *
  * Additionally the envelope carries:
- *   - `version`: always `"1.0"` (SCHEMA_VERSION).
+ *   - `version`: always `"1.1"` (SCHEMA_VERSION).
  *   - `exportedAt`: ISO-8601 timestamp when the export was created.
  *
  * EXAMPLE ENCRYPTED EXPORT ENVELOPE (values shown as "ENCRYPTED_BASE64" placeholders;
@@ -62,7 +62,7 @@ import type {
  *
  * ```json
  * {
- *   "version": "1.0",
+ *   "version": "1.1",
  *   "exportedAt": "2026-12-30T14:30:00.000Z",
  *   "assets": [
  *     {
@@ -98,8 +98,8 @@ import type {
  * @see decodeExportPayload (src/utils/storage.ts)
  */
 export type ExportEnvelope = {
-  /** Schema version tag — always "1.0". Used by decode to reject mismatched versions. */
-  version: "1.0";
+  /** Schema version tag — always "1.1". Used by decode to reject mismatched versions. */
+  version: "1.1";
   /** ISO-8601 timestamp of export creation (local time). */
   exportedAt: string;
 
@@ -142,7 +142,7 @@ export type ExportEnvelope = {
  *
  * VALIDATION RULES (enforced by `decodeExportPayload`):
  * - `raw` must be a JSON object (not an array).
- * - If a `version` property is present, its value **must** equal `"1.0"`.
+ * - If a `version` property is present, its value **must** equal `"1.1"`.
  * - For each key in `EXPORT_DATA_KEYS` that is present and not `null`, every leaf
  *   value **must** be a valid base64-encoded AES-GCM ciphertext. Plaintext numbers,
  *   booleans, or strings at leaf positions cause a rejection error ("plaintext").
@@ -153,7 +153,7 @@ export type ExportEnvelope = {
  *
  * ```ts
  * {
- *   version: "1.0",
+ *   version: "1.1",
  *   exportedAt: "2026-12-30T14:30:00.000Z",
  *   assets: [
  *     {
@@ -209,10 +209,10 @@ export type ExportEnvelope = {
  */
 export type ImportPayload = {
   /**
-   * Schema version tag. Must be `"1.0"` if present; omitted payloads are accepted
+   * Schema version tag. Must be `"1.1"` if present; omitted payloads are accepted
    * for backward compatibility with older exports (pre-version).
    */
-  version?: "1.0";
+  version?: "1.1";
 
   /** ISO-8601 timestamp when the original export was created. */
   exportedAt: string;
@@ -258,7 +258,7 @@ export type ImportPayload = {
  * - Enum values correspond to the TypeScript type definitions in `src/types.ts`. The
  *   authoritative source of truth is the TS types (e.g. `AssetType` includes `"electronics"`
  *   which the schema enum currently omits — keep in sync when updating).
- * - The `version` property is documented as a `const` `"1.0"`.
+ * - The `version` property is documented as a `const` `"1.1"`.
  * - `additionalProperties: false` — the schema is closed; unknown keys are invalid.
  *
  * FULL SCHEMA OBJECT (can be consumed directly by JSON Schema validators):
@@ -266,14 +266,82 @@ export type ImportPayload = {
 export const FMM0FinancialDataSchema = {
   $schema: "http://json-schema.org/draft-07/schema#" as const,
   title: "Family Money Manager Financial Data" as const,
-  version: "1.0" as const,
+  version: "1.1" as const,
   type: "object" as const,
-  required: ["assets", "expenses", "networthHistory"] as const,
+  required: ["ledger", "networthHistory"] as const,
   properties: {
     version: {
       type: "string",
       title: "Schema Version",
-      const: "1.0",
+      const: "1.1",
+    } as const,
+    ledger: {
+      type: "object",
+      title: "Double-entry Ledger (canonical)",
+      required: ["accounts", "entries"] as const,
+      properties: {
+        accounts: {
+          type: "array",
+          title: "Accounts",
+          items: {
+            type: "object",
+            required: ["id", "name", "type"] as const,
+            properties: {
+              id: { type: "string" },
+              name: { type: "string" },
+              type: {
+                type: "string",
+                enum: ["asset", "liability", "equity", "income", "expense"] as const,
+              },
+              subtype: { type: ["string", "null"] },
+              system: { type: "boolean" },
+              archived: { type: "boolean" },
+            },
+          },
+        } as const,
+        entries: {
+          type: "array",
+          title: "Journal Entries",
+          items: {
+            type: "object",
+            required: ["id", "date", "month", "memo", "source", "postings", "createdAt"] as const,
+            properties: {
+              id: { type: "string" },
+              date: { type: "string" },
+              month: { type: "string", pattern: "^\\d{4}-\\d{2}$" },
+              memo: { type: "string" },
+              source: {
+                type: "string",
+                enum: [
+                  "manual",
+                  "migration",
+                  "reconciliation",
+                  "import",
+                  "ai-review",
+                  "system",
+                ] as const,
+              },
+              createdAt: { type: "string" },
+              postings: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["accountId", "amount", "side"] as const,
+                  properties: {
+                    accountId: { type: "string" },
+                    amount: { type: "number" },
+                    side: { type: "string", enum: ["debit", "credit"] as const },
+                    note: { type: ["string", "null"] },
+                    memberId: { type: ["string", "null"] },
+                    memberName: { type: ["string", "null"] },
+                  },
+                },
+              },
+              meta: { type: "object" },
+            },
+          },
+        } as const,
+      } as const,
     } as const,
     assets: {
       type: "array",

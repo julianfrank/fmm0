@@ -1,35 +1,29 @@
-# Glossary — Kanaku Brain (Family Money Manager)
+# Glossary
 
-Bounded context: statement import & AI-driven transaction extraction.
+## Account
 
-## Terms
+A named bucket in the double-entry ledger. Types: `asset`, `liability`, `equity`, `income`, `expense`. System accounts (Cash, Opening Balances, Unknown*) are auto-created.
 
-**Kanaku Brain**  
-The knowledge base the Kanaku AI uses to decipher future bank / investment / wealth statements. Contains field synonyms, normalization rules, classification keywords, and few-shot example rows derived from synthetic sample statements.
+## Posting
 
-**Statement Schema**  
-Canonical shape of a parsed statement: account holder, masked account number, statement period, currency, opening/closing balances, total credits/debits, and a list of transactions.
+One side of a journal entry: an amount applied to an account as `debit` or `credit`.
 
-**Statement Transaction**  
-A single normalized row extracted from a statement: date, description, debit/credit/signed amount, running balance, account number, category, transaction ID, check number.
+## Journal Entry
 
-**Field Synonyms**  
-Mapping from canonical field names (date, description, debit, credit, etc.) to the column headers seen across different statement types (e.g. `NARRATION` ≈ `TRANSACTION DESCRIPTION` ≈ `DESCRIPTION`).
+A dated, balanced set of postings (`sum(debits) == sum(credits)`). Canonical record of money movement.
 
-**Classification Keywords**  
-Keyword lists used to classify a transaction row as income/money-in, expense/money-out, or asset/investment (e.g. `SALARY` → income, `EMI` → expense, `SIP` → asset).
+## Ledger
 
-**Normalization Rules**  
-Rules for converting raw statement text into canonical form: stripping Indian comma format from amounts, converting date formats (DD-MM-YYYY → YYYY-MM-DD), handling masked account numbers, assigning debit/credit signs.
+The canonical source of truth: `accounts[] + entries[]`. Net worth, history, and analytics are derived from it.
 
-**Few-Shot Examples**  
-Real rows from the three sample statements (single savings account, multi-account consolidated, 5-year wealth manager) mapped to their normalized output. Used to train the AI on actual patterns.
+## Unknown Account
 
-**Extract / PdfExtract**  
-A persisted record of a parsed PDF statement: filename, extraction timestamp, and the list of extracted transactions. Used by the AI as proof/citation for later analysis.
+System account used when a discrepancy cannot be classified. Auto-balance reconciliation posts to Unknown accounts so months remain balanced while the discrepancy stays visible.
 
-**Multi-Account Statement**  
-A single PDF containing multiple account sections (e.g. Savings + Current + FD + RD), each with its own transaction table.
+## Reconciliation Entry
 
-**Wealth Statement**  
-A statement covering investments, real estate, bonds, and cash over multiple years (e.g. 2022–2026), including stock trade registers and monthly asset valuations.
+A system-generated journal entry (`source: "reconciliation"`) that balances a month with a discrepancy (e.g. missing statement line). May be reviewed/reclassified by AI when configured.
+
+## Month Close / Monthly Balance
+
+For every month that has ledger entries, total debits must equal total credits. The engine auto-reconciles discrepancies to Unknown accounts (deterministic, offline). AI may review and suggest reclassification when available.
