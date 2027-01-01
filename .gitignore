@@ -6,3 +6,4 @@ dist/
 .impeccable/
 .env
 .playwright-mcp
+.evals/
