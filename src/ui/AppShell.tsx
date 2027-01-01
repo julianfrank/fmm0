@@ -5,6 +5,7 @@ import { Sidebar, TopNav } from "./Navigation";
 import { PwaStatus } from "./PwaStatus";
 import { TabContent } from "./TabContent";
 import { TABS } from "./types";
+import { WebMcpTools } from "./WebMcpTools";
 import type { Tab } from "./types";
 import type { AppController } from "../core/controller";
 
@@ -29,6 +30,7 @@ export function AppShell({
 
   return (
     <div className={`app-shell ${active === "coach" ? " shell--coach" : ""}`}>
+      <WebMcpTools controller={controller} />
       <Sidebar
         visibleTabs={visibleTabs}
         activeTab={active}

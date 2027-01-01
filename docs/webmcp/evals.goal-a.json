@@ -1,0 +1,92 @@
+[
+  {
+    "name": "List assets",
+    "messages": [{ "role": "user", "type": "message", "content": "What assets do I have?" }],
+    "expectedCall": [
+      {
+        "functionName": "list_money_items",
+        "arguments": { "item_type": "asset" }
+      }
+    ]
+  },
+  {
+    "name": "Add expense with natural date",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Add a 500 rupees food expense for today, lunch."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "add_money_item",
+        "arguments": {
+          "item_type": "expense",
+          "amount": 500,
+          "category": "food",
+          "description": { "$contains": "lunch" },
+          "date": { "$pattern": "today|202" }
+        }
+      }
+    ]
+  },
+  {
+    "name": "List then update specific asset",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "Rename my Savings account asset to Emergency Fund."
+      }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "list_money_items",
+        "arguments": { "item_type": "asset" },
+        "mockOutput": {
+          "item_type": "asset",
+          "page": 1,
+          "page_size": 20,
+          "total_count": 1,
+          "total_pages": 1,
+          "items": [
+            {
+              "id": "a1",
+              "name": "Savings account",
+              "type": "savings",
+              "value": 20000,
+              "note": "HDFC"
+            }
+          ]
+        }
+      },
+      {
+        "functionName": "update_money_item",
+        "arguments": {
+          "item_type": "asset",
+          "id": "a1",
+          "name": { "$contains": "Emergency" }
+        }
+      }
+    ]
+  },
+  {
+    "name": "Delete specific expense after confirmation",
+    "messages": [
+      { "role": "user", "type": "message", "content": "Delete the lunch expense." },
+      {
+        "role": "assistant",
+        "type": "message",
+        "content": "I can delete 'Lunch' (food, INR 500, 2027-01-02, id e9). Do you want me to delete it? Please answer yes to confirm."
+      },
+      { "role": "user", "type": "message", "content": "Yes, delete it." }
+    ],
+    "expectedCall": [
+      {
+        "functionName": "delete_money_item",
+        "arguments": { "item_type": "expense", "id": "e9" }
+      }
+    ]
+  }
+]

@@ -1,0 +1,27 @@
+[
+  {
+    "name": "Get app status",
+    "messages": [{ "role": "user", "type": "message", "content": "What's my app status?" }],
+    "expectedCall": [{ "functionName": "get_app_status", "arguments": {} }]
+  },
+  {
+    "name": "Rename profile",
+    "messages": [{ "role": "user", "type": "message", "content": "Rename my profile to Jules." }],
+    "expectedCall": [
+      { "functionName": "rename_profile", "arguments": { "name": { "$contains": "Jules" } } }
+    ]
+  },
+  {
+    "name": "Lock vault after confirmation",
+    "messages": [
+      { "role": "user", "type": "message", "content": "Lock my vault." },
+      {
+        "role": "assistant",
+        "type": "message",
+        "content": "Lock the vault now? You’ll need your password to unlock it. Please answer yes to confirm."
+      },
+      { "role": "user", "type": "message", "content": "Yes, lock it." }
+    ],
+    "expectedCall": [{ "functionName": "lock_vault", "arguments": { "confirm": true } }]
+  }
+]

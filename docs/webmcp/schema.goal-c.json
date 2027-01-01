@@ -1,0 +1,58 @@
+{
+  "tools": [
+    {
+      "name": "get_app_status",
+      "description": "Gets safe app and vault status. Use when the user asks if they are unlocked, profile name, or AI setup status.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ready": { "type": "boolean" },
+          "screen": { "type": "string" },
+          "profile_name": { "type": ["string", "null"] },
+          "ai_configured": { "type": "boolean" },
+          "asset_count": { "type": "integer" },
+          "expense_count": { "type": "integer" },
+          "currency": { "type": "string" }
+        },
+        "required": [
+          "ready",
+          "screen",
+          "profile_name",
+          "ai_configured",
+          "asset_count",
+          "expense_count",
+          "currency"
+        ]
+      },
+      "annotations": { "readOnlyHint": true }
+    },
+    {
+      "name": "rename_profile",
+      "description": "Renames the local profile display name. Use when the user clearly asks to change their profile name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "description": "New profile display name." }
+        },
+        "required": ["name"]
+      },
+      "annotations": { "untrustedContentHint": true }
+    },
+    {
+      "name": "lock_vault",
+      "description": "Locks the vault and returns to unlock screen. Use only after the user explicitly confirms they want to lock now.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "description": "Must be true after explicit user confirmation."
+          }
+        },
+        "required": ["confirm"]
+      },
+      "annotations": { "consequentialHint": true }
+    }
+  ]
+}

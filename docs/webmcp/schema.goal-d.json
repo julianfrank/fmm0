@@ -1,0 +1,21 @@
+{
+  "tools": [
+    {
+      "name": "get_import_status",
+      "description": "Gets safe PDF import readiness status. Use when the user asks if they can import a statement or why import is unavailable.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "ready": { "type": "boolean" },
+          "ai_configured": { "type": "boolean" },
+          "can_analyze": { "type": "boolean" },
+          "reason": { "type": "string" },
+          "currency": { "type": "string" }
+        },
+        "required": ["ready", "ai_configured", "can_analyze", "reason", "currency"]
+      },
+      "annotations": { "readOnlyHint": true }
+    }
+  ]
+}

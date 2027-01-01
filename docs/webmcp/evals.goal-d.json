@@ -1,0 +1,9 @@
+[
+  {
+    "name": "Check import readiness",
+    "messages": [
+      { "role": "user", "type": "message", "content": "Can I import a PDF statement now?" }
+    ],
+    "expectedCall": [{ "functionName": "get_import_status", "arguments": {} }]
+  }
+]

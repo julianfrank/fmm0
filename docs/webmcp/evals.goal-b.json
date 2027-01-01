@@ -1,0 +1,30 @@
+[
+  {
+    "name": "Get current net worth summary",
+    "messages": [
+      { "role": "user", "type": "message", "content": "What's my net worth this month?" }
+    ],
+    "expectedCall": [{ "functionName": "get_money_summary" }]
+  },
+  {
+    "name": "Get recent net worth history",
+    "messages": [
+      {
+        "role": "user",
+        "type": "message",
+        "content": "How has my net worth changed over the last 3 months?"
+      }
+    ],
+    "expectedCall": [{ "functionName": "get_net_worth_history" }]
+  },
+  {
+    "name": "Ask coach for definition",
+    "messages": [{ "role": "user", "type": "message", "content": "What does net worth mean?" }],
+    "expectedCall": [
+      {
+        "functionName": "ask_money_coach",
+        "arguments": { "question": { "$contains": "net worth" } }
+      }
+    ]
+  }
+]

@@ -5,6 +5,8 @@ import { createImportExportActions } from "./import-export";
 import { createSessionActions } from "./session";
 import { createSettingsActions } from "./settings";
 import { createSheetsActions } from "./sheets";
+import { createWebMcpActions } from "./webmcp";
+import { createAgentActions } from "./agent";
 import { ControllerStore } from "./store";
 import { defaultDeps, type ControllerDeps } from "./types";
 
@@ -49,6 +51,8 @@ export class AppController {
   readonly importExport: ReturnType<typeof createImportExportActions>;
   readonly settings: ReturnType<typeof createSettingsActions>;
   readonly browserAi: ReturnType<typeof createBrowserAiActions>;
+  readonly webmcp: ReturnType<typeof createWebMcpActions>;
+  readonly agent: ReturnType<typeof createAgentActions>;
 
   constructor(deps: ControllerDeps = defaultDeps()) {
     this.store = new ControllerStore(deps);
@@ -56,10 +60,23 @@ export class AppController {
     this.finance = createFinanceActions(this.store);
     this.session = createSessionActions(this.store);
     this.sheets = createSheetsActions(this.store, this.finance);
-    this.coach = createCoachActions(this.store);
     this.importExport = createImportExportActions(this.store);
     this.settings = createSettingsActions();
     this.browserAi = createBrowserAiActions(this.store);
+    // coach/webmcp/agent wired together for tool-loop
+    this.webmcp = createWebMcpActions(
+      this.store,
+      this.finance,
+      {
+        ask: async (req: any) => {
+          const { chatWithFallback } = await import("../ai");
+          return chatWithFallback(this.store.getData() as any, req);
+        },
+      } as any,
+      this.session,
+    );
+    this.agent = createAgentActions(this.store, this.webmcp);
+    this.coach = createCoachActions(this.store, this.agent);
 
     void this.store.init();
   }

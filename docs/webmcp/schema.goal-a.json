@@ -1,0 +1,227 @@
+{
+  "tools": [
+    {
+      "name": "list_money_items",
+      "description": "Lists saved money items with totals and ids. Use when the user wants to see assets, expenses, or a filtered subset before adding, updating, or deleting.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": ["asset", "expense"],
+            "description": "Which items to list."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "transport",
+              "education",
+              "entertainment",
+              "clothes",
+              "subscriptions",
+              "health",
+              "housing",
+              "utilities",
+              "other"
+            ],
+            "description": "Expense category filter (expenses only)."
+          },
+          "asset_type": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "savings",
+              "investments",
+              "gold",
+              "electronics",
+              "vehicle",
+              "land",
+              "building",
+              "other"
+            ],
+            "description": "Asset type filter (assets only)."
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date YYYY-MM-DD (expenses only)."
+          },
+          "date_to": { "type": "string", "description": "End date YYYY-MM-DD (expenses only)." },
+          "page": { "type": "integer", "description": "1-based page number." },
+          "page_size": { "type": "integer", "description": "Items per page (max 20)." }
+        },
+        "required": ["item_type"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": { "type": "string", "enum": ["asset", "expense"] },
+          "page": { "type": "integer" },
+          "page_size": { "type": "integer" },
+          "total_count": { "type": "integer" },
+          "total_pages": { "type": "integer" },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "description": { "type": "string" },
+                "type": { "type": "string" },
+                "category": { "type": "string" },
+                "amount": { "type": "number" },
+                "value": { "type": "number" },
+                "date": { "type": "string" },
+                "note": { "type": ["string", "null"] }
+              },
+              "required": ["id"]
+            }
+          },
+          "hint": { "type": "string" }
+        },
+        "required": ["item_type", "page", "page_size", "total_count", "total_pages", "items"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "add_money_item",
+      "description": "Adds a new asset or expense to the vault. Use when the user clearly provides the details for a money item to record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": ["asset", "expense"],
+            "description": "Item kind to add."
+          },
+          "name": { "type": "string", "description": "Asset name." },
+          "asset_type": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "savings",
+              "investments",
+              "gold",
+              "electronics",
+              "vehicle",
+              "land",
+              "building",
+              "other"
+            ],
+            "description": "Asset type."
+          },
+          "value": { "type": "number", "description": "Asset value in INR." },
+          "note": { "type": "string", "description": "Optional asset note." },
+          "amount": { "type": "number", "description": "Expense amount in INR." },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "transport",
+              "education",
+              "entertainment",
+              "clothes",
+              "subscriptions",
+              "health",
+              "housing",
+              "utilities",
+              "other"
+            ],
+            "description": "Expense category."
+          },
+          "description": { "type": "string", "description": "Expense description." },
+          "date": {
+            "type": "string",
+            "description": "Expense date as YYYY-MM-DD or natural phrase like 'today' (resolved by app)."
+          }
+        },
+        "required": ["item_type"]
+      },
+      "annotations": {
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "update_money_item",
+      "description": "Updates an existing asset or expense by id. Use when the user asks to change a specific saved money item after it has been identified.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": ["asset", "expense"],
+            "description": "Item kind to update."
+          },
+          "id": { "type": "string", "description": "Existing item id from list_money_items." },
+          "name": { "type": "string", "description": "New asset name." },
+          "asset_type": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "savings",
+              "investments",
+              "gold",
+              "electronics",
+              "vehicle",
+              "land",
+              "building",
+              "other"
+            ],
+            "description": "New asset type."
+          },
+          "value": { "type": "number", "description": "New asset value in INR." },
+          "note": { "type": "string", "description": "New asset note." },
+          "amount": { "type": "number", "description": "New expense amount in INR." },
+          "category": {
+            "type": "string",
+            "enum": [
+              "food",
+              "transport",
+              "education",
+              "entertainment",
+              "clothes",
+              "subscriptions",
+              "health",
+              "housing",
+              "utilities",
+              "other"
+            ],
+            "description": "New expense category."
+          },
+          "description": { "type": "string", "description": "New expense description." },
+          "date": {
+            "type": "string",
+            "description": "New expense date as YYYY-MM-DD or natural phrase like 'today'."
+          }
+        },
+        "required": ["item_type", "id"]
+      },
+      "annotations": {
+        "untrustedContentHint": true
+      }
+    },
+    {
+      "name": "delete_money_item",
+      "description": "Deletes an existing asset or expense by id. Use only when the user explicitly confirms deleting a specific identified money item.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": ["asset", "expense"],
+            "description": "Item kind to delete."
+          },
+          "id": { "type": "string", "description": "Existing item id from list_money_items." }
+        },
+        "required": ["item_type", "id"]
+      },
+      "annotations": {
+        "consequentialHint": true
+      }
+    }
+  ]
+}

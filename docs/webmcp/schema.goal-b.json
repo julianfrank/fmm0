@@ -1,0 +1,101 @@
+{
+  "tools": [
+    {
+      "name": "get_money_summary",
+      "description": "Gets the current monthly money summary with totals and counts. Use when the user asks about net worth, totals, or overall money status.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "month": { "type": "string" },
+          "assets_total": { "type": "number" },
+          "expenses_total": { "type": "number" },
+          "net_worth": { "type": "number" },
+          "asset_count": { "type": "integer" },
+          "expense_count": { "type": "integer" },
+          "currency": { "type": "string" }
+        },
+        "required": [
+          "month",
+          "assets_total",
+          "expenses_total",
+          "net_worth",
+          "asset_count",
+          "expense_count",
+          "currency"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_net_worth_history",
+      "description": "Gets recent monthly net worth history. Use when the user asks how net worth changed over time or wants past months.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Number of recent months to return (1-24)."
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "currency": { "type": "string" },
+          "total_count": { "type": "integer" },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "month": { "type": "string" },
+                "net_worth": { "type": "number" },
+                "assets_total": { "type": "number" },
+                "expenses_total": { "type": "number" }
+              },
+              "required": ["month", "net_worth", "assets_total", "expenses_total"]
+            }
+          },
+          "hint": { "type": "string" }
+        },
+        "required": ["currency", "total_count", "items"]
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "ask_money_coach",
+      "description": "Answers a money or app question using Coach Kanaku. Use when the user asks for a definition, how-to, or money concept explanation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The user's money or app question."
+          }
+        },
+        "required": ["question"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": "string" },
+          "disclaimer": { "type": "string" }
+        },
+        "required": ["question", "answer", "disclaimer"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "untrustedContentHint": true
+      }
+    }
+  ]
+}
