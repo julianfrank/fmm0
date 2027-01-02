@@ -43,7 +43,7 @@ export function CoachAiCard({
 
       <div className="ai-subcards">
         <OpenRouterKeyCard orKey={orKey} ai={ai} />
-        <BrowserAiCard browserAi={browserAi} />
+        <BrowserAiCard browserAi={browserAi} verified={aiVerification.browserAiVerified} />
         <ProviderSelectorCard
           primaryProvider={primaryProvider}
           aiVerification={aiVerification}

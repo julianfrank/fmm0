@@ -40,9 +40,18 @@ function write(state: AiVerificationState): void {
 
 export function getAiVerification(data?: { orKey?: string | null } | null): AiVerificationState {
   const stored = read();
-  if (stored) return stored;
-  // Backward compat: an existing saved OpenRouter key was only saveable after a successful test.
-  return { openrouterVerified: !!data?.orKey?.trim(), browserAiVerified: false };
+  // A saved OpenRouter key was only saveable after a successful test (and the save flow marks it).
+  // Keep this as a fallback so existing/legacy saved keys remain verified even if localStorage state
+  // was partially written (e.g. Browser AI verified later) or missing.
+  const openrouterVerifiedByKey = !!data?.orKey?.trim();
+  if (stored) {
+    return {
+      openrouterVerified: stored.openrouterVerified || openrouterVerifiedByKey,
+      browserAiVerified: stored.browserAiVerified,
+    };
+  }
+  // Backward compat: no stored verification state yet.
+  return { openrouterVerified: openrouterVerifiedByKey, browserAiVerified: false };
 }
 
 export function markOpenRouterVerified(): void {

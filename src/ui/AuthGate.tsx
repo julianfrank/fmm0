@@ -26,6 +26,9 @@ export function AuthGate({
     try {
       const result = await browserAi.check();
       setStatus(result);
+      // The pre-login gate is the first real readiness confirmation; keep it as verified
+      // so Settings/provider priority reflects it after unlock.
+      if (result === "readily") browserAi.markVerified();
     } catch (err) {
       setStatus("error");
       setDetail(err instanceof Error ? err.message : String(err));
@@ -46,6 +49,7 @@ export function AuthGate({
       });
       setDownloadProgress(1);
       setStatus("readily");
+      browserAi.markVerified();
     } catch (err) {
       setDownloadProgress(null);
       setStatus("downloadable");

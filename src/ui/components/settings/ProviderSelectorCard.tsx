@@ -1,4 +1,5 @@
 import type { AiProvider, AiVerificationStatus } from "../../../core/controller";
+import { PROVIDER_EMOJI, PROVIDER_SHORT_LABELS } from "../../../core/controller";
 
 export function ProviderSelectorCard({
   primaryProvider,
@@ -43,9 +44,13 @@ export function ProviderSelectorCard({
             onSetPrimaryProvider(v === "openrouter" || v === "browser-ai" ? v : null);
           }}
         >
-          <option value="auto">Auto (recommended)</option>
-          <option value="openrouter">OpenRouter (cloud)</option>
-          <option value="browser-ai">Chrome AI (on-device)</option>
+          <option value="auto">✨ Auto (recommended)</option>
+          <option value="openrouter">
+            {PROVIDER_EMOJI.openrouter} {PROVIDER_SHORT_LABELS.openrouter} (cloud)
+          </option>
+          <option value="browser-ai">
+            {PROVIDER_EMOJI["browser-ai"]} {PROVIDER_SHORT_LABELS["browser-ai"]} (on-device)
+          </option>
         </select>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { isAnyProviderConfigured } from "../ai";
+import { getActiveProvider, isAnyProviderConfigured } from "../ai";
 import { getAiVerification } from "../ai/verification";
 import { ensureMembersFromData } from "../members";
 import { currentStatement, recomputeHistory } from "../networth";
@@ -15,7 +15,7 @@ import {
 
 type DerivedSnapshot = Pick<
   AppSnapshot,
-  "statement" | "history" | "aiConfigured" | "aiVerification"
+  "statement" | "history" | "aiConfigured" | "activeProvider" | "aiVerification"
 >;
 
 /** Observable app state + persistence. Internal seam used by action modules. */
@@ -31,6 +31,7 @@ export class ControllerStore {
     statement: null,
     history: [],
     aiConfigured: false,
+    activeProvider: null,
     aiVerification: { openrouterVerified: false, browserAiVerified: false },
     toast: null,
     sheets: EMPTY_SHEETS,
@@ -93,6 +94,8 @@ export class ControllerStore {
       history,
       statement: currentStatement(next),
       aiConfigured: isAnyProviderConfigured(next),
+      activeProvider: getActiveProvider(next),
+      aiVerification: getAiVerification(next),
     });
 
     this.saveQueue = this.saveQueue
@@ -145,19 +148,22 @@ export class ControllerStore {
   };
 
   private derive(data: FinancialData | null): DerivedSnapshot {
+    const aiVerification = getAiVerification(data);
     if (!data) {
       return {
         statement: null,
         history: [],
         aiConfigured: false,
-        aiVerification: { openrouterVerified: false, browserAiVerified: false },
+        activeProvider: null,
+        aiVerification,
       };
     }
     return {
       statement: currentStatement(data),
       history: recomputeHistory(data),
       aiConfigured: isAnyProviderConfigured(data),
-      aiVerification: getAiVerification(data),
+      activeProvider: getActiveProvider(data),
+      aiVerification,
     };
   }
 }

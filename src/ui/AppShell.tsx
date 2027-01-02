@@ -21,7 +21,7 @@ export function AppShell({
 }) {
   const state = controller.getSnapshot();
   const { sheets } = controller;
-  const { data, toast, aiConfigured } = state;
+  const { data, toast, aiConfigured, activeProvider } = state;
   if (!data) return null;
 
   const visibleTabs = TABS;
@@ -36,6 +36,7 @@ export function AppShell({
         activeTab={active}
         onTab={onTab}
         disabledTabs={disabledTabs}
+        activeProvider={activeProvider}
       />
       <div className="app-main">
         <TopNav
@@ -43,6 +44,7 @@ export function AppShell({
           activeTab={active}
           onTab={onTab}
           disabledTabs={disabledTabs}
+          activeProvider={activeProvider}
         />
         <div className="app-pwa-slot">
           <PwaStatus />

@@ -1,6 +1,7 @@
 // DEFAULT_AI_MODEL comes from the controller via the `ai` hook result (ai.defaultModel).
 import { Icon } from "../Icon";
 import type { OpenRouterKeyController } from "./useOpenRouterKey";
+import { PROVIDER_EMOJI, PROVIDER_SHORT_LABELS } from "../../../core/controller";
 
 export function OpenRouterKeyCard({
   orKey,
@@ -12,7 +13,9 @@ export function OpenRouterKeyCard({
   return (
     <div className="ai-subcard">
       <div className="ai-subcard-head">
-        <h4>OpenRouter (cloud)</h4>
+        <h4>
+          {PROVIDER_EMOJI.openrouter} {PROVIDER_SHORT_LABELS.openrouter} (cloud)
+        </h4>
         {orKey ? (
           <span className="ai-status-pill ok">Connected</span>
         ) : (

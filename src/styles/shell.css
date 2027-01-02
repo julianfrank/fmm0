@@ -141,6 +141,53 @@
   margin-left: 0.25rem;
 }
 
+/* Active AI provider indicator (header/sidebar) */
+.provider-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 32px;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.provider-indicator:hover {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.provider-indicator:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.provider-indicator-icon {
+  font-size: 0.85rem;
+  line-height: 1;
+  flex-shrink: 0;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+.provider-indicator.is-active .provider-indicator-icon {
+  filter: none;
+  opacity: 1;
+}
+.provider-indicator.is-active {
+  color: var(--ink);
+}
+.sidebar .provider-indicator {
+  align-self: flex-start;
+  margin-top: -0.5rem;
+}
+.top-nav-provider {
+  margin-left: auto;
+}
+
 /* PWA install/update */
 .app-pwa-slot {
   padding: 0 1rem;

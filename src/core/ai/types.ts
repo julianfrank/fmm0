@@ -28,4 +28,16 @@ export const PROVIDER_LABELS: Record<AiProvider, string> = {
   "browser-ai": "Chrome AI (Prompt API)",
 };
 
+/** Compact labels for tight UI (header indicator, badges). */
+export const PROVIDER_SHORT_LABELS: Record<AiProvider, string> = {
+  openrouter: "OpenRouter",
+  "browser-ai": "Browser AI",
+};
+
+/** Compact emoji for tight UI (header indicator). */
+export const PROVIDER_EMOJI: Record<AiProvider, string> = {
+  openrouter: "☁️",
+  "browser-ai": "🤖",
+};
+
 export const DEFAULT_OPENROUTER_MODEL = "openrouter/free";

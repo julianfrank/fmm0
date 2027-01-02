@@ -4,13 +4,20 @@
 import { useState } from "react";
 import { Icon } from "../Icon";
 import type { AppController } from "../../../core/controller";
+import { PROVIDER_EMOJI, PROVIDER_SHORT_LABELS } from "../../../core/controller";
 import type { StatusMessage } from "./types";
 import { keyTestError } from "./keyTestError";
 
 type Availability = "readily" | "downloadable" | "downloading" | "unavailable";
 
-export function BrowserAiCard({ browserAi }: { browserAi: AppController["browserAi"] }) {
-  const [status, setStatus] = useState<Availability | null>(null);
+export function BrowserAiCard({
+  browserAi,
+  verified = false,
+}: {
+  browserAi: AppController["browserAi"];
+  verified?: boolean;
+}) {
+  const [status, setStatus] = useState<Availability | null>(verified ? "readily" : null);
   const [progress, setProgress] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -98,8 +105,12 @@ export function BrowserAiCard({ browserAi }: { browserAi: AppController["browser
   return (
     <div className="ai-subcard">
       <div className="ai-subcard-head">
-        <h4>Chrome AI (on-device)</h4>
-        {status === "readily" ? (
+        <h4>
+          {PROVIDER_EMOJI["browser-ai"]} {PROVIDER_SHORT_LABELS["browser-ai"]} (on-device)
+        </h4>
+        {verified ? (
+          <span className="ai-status-pill ok">Verified</span>
+        ) : status === "readily" ? (
           <span className="ai-status-pill ok">Ready</span>
         ) : (
           <span className="ai-status-pill">Setup needed</span>
@@ -111,9 +122,14 @@ export function BrowserAiCard({ browserAi }: { browserAi: AppController["browser
         Requires Chrome 148+ on desktop.
       </p>
 
-      {status === null && (
+      {status === null && !verified && (
         <p className="hint">
           <Icon name="sparkle" size={14} /> Check availability to see if this device supports it.
+        </p>
+      )}
+      {verified && status === "readily" && !msg && (
+        <p className="form-msg ok">
+          <Icon name="check" size={14} /> Chrome AI was tested and is verified for AI features.
         </p>
       )}
 

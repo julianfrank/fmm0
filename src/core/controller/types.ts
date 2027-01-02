@@ -7,6 +7,7 @@ import { currentStatement } from "../networth";
 import { analyzePDFStatement } from "../pdf-import";
 import { decodeExportPayload, storage } from "../storage";
 import type { Asset, Expense, FinancialData, MonthlyNetworth } from "../types";
+import type { AiProvider } from "../ai/types";
 
 export type Screen = "loading" | "setup" | "unlock" | "ready";
 
@@ -29,7 +30,7 @@ export interface ManualEntry {
 
 // Re-exported vocabulary the UI needs through the seam.
 export type { AiProvider } from "../ai/types";
-export { PROVIDER_LABELS } from "../ai/types";
+export { PROVIDER_LABELS, PROVIDER_SHORT_LABELS, PROVIDER_EMOJI } from "../ai/types";
 export type { ImportProgress, ImportPreviewItem } from "../pdf-import";
 export type { ExtractedTransaction } from "../pdf/types";
 export { COACH_SUGGESTIONS, DEFAULT_AI_MODEL } from "../coach";
@@ -63,6 +64,8 @@ export interface AppSnapshot {
   history: MonthlyNetworth[];
   /** Whether any AI provider has been verified/tested and is usable. */
   aiConfigured: boolean;
+  /** The provider the app will use first right now (resolved primary), or null. */
+  activeProvider: AiProvider | null;
   aiVerification: AiVerificationStatus;
   toast: string | null;
   sheets: SheetsState;

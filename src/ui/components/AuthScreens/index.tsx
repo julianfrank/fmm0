@@ -81,7 +81,7 @@ export function SetupScreen({
         </p>
         {promptApiReady && (
           <p className="prompt-api-ready" role="status">
-            On-device AI ready
+            🤖 On-device AI ready
           </p>
         )}
         {error && (
@@ -249,7 +249,7 @@ export function UnlockScreen({
         <p className="auth-lede">Enter your password to unlock your money on this device.</p>
         {promptApiReady && (
           <p className="prompt-api-ready" role="status">
-            On-device AI ready
+            🤖 On-device AI ready
           </p>
         )}
         {error && (
